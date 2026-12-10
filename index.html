@@ -291,6 +291,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .out.big div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
 .out.big .mono{color:var(--muted);font-size:11px}
 
+/* drawing walkthroughs */
+.hl{fill:var(--amber);fill-opacity:.14;stroke:var(--amber);stroke-width:2.5}
+@media (prefers-reduced-motion:no-preference){.hl{animation:hlp 1.6s ease-in-out infinite}}
+@keyframes hlp{50%{fill-opacity:.26}}
+.wstep{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:10px 12px;margin:4px 0 12px}
+.wstep p{margin:0}
+.walkfig{padding:6px}
+.wdots{display:flex;gap:6px;justify-content:center;margin:-6px 0 6px}
+.wdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.wdots i.done{background:var(--amber-soft)} .wdots i.on{background:var(--amber)}
+.sheet .in.wnav{grid-template-columns:auto 1fr}
+
 /* results */
 .result{display:grid;gap:18px;text-align:center;padding-top:40px}
 .result h1{font-size:44px;color:var(--accent)}
@@ -311,6 +323,125 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 // ---------- content ----------
 function wave(n,f){return Array.from({length:n},(_,i)=>+f(i).toFixed(2))}
 const jit=i=>Math.sin(i*2.3)*0.5+Math.sin(i*5.1)*0.3;
+
+// ---------- panel drawings (used by the Panel drawings unit) ----------
+// IEC-style symbols drawn on vertical current paths. Each helper draws one item with its top at y.
+const DW={
+ ink:'var(--ink)',
+ t:(x,y,s,o)=>`<text x="${x}" y="${y}"${o&&o.a?` text-anchor="${o.a}"`:''} style="${o&&o.c?'fill:'+o.c+';':''}${o&&o.b?'font-weight:600;':''}${o&&o.s?'font-size:'+o.s+'px;':''}">${s}</text>`,
+ ln:(x1,y1,x2,y2,o)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o&&o.c||'var(--ink)'}" stroke-width="${o&&o.w||1.4}"${o&&o.d?` stroke-dasharray="${o.d}"`:''}/>`,
+ // normally open contact, 24 high
+ no:(x,y,tag,a,b)=>DW.ln(x,y,x,y+7)+DW.ln(x,y+17,x,y+24)+DW.ln(x,y+17,x-9,y+6)+DW.t(x-4,y+5,a,{a:'end',s:8})+DW.t(x-4,y+24,b,{a:'end',s:8})+(tag?DW.t(x+6,y+15,tag,{c:'var(--ink)'}):''),
+ // normally closed contact, 24 high
+ nc:(x,y,tag,a,b)=>DW.ln(x,y,x,y+7)+DW.ln(x,y+7,x+8,y+7)+DW.ln(x,y+17,x,y+24)+DW.ln(x,y+17,x+9,y+6)+DW.t(x-4,y+5,a,{a:'end',s:8})+DW.t(x-4,y+24,b,{a:'end',s:8})+(tag?DW.t(x+12,y+15,tag,{c:'var(--ink)'}):''),
+ // coil, 20 high
+ coil:(x,y,tag)=>`<rect x="${x-10}" y="${y}" width="20" height="20" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>`+DW.t(x-13,y+7,'A1',{a:'end',s:8})+DW.t(x-13,y+19,'A2',{a:'end',s:8})+DW.t(x+14,y+14,tag,{c:'var(--ink)',b:1}),
+ // lamp, 20 high
+ lamp:(x,y,tag)=>`<circle cx="${x}" cy="${y+10}" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>`+DW.ln(x-6,y+4,x+6,y+16)+DW.ln(x+6,y+4,x-6,y+16)+DW.t(x+13,y+14,tag,{c:'var(--ink)',b:1}),
+ term:(x,y,lbl,left)=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2"/>`+(lbl?DW.t(left?x-6:x+6,y+3,lbl,{a:left?'end':'start',s:8}):''),
+ dot:(x,y)=>`<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink)"/>`,
+ grid:(xs,w)=>`<rect x="0" y="0" width="${w}" height="14" fill="var(--bg)" stroke="var(--line)"/>`+xs.map((x,i)=>DW.t(x,10,String(i+1),{a:'middle'})+(i?DW.ln((xs[i-1]+x)/2,0,(xs[i-1]+x)/2,14,{c:'var(--line)',w:1}):'')).join('')
+};
+
+// Sheet 4: AHU-1 supply fan control circuit. Columns 1-6 across the top.
+const DRW_CTRL=(()=>{const D=DW,L=30,N=290;let s='';
+ s+=D.grid([50,100,150,210,275,330],360);
+ // rails
+ s+=D.ln(50,L,150,L,{w:2})+D.t(6,L+3,'L',{c:'var(--bad)',b:1})+D.t(15,L-3,'← 3.4',{s:8});
+ s+=D.ln(50,N,150,N,{w:2})+D.t(6,N+3,'N',{c:'var(--accent)',b:1})+D.t(15,N-3,'← 3.5',{s:8});
+ s+=D.ln(15,L,50,L,{w:2})+D.ln(15,N,50,N,{w:2});
+ // column 1: fire alarm, overload, Hand
+ s+=D.ln(50,L,50,40)+D.term(50,42,'X1:5',true)+D.ln(50,45,50,50)+D.nc(50,50,'Fire alarm','','')+D.ln(50,74,50,80)+D.term(50,82,'X1:6',true);
+ s+=D.ln(50,85,50,94)+D.nc(50,94,'-F2 /3.2','95','96');
+ s+=D.ln(50,118,50,132)+D.dot(50,124)+D.ln(50,124,100,124)+D.ln(100,124,100,132);
+ s+=D.no(50,132,'','13','14')+D.no(100,132,'','13','14');
+ s+=D.ln(41,144,91,144,{d:'3 3',c:'var(--muted)'})+D.t(56,166,'H',{c:'var(--ink)',b:1})+D.t(106,166,'A',{c:'var(--ink)',b:1})+D.t(73,130,'-S1',{a:'middle',c:'var(--ink)',b:1});
+ s+=D.ln(100,156,100,180)+D.no(100,180,'-K10','13','14')+D.t(106,204,'/4.4',{s:8});
+ s+=D.ln(50,156,50,214)+D.ln(100,204,100,214)+D.ln(50,214,100,214)+D.dot(50,214);
+ s+=D.ln(50,214,50,232)+D.coil(50,232,'-KM1')+D.ln(50,252,50,N)+D.dot(50,N);
+ s+=D.t(62,264,'13-14 ↗4.3',{s:8})+D.t(62,274,'23-24 ↗4.5',{s:8})+D.t(62,284,'main ↗3.2',{s:8});
+ // column 3: run lamp
+ s+=D.dot(150,L)+D.ln(150,L,150,150)+D.no(150,150,'-KM1','13','14')+D.t(156,174,'/4.1',{s:8})+D.ln(150,174,150,232)+D.lamp(150,232,'-H1')+D.t(150,262,'Run',{a:'middle',s:8})+D.ln(150,252,150,N);
+ // BMS interface box
+ s+=`<rect x="190" y="22" width="166" height="246" rx="6" fill="none" stroke="var(--accent)" stroke-dasharray="5 4"/>`+D.t(273,262,'BMS INTERFACE',{a:'middle',c:'var(--accent)',b:1});
+ // column 4: K10 coil from BMS DO1
+ s+=D.t(210,44,'DO1',{a:'middle',c:'var(--accent)',b:1})+D.t(210,54,'24 V AC',{a:'middle',s:8})+D.term(210,64,'X2:1')+D.ln(210,67,210,110)+D.coil(210,110,'-K10')+D.ln(210,130,210,192)+D.term(210,195,'X2:2')+D.t(210,214,'G0',{a:'middle',s:8});
+ s+=D.t(214,158,'13-14 ↗4.2',{s:8});
+ // column 5: run status
+ s+=D.t(275,44,'DI1 Run',{a:'middle',c:'var(--accent)',b:1})+D.term(275,64,'X2:3')+D.ln(275,67,275,110)+D.no(275,110,'','23','24')+D.t(280,148,'-KM1',{c:'var(--ink)'})+D.t(280,157,'/4.1',{s:8})+D.ln(275,134,275,192)+D.term(275,195,'X2:4');
+ // column 6: trip status
+ s+=D.t(328,44,'DI2 Trip',{a:'middle',c:'var(--accent)',b:1})+D.term(330,64,'X2:5',true)+D.ln(330,67,330,110)+D.no(330,110,'','97','98')+D.t(335,148,'-F2',{c:'var(--ink)'})+D.t(335,157,'/3.2',{s:8})+D.ln(330,134,330,192)+D.term(330,195,'X2:6',true);
+ // title strip
+ s+=`<rect x="0" y="300" width="360" height="22" fill="var(--bg)" stroke="var(--line)"/>`+D.t(6,314,'AHU-1 SUPPLY FAN · CONTROL',{c:'var(--ink)',b:1})+D.t(354,314,'SHEET 4 OF 6 · REV B',{a:'end'});
+ return s})();
+const DRW_CTRL_VB='0 0 360 322';
+const DRW_CTRL_SPOTS=[
+ {id:'fa',x:30,y:38,w:58,h:48,label:'Fire alarm contact'},
+ {id:'ol',x:30,y:90,w:58,h:30,label:'Overload contact 95-96'},
+ {id:'sh',x:30,y:128,w:36,h:30,label:'S1 Hand contact'},
+ {id:'sa',x:82,y:128,w:36,h:30,label:'S1 Auto contact'},
+ {id:'k10c',x:82,y:176,w:36,h:30,label:'K10 contact 13-14'},
+ {id:'km1',x:34,y:228,w:52,h:28,label:'KM1 coil'},
+ {id:'h1c',x:132,y:146,w:36,h:30,label:'KM1 contact 13-14'},
+ {id:'lamp',x:132,y:228,w:36,h:28,label:'Run lamp H1'},
+ {id:'k10',x:193,y:106,w:52,h:28,label:'K10 coil'},
+ {id:'run',x:257,y:106,w:36,h:30,label:'KM1 contact 23-24'},
+ {id:'trip',x:312,y:106,w:36,h:30,label:'F2 contact 97-98'}];
+
+// Sheet 3: AHU-1 supply fan power circuit.
+const DRW_PWR=(()=>{const D=DW,xs=[60,80,100];let s='';
+ s+=D.grid([30,90,150,210,270,330],360);
+ s+=D.t(30,30,'400 V 3~ + N  from DB-1',{c:'var(--ink)',b:1});
+ ['L1','L2','L3'].forEach((p,k)=>{s+=D.t(xs[k],46,p,{a:'middle',s:8})});s+=D.t(118,46,'N',{a:'middle',s:8});
+ xs.forEach(x=>{s+=D.ln(x,50,x,62)});s+=D.ln(118,50,118,60);
+ // Q1 isolator: three ganged NO contacts with handle
+ xs.forEach(x=>{s+=D.no(x,62,'','','')});s+=D.ln(51,74,95,74,{d:'3 3',c:'var(--muted)'})+D.ln(46,74,51,74)+D.ln(46,70,46,78);
+ s+=D.t(128,78,'-Q1  isolator',{c:'var(--ink)',b:1});
+ // F1 MCB
+ xs.forEach(x=>{s+=D.ln(x,86,x,98)+`<rect x="${x-5}" y="98" width="10" height="16" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/>`+D.ln(x,114,x,128)});
+ s+=D.t(128,110,'-F1  16 A MCB',{c:'var(--ink)',b:1});
+ // tap for control supply
+ s+=D.dot(60,90)+D.ln(60,90,230,90)+D.dot(118,94)+D.ln(118,60,118,94)+D.ln(118,94,280,94);
+ s+=D.ln(230,90,230,100)+`<rect x="225" y="100" width="10" height="16" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/>`+D.ln(230,116,230,128)+D.t(241,112,'-F3 2 A',{c:'var(--ink)',b:1});
+ s+=D.t(230,140,'L → 4.1',{a:'middle',s:8})+D.ln(280,94,280,128)+D.t(282,140,'N → 4.1',{a:'middle',s:8});
+ // KM1 main contacts
+ xs.forEach((x,k)=>{s+=D.no(x,128,'',String(1+2*k),String(2+2*k))});s+=D.ln(51,140,95,140,{d:'3 3',c:'var(--muted)'});
+ s+=D.t(128,144,'-KM1 /4.1',{c:'var(--ink)',b:1});
+ // F2 overload
+ xs.forEach(x=>{s+=D.ln(x,152,x,164)});s+=`<rect x="50" y="164" width="60" height="18" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/>`;
+ xs.forEach(x=>{s+=`<path d="M${x} 164 v4 h4 v6 h-4 v8" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`});
+ s+=D.t(128,172,'-F2  overload',{c:'var(--ink)',b:1})+D.t(128,182,'set 4.6 A',{s:8})+D.t(128,192,'95-96 ↗4.1 · 97-98 ↗4.6',{s:8});
+ // terminals and motor
+ xs.forEach((x,k)=>{s+=D.ln(x,182,x,210)+D.term(x,213,'')+D.t(x,228,'UVW'[k],{a:'middle',s:8})+D.ln(x,216,x,236)});
+ s+=D.t(40,216,'-X3',{a:'end',c:'var(--ink)',b:1});
+ s+=D.ln(60,236,72,250)+D.ln(80,236,80,248)+D.ln(100,236,88,250);
+ s+=`<circle cx="80" cy="264" r="16" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>`+D.t(80,262,'M',{a:'middle',c:'var(--ink)',b:1,s:11})+D.t(80,273,'3~',{a:'middle',s:8});
+ s+=D.t(102,262,'-M1  2.2 kW',{c:'var(--ink)',b:1})+D.t(102,272,'4.6 A FLC',{s:8});
+ s+=D.t(160,226,'cable C-104',{s:8})+D.t(160,236,'4c SWA to plant',{s:8})+D.ln(108,220,156,224,{c:'var(--line)',w:1});
+ s+=`<rect x="0" y="300" width="360" height="22" fill="var(--bg)" stroke="var(--line)"/>`+D.t(6,314,'AHU-1 SUPPLY FAN · POWER',{c:'var(--ink)',b:1})+D.t(354,314,'SHEET 3 OF 6 · REV B',{a:'end'});
+ return s})();
+const DRW_PWR_VB='0 0 360 322';
+const DRW_PWR_SPOTS=[
+ {id:'q1',x:42,y:60,w:66,h:28,label:'Q1 isolator'},
+ {id:'f1',x:46,y:95,w:62,h:22,label:'F1 MCB'},
+ {id:'f3',x:218,y:96,w:24,h:24,label:'F3 control MCB'},
+ {id:'km1',x:44,y:126,w:64,h:28,label:'KM1 main contacts'},
+ {id:'f2',x:46,y:160,w:68,h:26,label:'F2 overload'},
+ {id:'x3',x:44,y:206,w:64,h:26,label:'X3 terminals'},
+ {id:'m1',x:58,y:244,w:44,h:40,label:'M1 motor'}];
+
+// Title block
+const DRW_TB=`<rect x="4" y="4" width="352" height="112" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>
+ ${[34,64,94].map(y=>DW.ln(4,y,356,y,{c:'var(--line)',w:1})).join('')}${DW.ln(200,4,200,116,{c:'var(--line)',w:1})}${DW.ln(290,64,290,116,{c:'var(--line)',w:1})}
+ ${DW.t(10,15,'CLIENT / PROJECT',{s:8})}${DW.t(10,28,'Northgate House · AHU-1 MCC',{c:'var(--ink)',b:1})}
+ ${DW.t(206,15,'PANEL BUILDER',{s:8})}${DW.t(206,28,'Example Controls Ltd',{c:'var(--ink)'})}
+ ${DW.t(10,45,'TITLE',{s:8})}${DW.t(10,58,'Supply fan control circuit',{c:'var(--ink)',b:1})}
+ ${DW.t(206,45,'STATUS',{s:8})}${DW.t(206,58,'AS FITTED',{c:'var(--accent)',b:1})}
+ ${DW.t(10,75,'DRAWING No.',{s:8})}${DW.t(10,88,'NH-MCC1-E-004',{c:'var(--ink)',b:1})}
+ ${DW.t(206,75,'SHEET',{s:8})}${DW.t(206,88,'4 of 6',{c:'var(--ink)',b:1})}
+ ${DW.t(296,75,'REV',{s:8})}${DW.t(296,88,'B',{c:'var(--ink)',b:1,s:12})}
+ ${DW.t(10,105,'B: as fitted, K10 added · A: issue',{s:8})}
+ ${DW.t(206,105,'DRAWN · CHECKED',{s:8})}${DW.t(296,105,'JS · RT',{s:8})}`;
 
 const UNITS=[
 {id:'pid',tag:'PID',name:'Control loops',blurb:'Gain, integral, windup and loop action.',qs:[
@@ -1976,6 +2107,111 @@ const UNITS=[
   model:"The SIP is a Modbus master: it polls the meter over RS485, using its address and register map (or a SIPeasy file), and stores the values. With vIQ it then appears on the Trend network as a virtual Trend controller, with the meter's readings as Trend modules, so the supervisor reads them like any other IQ.",
   key:["SIP polls the meter over Modbus","uses the address and register map or SIPeasy file","vIQ presents it as a Trend controller","values appear as Trend modules on the supervisor"]},
 ]},
+{id:'drw',tag:'DRW',name:'Reading panel drawings',blurb:'Practical: walk through a real-style MCC drawing set, then trace circuits, chase cross-references and find faults on the drawings.',
+ learn:[
+ {t:'learn',title:"How a drawing set is put together",
+  body:["A panel drawing set is a small book, not one picture. Before you look at any wiring, find out what you're holding.",
+   "Typical sheets: a cover and index, a symbol key, power circuits, control circuits, a BMS I/O sheet, terminal schedules, a cable schedule and a general arrangement (GA) showing where everything sits on the door and backplate."],
+  figLbl:'The title block, bottom right of every sheet',
+  fig:`<svg viewBox="0 0 360 120" role="img" aria-label="Example title block showing project, drawing number, sheet 4 of 6, revision B, status as fitted">${DRW_TB}</svg>`,
+  after:"Check three things every time: the drawing number and sheet, the revision, and the status. \"For construction\" is what was planned; \"As fitted\" (or \"as built\") is what's actually in the panel. Working from an old revision is one of the easiest ways to lose an afternoon."},
+ {t:'learn',title:"Walkthrough: the power circuit",
+  body:["Tap Next to step through sheet 3, which feeds the AHU-1 supply fan. Read it top to bottom, the way the power flows."],
+  walk:{vb:DRW_PWR_VB,svg:DRW_PWR,steps:[
+   {hl:[[0,0,360,14]],text:"The strip of numbers across the top is the column grid. Anything on this sheet can be found as sheet.column, so 3.2 means sheet 3, column 2. Cross-references on other sheets use this."},
+   {hl:[[26,20,250,30]],text:"The supply: three phases and neutral from distribution board DB-1. Each vertical line is one conductor, labelled L1, L2, L3 and N."},
+   {hl:[[42,60,160,28]],text:"-Q1 is the isolator. Three contacts joined by a dashed line move together; the dashed line means a mechanical link. This is what you lock off before working on the fan."},
+   {hl:[[44,95,160,22]],text:"-F1 is the MCB protecting the circuit and cable against short circuits. The letter F means protection."},
+   {hl:[[205,84,110,64]],text:"The control supply is tapped off L1 and N, through its own small MCB, -F3. The arrows say where it goes next: L and N both continue on sheet 4, column 1."},
+   {hl:[[44,126,160,28]],text:"-KM1's main contacts, numbered 1-2, 3-4 and 5-6. They're drawn open because drawings show everything de-energised. \"/4.1\" says the coil that closes them is on sheet 4, column 1."},
+   {hl:[[46,160,200,36]],text:"-F2 is the thermal overload, set to the motor's full load current. It doesn't switch the power itself: its 95-96 contact opens the control circuit on sheet 4, and 97-98 tells the BMS it's tripped."},
+   {hl:[[30,206,180,80]],text:"-X3 terminals U, V and W are where the field cable C-104 lands, going out to motor -M1. Cable numbers match the cable schedule, so you can find its size, type and route."}]}},
+ {t:'learn',title:"Walkthrough: the control circuit",
+  body:["Now sheet 4, the control circuit that switches KM1. This is where most BMS faults are found."],
+  walk:{vb:DRW_CTRL_VB,svg:DRW_CTRL,steps:[
+   {hl:[[0,20,160,16],[0,280,160,16]],text:"Control circuits are drawn like a ladder: the L rail across the top, N across the bottom, and each column is one path between them. \"← 3.4\" means the supply comes from sheet 3, column 4: that's -F3."},
+   {hl:[[26,36,90,86]],text:"Everything starts with the safety chain in series: the fire alarm contact (terminals X1:5 and X1:6, closed when the alarm is healthy) and the overload's 95-96. Both are normally closed. Open either and the fan stops."},
+   {hl:[[30,120,100,100]],text:"-S1 is the Hand-Off-Auto switch. The two contacts on the dashed link are its two positions. Hand goes straight down to the coil. Auto goes through -K10, the BMS relay. Off is when neither is made."},
+   {hl:[[82,174,52,36]],text:"-K10 13-14 is where the BMS actually switches the fan, and only in Auto. \"/4.4\" points at its coil, in the BMS interface on column 4."},
+   {hl:[[30,226,110,64]],text:"-KM1's coil. Underneath is its cross-reference list: where every contact of KM1 is drawn. 13-14 is on 4.3, 23-24 on 4.5, and the main contacts on 3.2."},
+   {hl:[[130,144,50,120]],text:"Column 3: KM1's 13-14 contact lights the Run lamp -H1 when the contactor pulls in."},
+   {hl:[[190,22,166,246]],text:"The BMS interface. DO1 drives K10's 24 V AC coil. The status contacts are volt-free: KM1 23-24 closes to tell DI1 the contactor is in, and F2 97-98 closes to tell DI2 the overload has tripped. The BMS supplies its own voltage to read them."}]}},
+ {t:'learn',title:"Symbols, letters and numbers",
+  body:["Device tags start with a letter that tells you what kind of thing it is. Panel builders vary a little, but these are the common ones."],
+  pts:[["K / KM","Relay / contactor"],["F","Protection: fuse, MCB, overload"],["Q","Isolator or main switch"],["S","Manual switch or button (HOA, stop)"],["H / P","Lamp or indicator"],["X","Terminal strip, e.g. X1:5 is terminal 5 on strip X1"],["M · U · T · B","Motor · inverter (VSD) · transformer · sensor"]],
+  after:"Contact numbers tell you the type without looking at the symbol. Ending 3-4 is normally open (13-14, 23-24). Ending 1-2 is normally closed (11-12, 21-22). A changeover is 11-12-14: common, NC, NO. A1-A2 is a coil. Overloads use 95-96 (NC, trips the circuit) and 97-98 (NO, trip signal). Main contacts are 1-2, 3-4, 5-6. Everything is drawn de-energised, with no power and nothing operated."},
+ {t:'learn',title:"Fault finding from the drawing",
+  body:["The drawing turns a guess into a short list. With the circuit live and the fault present, follow the path from the L rail towards the coil, measuring to N at each point.",
+   "Where the voltage disappears, the break is between the last good point and this one. Across a single open contact in a series circuit you'll measure the full supply voltage, because the coil on the other side connects you through to N.",
+   "Use the cross-references to jump between sheets instead of hunting: a contact's \"/4.4\" takes you straight to the coil that drives it, and a coil's list shows every place its contacts are used.",
+   "Mark up what you find. If the panel doesn't match the drawing, note it and get the drawings updated, so the next engineer isn't caught out."]},
+ ],
+ qs:[
+ {t:'tap',q:"On this control circuit, tap the contact that stops the fan when the fire alarm operates.",vb:DRW_CTRL_VB,svg:DRW_CTRL,spots:DRW_CTRL_SPOTS,ans:'fa',x:"X1:5 to X1:6 is the fire alarm's volt-free contact. It's above the HOA switch, so it stops the fan in Hand as well as Auto."},
+ {t:'tap',q:"Tap the contact where the BMS actually switches the fan on in Auto.",vb:DRW_CTRL_VB,svg:DRW_CTRL,spots:DRW_CTRL_SPOTS,ans:'k10c',x:"K10 13-14, in series with the Auto position of S1. DO1 energises K10's coil, which closes this contact."},
+ {t:'tap',q:"Tap the contact that tells the BMS the fan's contactor has pulled in.",vb:DRW_CTRL_VB,svg:DRW_CTRL,spots:DRW_CTRL_SPOTS,ans:'run',x:"KM1 23-24 on X2:3 and X2:4, wired to DI1. It's volt-free: the BMS supplies the voltage to read it."},
+ {t:'tap',q:"Tap the coil that the BMS output drives.",vb:DRW_CTRL_VB,svg:DRW_CTRL,spots:DRW_CTRL_SPOTS,ans:'k10',x:"K10 is an interposing relay: the BMS switches a small 24 V AC coil, and K10's contact switches the 230 V control circuit."},
+ {t:'tap',q:"The BMS shows a trip alarm for this fan. Tap the contact that's sending it.",vb:DRW_CTRL_VB,svg:DRW_CTRL,spots:DRW_CTRL_SPOTS,ans:'trip',x:"F2 97-98 closes when the overload trips. Its partner, 95-96, opens at the same time and drops out KM1."},
+ {t:'tap',q:"The fan runs in Hand but not Auto. DO1 is on and you measure 24 V AC across X2:1 and X2:2. Tap the most likely culprit.",vb:DRW_CTRL_VB,svg:DRW_CTRL,spots:DRW_CTRL_SPOTS,ans:'k10c',x:"Hand works, so the safety chain, coil and supply are fine. K10's coil has its 24 V, so the problem is K10's contact (or the relay itself), or S1's Auto contact. K10 is the usual suspect."},
+ {t:'tap',q:"Look at the power circuit. Tap the device you'd lock off before working on the motor.",vb:DRW_PWR_VB,svg:DRW_PWR,spots:DRW_PWR_SPOTS,ans:'q1',x:"Q1 is the isolator. Lock it off, then prove dead at the motor terminals before you touch anything."},
+ {t:'tap',q:"Tap the contacts that the coil on sheet 4 column 1 closes.",vb:DRW_PWR_VB,svg:DRW_PWR,spots:DRW_PWR_SPOTS,ans:'km1',x:"KM1's main contacts, marked /4.1 because the coil is on sheet 4, column 1."},
+ {t:'tap',q:"Tap where the control circuit gets its supply from.",vb:DRW_PWR_VB,svg:DRW_PWR,spots:DRW_PWR_SPOTS,ans:'f3',x:"F3, a 2 A MCB tapped off L1, with N alongside. If F3 trips, the whole of sheet 4 goes dead."},
+ {t:'tap',q:"Tap where the motor's field cable lands in the panel.",vb:DRW_PWR_VB,svg:DRW_PWR,spots:DRW_PWR_SPOTS,ans:'x3',x:"Terminals X3 U, V and W. The cable number, C-104, takes you to the cable schedule."},
+ {t:'mcq',q:"On sheet 4, a contact is labelled \"-K10 /4.4\". What does /4.4 tell you?",
+  o:["K10's coil is drawn on sheet 4, column 4","It's the fourth K10 contact on the sheet","K10 is rated 4 A at 4 V","It's on terminal strip 4, terminal 4"],
+  x:"Contacts point back to their coil, and coils list where their contacts are. Sheet and column, every time."},
+ {t:'mcq',q:"Under KM1's coil the list says \"23-24 ↗4.5\". You need to know where KM1's run status goes. Where do you look?",
+  o:["Sheet 4, column 5, where the 23-24 contact is drawn","Sheet 23, column 24","The terminal schedule, row 45","The GA drawing"],
+  fig:`<svg viewBox="0 0 360 322" role="img" aria-label="Control circuit drawing">${DRW_CTRL}</svg>`,
+  x:"23-24 is a normally open auxiliary contact, and the arrow says it's drawn at 4.5: the DI1 run status."},
+ {t:'mcq',q:"With the fan off, you measure 230 V across X1:5 and X1:6. What does that tell you?",
+  o:["The fire alarm contact is open: the alarm or its wiring is stopping the fan","The contact is closed and healthy, because 230 V means the supply is reaching it","The overload has tripped, which puts the full voltage across the X1 terminals","KM1's coil has gone open circuit, so the voltage has nowhere to go"],
+  fig:`<svg viewBox="0 0 360 322" role="img" aria-label="Control circuit drawing">${DRW_CTRL}</svg>`,
+  x:"Across a closed contact you'd read about 0 V. Full voltage across it means it's open, with the coil connecting the other side through to N."},
+ {t:'mcq',q:"The fan won't run in Hand or Auto, and the run lamp is off. Where's the fault most likely to be?",
+  o:["In a part both paths share: F3, the fire alarm contact, F2 95-96 or KM1's coil","K10's contact or its coil supply, since the BMS relay is common to both modes","The BMS output DO1, which has to be on before Hand or Auto can work","The DI1 run status wiring, because the lamp is fed from the same contact"],
+  fig:`<svg viewBox="0 0 360 322" role="img" aria-label="Control circuit drawing">${DRW_CTRL}</svg>`,
+  x:"Hand bypasses the BMS completely, so if Hand doesn't work, the BMS isn't the problem. Check the parts both paths share."},
+ {t:'mcq',q:"Why is the fire alarm contact drawn above the HOA switch, not in the Auto path?",
+  o:["So a fire alarm stops the fan in Hand as well as Auto","Because drawings always put terminals at the top","So the BMS can override the fire alarm","Because it needs to be near the L rail to work"],
+  x:"Someone leaving a fan in Hand mustn't be able to defeat the fire shutdown. Check this on commissioning by putting the fan in Hand and operating the fire alarm."},
+ {t:'mcq',q:"The fire alarm contact is drawn closed. Why is that the safer way to wire it?",
+  o:["It's fail-safe: a broken wire stops the fan too, instead of hiding","It draws less current from the control supply over a year","Closed contacts wear less than open ones when they switch","The BMS can read a closed contact more reliably than an open one"],
+  x:"With a normally closed, closed-when-healthy contact, a cut cable has the same effect as an alarm. A normally open signal would fail silently."},
+ {t:'mcq',q:"Why does the BMS take run status from KM1 23-24 instead of just trusting its own DO1?",
+  o:["It proves the contactor pulled in, not just that it was asked to","A BMS controller has no way to read back its own digital outputs","Auxiliary contacts are cheaper than adding another BMS output","The drawing standard requires every contactor to have a status"],
+  x:"Command and status should be independent. Even better, prove airflow with a DP switch or current monitoring, because a contactor can pull in while a belt is snapped."},
+ {t:'mcq',q:"A contact is numbered 21-22. What kind is it?",
+  o:["Normally closed","Normally open","A changeover contact","A contactor coil"],
+  x:"Ending 1-2 is NC, ending 3-4 is NO. The first digit is just its position on the device."},
+ {t:'mcq',q:"A relay contact has three terminals: 11, 12 and 14. Which is the common?",
+  o:["11","12","14","Any of them"],
+  x:"11 is common, 12 is the NC side, 14 is the NO side. So 11-14 closes when the coil is energised."},
+ {t:'mcq',q:"An overload relay shows contacts 95-96 and 97-98. Which one goes in series with the contactor coil?",
+  o:["95-96, the NC one, so a trip drops the coil out","97-98, the NO one, so a trip closes and pulls the coil in","Both in series, so either one can stop the motor","Neither: the overload breaks the motor power itself"],
+  x:"95-96 opens on trip to stop the motor. 97-98 closes on trip to signal it, to a lamp or the BMS."},
+ {t:'mcq',q:"A device on the drawing is tagged -U1. What is it most likely to be?",
+  o:["An inverter (VSD)","An isolator or main switch","A terminal strip","An indicator lamp"],
+  x:"U is for converters, such as VSDs and power supplies. Check the symbol key in the set, because builders vary."},
+ {t:'mcq',q:"Contactors on a drawing are shown with their contacts open. Why?",
+  o:["Drawings show everything de-energised, with no power applied","Because the panel is normally off","To show which contacts are faulty","Contactors are always drawn open, but relays are drawn closed"],
+  x:"Every contact is shown in its rest state. NC contacts are closed and NO contacts are open, until power is applied."},
+ {t:'mcq',q:"You arrive with drawing Rev A, but the title block on the panel's copy says Rev B, as fitted. What do you do?",
+  o:["Work from Rev B and read the revision box for what changed","Use Rev A, because it's the original design the panel was built to","Use whichever revision matches what you expected to find","It doesn't matter: revisions only change the title block"],
+  x:"The revision box lists what changed. Here Rev B added K10, so Rev A wouldn't show the BMS relay at all."},
+ {t:'mcq',q:"Which document tells you a field cable's size, type, route and both ends?",
+  o:["The cable schedule","The general arrangement (GA)","The symbol key sheet","The panel's title block"],
+  x:"Cable numbers on the schematic (like C-104) link to the cable schedule. The terminal schedule tells you where each core lands."},
+ {t:'order',q:"Trace the Auto path on the control circuit, from the L rail to N.",
+  items:["L rail from F3","Fire alarm contact, X1:5 to X1:6","Overload F2 95-96","S1 in Auto","K10 13-14","KM1 coil A1-A2","N rail"],
+  x:"Hand is the same path, but goes from F2 straight through S1's Hand contact to the coil, skipping K10."},
+ {t:'order',q:"The fan won't start and the circuit is live. Put the meter checks in order.",
+  items:["Prove your meter on a known supply","Check L to N at the top of the circuit, after F3","Measure from each point along the path to N, moving towards the coil","Find where the voltage disappears","Isolate, then confirm the faulty part between those two points"],
+  x:"Always prove your tester before and after. Live testing needs the right training, permits and PPE for the site."},
+ {t:'explain',q:"Explain how you'd use the cross-references to find every place a relay's contacts are used, starting from one contact on a drawing.",
+  model:"The contact is labelled with its coil's location, like /4.4, meaning sheet 4, column 4. Go there to find the coil. Under the coil is a list of all its contacts and where each one is drawn, by sheet and column, so you can visit every one.",
+  key:["contact label points to the coil's sheet and column","go to the coil","the coil lists all its contacts","each with its own sheet and column reference"]},
+]},
 {id:'goat',tag:'GOAT',name:'Project Goat',blurb:'Your job: Schneider, the PX, Trox VAVs on CO₂ and DXR2 fan coils.',
  learn:[
  {t:'learn',title:"The job, as you've described it",
@@ -2256,6 +2492,12 @@ ahu:[
 
 // ---------- expert sets (unlock when a unit is mastered) ----------
 const EXPERT={
+drw:[
+ {t:'mcq',q:"S1 is in Auto and DO1 is on. You measure 230 V from the bottom of F2 95-96 to N, but 0 V from KM1's A1 to N. Where's the break?",o:["Between F2 and A1: S1's Auto contact, K10 13-14 or the wiring between","In the fire alarm contact, X1:5 to X1:6","In KM1's coil, between A1 and A2","In the N rail between the coil and F3"],fig:`<svg viewBox="0 0 360 322" role="img" aria-label="Control circuit drawing">${DRW_CTRL}</svg>`,x:"Voltage is good after F2 and gone at A1, so the open circuit is in the parts between. Measure across S1 Auto and K10 13-14 next: the open one will show 230 V."},
+ {t:'mcq',q:"In Auto, KM1 pulls in and DI1 shows Run, but there's no airflow. What does that tell you about the run status?",o:["It proves the contactor, not the fan: add a DP switch or current monitoring","DI1 is wired to the wrong terminal on the controller","K10 is welded shut, so the BMS can't stop it","Nothing: if DI1 shows Run, the fan must be moving air"],x:"A snapped belt or seized fan still lets KM1 pull in. Proving airflow independently catches it."},
+ {t:'tap',q:"The fan trips on overload every afternoon, but the motor current is normal. Tap the device whose setting you'd check first.",vb:DRW_PWR_VB,svg:DRW_PWR,spots:DRW_PWR_SPOTS,ans:'f2',x:"The overload should be set to the motor's full load current from its rating plate: 4.6 A here. Set too low, it trips at normal load, especially when the panel warms up."},
+ {t:'mcq',q:"The panel has K10 fitted, but your drawing has no K10 and S1 Auto goes straight to the coil. What's the most likely explanation?",o:["Your drawing is an earlier revision; Rev B added K10","The panel builder fitted a spare relay that isn't used","K10 is drawn on the BMS controller's own drawings only","Interposing relays are never shown on panel drawings"],x:"Check the revision box. If the panel doesn't match even the latest revision, mark up the drawing and report it."},
+],
 bst:[
  {t:'num',q:"A booster set holds 5.5 bar at discharge. An outlet 41 m above it has about 0.4 bar of pipe losses on the way. Roughly what pressure reaches the outlet?",ans:1,tol:0.15,unit:'bar',x:"41 m is about 4.1 bar of lift. 5.5 − 4.1 − 0.4 = 1.0 bar."},
  {t:'mcq',q:"A vessel's pre-charge is normally set a little below the pump cut-in pressure. Why check it with the vessel isolated and drained?",o:["Water pressure on the membrane gives a false reading","The gauge only works on dry vessels","It's a legal requirement for all vessels","The pumps must be running to check it"],x:"With water in it, you're measuring the water pressure, not the gas charge behind the membrane."},
@@ -2440,6 +2682,13 @@ goat:[
 
 // ---------- glossary ----------
 const GLOSS=[
+["As fitted / as built","Drawing revision updated to show what was actually installed, instead of the original design.","DRW"],
+["Cable schedule","List of every field cable: number, size, type, route and where each end goes.","DRW"],
+["Column grid","Numbers across the top of a drawing sheet. 4.3 means sheet 4, column 3.","DRW"],
+["Cross-reference","A contact's label pointing to its coil (e.g. /4.4), and a coil's list of where each of its contacts is drawn.","DRW"],
+["GA (general arrangement)","Drawing showing the physical layout of the panel: door, backplate and where each device sits.","DRW"],
+["Revision box","Part of the title block that lists each revision, its date and what changed.","DRW"],
+["Title block","Box, usually bottom right, with the project, drawing number, sheet, revision and status.","DRW"],
 ["2-pair cable","Four-core BMS cable, twisted as two pairs, with a foil screen and drain wire. Keep each signal and its partner on the same pair.","WIR"],
 ["Individually screened (IS)","Multi-pair cable with a foil screen round each pair, so one pair's signal can't couple into another.","WIR"],
 ["Twisted pair","Two cores twisted together so interference hits both equally and cancels at the receiver.","WIR"],
@@ -2571,7 +2820,7 @@ const GLOSS=[
 
 // ---------- data maps ----------
 const CORE=['pid','bac','fld','ahu','flt','cx'];
-const SECTIONS={pid:'Core skills',air:'Plant',sie:'Manufacturers',goat:'On the job'};
+const SECTIONS={pid:'Core skills',air:'Plant',sie:'Manufacturers',drw:'Practical',goat:'On the job'};
 Object.entries(EXTRA_QS).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
 const QMAP={},UMAP={};
 UNITS.forEach(u=>{UMAP[u.id]=u;
@@ -3015,6 +3264,22 @@ function chartSVG(c){
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)} trend">${grid}${sp}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(n-1)}" cy="${Y(last)}" r="3" fill="var(--accent)"/>${xl}</svg>`;
   }).join('');
 }
+function renderWalk(it){
+  const c=it.q,w=c.walk;it.ws=it.ws||0;
+  const st=w.steps[it.ws],last=it.ws===w.steps.length-1,n=L.queue.filter(x=>x.learn).length,k=L.queue.indexOf(it)+1;
+  const hl=st.hl.map(([x,y,wd,h])=>`<rect class="hl" x="${x}" y="${y}" width="${wd}" height="${h}" rx="6"/>`).join('');
+  const dots=w.steps.map((_,j)=>`<i class="${j===it.ws?'on':j<it.ws?'done':''}"></i>`).join('');
+  scr.innerHTML=quitBar()+`<div class="learn"><div class="mono kicker">Learn · ${k} of ${n} · Step ${it.ws+1} of ${w.steps.length}</div><h2>${esc(c.title)}</h2>
+    ${it.ws===0?c.body.map(p=>`<p>${esc(p)}</p>`).join(''):''}
+    <div class="wstep" aria-live="polite"><p>${esc(st.text)}</p></div>
+    <figure class="trend fig walkfig"><svg viewBox="${w.vb}" role="img" aria-label="${esc(c.title)}">${w.svg}${hl}</svg></figure>
+    <div class="wdots" aria-hidden="true">${dots}</div>
+    <button class="link" id="flag">Report this note</button></div>
+    <div class="sheet" id="sheet"><div class="in${it.ws?' wnav':''}">${it.ws?'<button class="btn ghost" id="wback">Back</button>':''}<button class="btn primary wide" id="check">${last?(L.i===L.queue.length-1?'Done':'Got it'):'Next'}</button></div></div>`;
+  $('#quit').onclick=render;$('#flag').onclick=()=>openFlag(L.uid+'-note-'+it.k+'-s'+(it.ws+1),c.title+' · step '+(it.ws+1));
+  $('#check').onclick=()=>{if(last){it.ws=0;next()}else{it.ws++;renderWalk(it)}};
+  if(it.ws)$('#wback').onclick=()=>{it.ws--;renderWalk(it)};
+}
 function renderLearn(it){
   const c=it.q,n=L.queue.filter(x=>x.learn).length,k=L.queue.indexOf(it)+1;
   const pts=c.pts?`<div class="pts">${c.pts.map(([t,d])=>`<div><span class="mono">${t}</span><span>${esc(d)}</span></div>`).join('')}</div>`:'';
@@ -3038,6 +3303,7 @@ function renderQ(){
       <div class="sheet" id="sheet"><div class="in"><button class="btn danger wide" id="check">Start</button></div></div>`;
     $('#quit').onclick=render;$('#check').onclick=next;return;
   }
+  if(it.learn&&q.walk)return renderWalk(it);
   if(it.learn){
     scr.innerHTML=quitBar()+renderLearn(it)+`<div class="sheet" id="sheet"><div class="in"><button class="btn primary wide" id="check">${L.i===L.queue.length-1?'Done':'Got it'}</button></div></div>`;
     $('#quit').onclick=render;$('#check').onclick=next;$('#flag').onclick=()=>openFlag(L.uid+'-note-'+it.k,q.title);return;
