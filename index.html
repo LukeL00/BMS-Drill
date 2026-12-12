@@ -345,6 +345,41 @@ html.big .learn p,html.big .opt span,html.big .sbody p,html.big .wstep p,html.bi
 html.big .learn h2{font-size:34px}
 html.big .trend text,html.big .fig text{font-size:11px}
 
+/* merge: filters, bottom nav, zoom, tools */
+.filters{display:grid;gap:10px;margin:4px 0 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chipf{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+.chipf.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.spothit{fill:transparent;cursor:pointer}
+.zlv{display:flex;gap:6px}
+.zlv button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.zlv button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.zoombox svg{width:200%;max-width:none}
+.keychk{display:grid;gap:6px;max-height:28vh;overflow:auto}
+.keychk label,.chkrow{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;cursor:pointer}
+.keychk input,.chkrow input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin-top:1px}
+.chkrow.on{border-color:var(--accent);background:var(--accent-soft)}
+.panel.checks{display:grid;gap:8px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bkacts{display:flex;gap:8px;flex-wrap:wrap}
+.filebtn{justify-self:start;cursor:pointer}
+#rcode{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.fld textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+#madd,#mgo{margin:8px 0}
+@media (max-width:640px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;margin:0;border-radius:0;border-width:1px 0 0;
+    padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+  nav.tabs button{padding:10px 6px}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media print{
+  body.printing #screen,body.printing .toast{display:none!important}
+  body.printing .modal{position:static;background:none;padding:0}
+  body.printing .mbox{border:0;box-shadow:none;max-height:none;overflow:visible}
+  body.printing .mbox .three{display:none}
+}
+
 /* results */
 .result{display:grid;gap:18px;text-align:center;padding-top:40px}
 .result h1{font-size:44px;color:var(--accent)}
@@ -396,7 +431,7 @@ const DRW_CTRL=(()=>{const D=DW,L=30,N=290;let s='';
  s+=D.ln(50,L,50,40)+D.term(50,42,'X1:5',true)+D.ln(50,45,50,50)+D.nc(50,50,'Fire alarm','','')+D.ln(50,74,50,80)+D.term(50,82,'X1:6',true);
  s+=D.ln(50,85,50,94)+D.nc(50,94,'-F2 /3.2','95','96');
  s+=D.ln(50,118,50,132)+D.dot(50,124)+D.ln(50,124,100,124)+D.ln(100,124,100,132);
- s+=D.no(50,132,'','13','14')+D.no(100,132,'','13','14');
+ s+=D.no(50,132,'','13','14')+D.no(100,132,'','23','24');
  s+=D.ln(41,144,91,144,{d:'3 3',c:'var(--muted)'})+D.t(56,166,'H',{c:'var(--ink)',b:1})+D.t(106,166,'A',{c:'var(--ink)',b:1})+D.t(73,130,'-S1',{a:'middle',c:'var(--ink)',b:1});
  s+=D.ln(100,156,100,180)+D.no(100,180,'-K10','13','14')+D.t(106,204,'/4.4',{s:8});
  s+=D.ln(50,156,50,214)+D.ln(100,204,100,214)+D.ln(50,214,100,214)+D.dot(50,214);
@@ -420,8 +455,8 @@ const DRW_CTRL_VB='0 0 360 322';
 const DRW_CTRL_SPOTS=[
  {id:'fa',x:30,y:38,w:58,h:48,label:'Fire alarm contact'},
  {id:'ol',x:30,y:90,w:58,h:30,label:'Overload contact 95-96'},
- {id:'sh',x:30,y:128,w:36,h:30,label:'S1 Hand contact'},
- {id:'sa',x:82,y:128,w:36,h:30,label:'S1 Auto contact'},
+ {id:'sh',x:30,y:128,w:36,h:30,label:'S1 Hand contact 13-14'},
+ {id:'sa',x:82,y:128,w:36,h:30,label:'S1 Auto contact 23-24'},
  {id:'k10c',x:82,y:176,w:36,h:30,label:'K10 contact 13-14'},
  {id:'km1',x:34,y:228,w:52,h:28,label:'KM1 coil'},
  {id:'h1c',x:132,y:146,w:36,h:30,label:'KM1 contact 13-14'},
@@ -690,6 +725,63 @@ const UNITS=[
  {t:'mcq',q:'What does widening the deadband on a 4-pipe fan coil from 1 K to 2 K mainly do?',
   o:['Cuts heating and cooling changeover cycling and the energy lost to it','Makes the room temperature more precise','Increases fan speed','Disables frost protection'],
   x:'There is a trade-off: a little less precision for less valve cycling and less risk of heating and cooling fighting each other.'},
+]},
+{id:'mod',tag:'MOD',name:'Modbus in depth',blurb:'Function codes, exception replies, register offsets, scaling, signed values and polling.',
+ learn:[
+ {t:'learn',title:"RTU, TCP and the request",
+  body:["Modbus is a question and answer protocol. The master asks one slave for some registers; the slave replies. Nothing is sent unless the master asks.",
+   "RTU runs on RS485: addresses 1–247 (0 is broadcast, write-only), and every device must match the master's baud rate, data bits, parity and stop bits, such as 9600 8N1. TCP runs over Ethernet on port 502. A TCP-to-RTU gateway uses the Unit ID to say which RTU device behind it you mean."],
+  pts:[["01","Read coils (0x)"],["02","Read discrete inputs (1x)"],["03","Read holding registers (4x)"],["04","Read input registers (3x)"],["05 / 06","Write one coil / one register"],["15 / 16","Write several coils / registers"]]},
+ {t:'learn',title:"Timeouts and exception replies",
+  body:["When a read fails, there are two very different answers.",
+   "A timeout means nothing came back. The device didn't hear you, or couldn't reply: wiring, address, baud rate, parity or termination. An exception reply means the device heard you fine but refused: you asked for something it doesn't have or can't do."],
+  pts:[["Ex 01","Illegal function: it doesn't support that function code"],["Ex 02","Illegal data address: that register doesn't exist"],["Ex 03","Illegal data value: the value or count isn't allowed"],["Ex 04","Device failure: something failed inside the device"]],
+  after:"So an exception is good news for the wiring. Go back to the register map instead of the cable."},
+ {t:'learn',title:"The four classic register mistakes",
+  pts:[["Off by one","Maps written as 40001 usually mean offset 0. If every value is the one next to it, you're one register out."],["Scaling","Many devices send whole numbers: 215 means 21.5 °C (×0.1). Check the map's resolution."],["Signed","An int16 of −2 read as unsigned shows 65534. Set the data type to signed."],["Word order","32-bit values span two registers. Wrong order gives silly numbers like 3.2 × 10⁹."]],
+  body:["Most \"Modbus doesn't work\" jobs are really one of these four."],
+  after:"For speed, read blocks of neighbouring registers in one request instead of one at a time, and only poll as often as the value actually changes."},
+ ],
+ qs:[
+ {t:'mcq',q:"Which function code reads holding registers?",o:["03","04","01","06"],x:"01 coils, 02 discrete inputs, 03 holding registers, 04 input registers."},
+ {t:'mcq',q:"You need to write a new setpoint to one holding register. Which function code?",o:["06","03","05","02"],x:"06 writes a single register; 16 writes several. 05 writes a single coil."},
+ {t:'mcq',q:"A chiller replies to a read with exception code 02. What does that tell you?",o:["That register doesn't exist on the device","The RS485 cable has a break somewhere along its length","The chiller's baud rate differs from the master's setting","The chiller's address clashes with another device"],x:"An exception means comms are fine: the device heard the request and refused it. Check the register map."},
+ {t:'mcq',q:"A meter never replies at all; the master just times out. Where do you look?",o:["Its address, comms settings, polarity and termination","The register map, because that register is out of range","The function code, because the meter may not support it","The scaling factor that's been applied to the kWh value"],x:"No reply means it didn't hear you or couldn't answer. An exception would have meant it did."},
+ {t:'mcq',q:"Every value from a new device is the one that should be in the next register along. What's wrong?",o:["A one-register offset: 0- vs 1-based","The word order of the 32-bit values is swapped","The device needs a different function code to read","The baud rate is set slightly too fast for the trunk"],x:"A map that says 40001 often means offset 0. Shift every register by one and check against a known value."},
+ {t:'mcq',q:"A room temperature from a Modbus FCU controller shows 215 °C. What's the most likely fix?",o:["Apply the map's ×0.1 scaling","Swap the word order of the register pair","Read it as an input register with FC 04","Replace the room sensor on the controller"],x:"Many devices send tenths as whole numbers. 215 × 0.1 = 21.5 °C."},
+ {t:'mcq',q:"A value that should be −2 shows as 65,534. What's wrong?",o:["It's read as unsigned, not signed int16","The register is one place out from the map","The scaling factor should have been ×0.01","The device is reporting an internal alarm state"],x:"65,536 − 2 = 65,534. Set the point's data type to signed 16-bit."},
+ {t:'num',q:"A map lists a register as 40110, and your driver wants a zero-based offset for holding registers. What offset do you enter?",ans:109,tol:0,unit:'',x:"40001 is offset 0, so 40110 is offset 109."},
+ {t:'mcq',q:"Three Modbus RTU meters sit behind one Modbus TCP gateway at a single IP address. How does the master tell them apart?",o:["By the Unit ID in each request","By using a different TCP port number for each meter","By giving each of the meters its own IP address","It can't, because a gateway supports only one device"],x:"The Unit ID field tells the gateway which RTU slave the request is for."},
+ {t:'mcq',q:"Polling 200 single registers one at a time makes points go stale. What's the best fix?",o:["Read in blocks, and poll slow values less often","Raise the baud rate to the highest the meters allow","Split the trunk into 200 separate RS485 networks","Poll every single register once every second instead"],x:"Each request has overhead. Fewer, bigger reads and sensible poll rates keep the trunk responsive."},
+ {t:'order',q:"A Modbus RTU device won't reply. Put the checks in order.",items:["Check the device is powered and its comms LED","Confirm its address is unique and matches the master","Match baud rate, parity and stop bits","Check A/B polarity, the common and termination","Read one known register and compare it with the device's display"],x:"Prove you can read one known value before mapping the rest."},
+ {t:'explain',q:"Explain the difference between a Modbus timeout and an exception reply, and what each tells you to check.",model:"A timeout means no reply came back, so the device didn't hear or couldn't answer: check wiring, address, baud rate, parity and termination. An exception reply means the device heard the request but refused it, such as an illegal register address, so comms are fine and you check the register map or function code.",key:["timeout: no reply at all","check wiring, address and comms settings","exception: the device replied but refused","comms work; check the register map or function code"]},
+]},
+{id:'net',tag:'NET',name:'IP networks & OT security',blurb:'Subnets, gateways, VLANs, BACnet/IP across routers, and keeping the BMS secure.',
+ learn:[
+ {t:'learn',title:"Subnets in plain terms",
+  body:["Every IP device has an address, a subnet mask and usually a default gateway. With the common mask 255.255.255.0 (/24), the first three numbers are the network and the last is the device. 192.168.10.5 and 192.168.10.200 are on the same network; 192.168.11.5 is not.",
+   "Devices on the same subnet talk directly. To reach another subnet they send traffic to the default gateway, a router. If your laptop is on the wrong subnet, nothing answers, however good the cable is."],
+  pts:[["/24","255.255.255.0 · 254 usable addresses"],["/25","255.255.255.128 · two halves: .0–.127 and .128–.255"],["Static","Controllers need fixed addresses (or DHCP reservations)"],["Ping","First test: does anything answer at that address?"],["Duplicate IP","Two devices on one address: both drop in and out"]]},
+ {t:'learn',title:"BMS networks: VLANs, ports and broadcasts",
+  body:["The BMS should sit on its own VLAN, separated from office IT and guest Wi-Fi. That stops office traffic swamping it and stops someone on the guest network reaching a controller.",
+   "BACnet/IP finds devices with Who-Is broadcasts, and routers don't pass broadcasts. Across subnets you need a BBMD on each one, or foreign device registration."],
+  pts:[["UDP 47808","BACnet/IP (0xBAC0)"],["TCP 502","Modbus TCP"],["TCP 4911","Niagara Fox, secure (1911 unencrypted)"],["TCP 443","HTTPS web interfaces"]]},
+ {t:'learn',title:"OT security on site",
+  body:["Controllers and supervisors are computers, and they're often the least protected ones in a building."],
+  pts:[["Passwords","Change every default password. Use named accounts, not one shared login."],["Remote access","Through a managed VPN. Never port-forward a BMS straight to the internet."],["Laptop","Don't bridge networks: no site cable and a 4G hotspot connected at the same time."],["Updates","Keep firmware and supervisors patched; disable services you don't use."],["Backups","Back up before changes, and keep backups off the controller."]],
+  after:"If you ever find a BMS reachable from the internet, report it straight away. It's a real risk, not just bad practice."},
+ ],
+ qs:[
+ {t:'mcq',q:"Your laptop is 192.168.1.50 /24. The controller is 192.168.2.10 /24, on the same switch, with no router. Can you ping it?",o:["No: they're on different subnets","Yes: both addresses start with 192.168","Yes, if you use a crossover cable","Yes, but only using UDP 47808"],x:"With a /24 mask the third number must match for direct comms. Set your laptop to a free 192.168.2.x address."},
+ {t:'num',q:"How many usable device addresses does a /24 subnet have?",ans:254,tol:0,unit:'',x:"256 addresses, minus the network address (.0) and the broadcast address (.255)."},
+ {t:'mcq',q:"A controller is 192.168.10.200 with mask 255.255.255.128. Your laptop is 192.168.10.100 with the same mask. Same subnet?",o:["No: .128 splits .0–.127 from .128–.255","Yes, because the first three numbers match","Yes, because the mask is the same on both","It depends on what the default gateway is"],x:"A /25 mask halves the range. .100 and .200 are in different halves, so they need a router between them."},
+ {t:'mcq',q:"What does a controller use its default gateway for?",o:["Reaching devices on other subnets","Talking to devices on its own subnet","Giving out IP addresses to other devices","Translating BACnet into Modbus"],x:"Same-subnet traffic goes direct; anything else goes to the gateway (router)."},
+ {t:'mcq',q:"Two controllers on one VLAN drop in and out every few minutes. What's a common cause?",o:["They've been given the same IP address","Their BACnet device instances are different","The VLAN has too few devices on it","Their subnet masks are both /24"],x:"Duplicate IPs make the network keep switching which device it sends to. Check the IP schedule."},
+ {t:'mcq',q:"BACnet/IP devices on another floor's subnet don't appear in a Who-Is, but you can ping them. What's missing?",o:["A BBMD or foreign device registration","Termination resistors on the IP network","A faster network switch on that floor","Unique MAC addresses on each device"],x:"Ping crosses routers, broadcasts don't. BBMDs forward BACnet broadcasts between subnets."},
+ {t:'mcq',q:"The client wants to log in to the BMS from home. What's the safe way?",o:["A managed VPN onto the BMS network","Port-forward the supervisor through the router","Put the supervisor on the guest Wi-Fi","Keep default passwords so anyone can help"],x:"Exposing a BMS directly to the internet is how buildings get attacked. VPN, strong passwords and named accounts."},
+ {t:'mcq',q:"You're plugged into the site BMS network and also connected to your phone's 4G hotspot. Why is that a problem?",o:["Your laptop could link the BMS to the internet","The whole BMS will run slower while you're connected","Your phone will overheat from handling the BMS traffic","BACnet discovery will stop working across the whole site"],x:"Use one connection at a time on site networks, or follow the client's IT rules."},
+ {t:'order',q:"A new IP controller isn't showing on the supervisor. Put the checks in order.",items:["Check link lights and the patch lead","Check your laptop's IP and mask are on the BMS subnet","Ping the controller","Look for duplicate IPs, or VLAN and firewall blocks","Check the protocol settings: port, BBMD and device instance"],x:"Prove the physical link and IP first. Only then look at BACnet settings."},
+ {t:'explain',q:"Explain why the BMS should be on its own VLAN, separate from office IT.",model:"Separating the BMS stops office and guest traffic affecting it, and stops people or malware on the office or guest network reaching the controllers. It also lets IT apply firewall rules to just the BMS traffic. Remote access then goes through a controlled route such as a VPN.",key:["keeps office traffic from affecting the BMS","stops other users or malware reaching controllers","firewall rules can control what crosses","remote access through a controlled route like a VPN"]},
 ]},
 {id:'air',tag:'AIR',name:'Air & temperature basics',blurb:'What K means, dry bulb, wet bulb, humidity and dew point.',
  learn:[
@@ -1341,6 +1433,54 @@ const UNITS=[
  {t:'explain',q:"Explain why a booster set needs both dry-run protection and a pressure vessel.",
   model:"Dry-run protection stops the pumps if the break tank runs low, because pumps running without water overheat and damage their seals. The pressure vessel stores a little pressurised water, so tiny draws at low demand are met from the vessel instead of starting a pump each time, which stops short cycling.",
   key:["dry-run protection stops pumps if the tank is low","running dry damages pumps or seals","the vessel covers small draws at low demand","stops pumps short cycling"]},
+]},
+{id:'vsd',tag:'VSD',name:'Inverters (VSDs)',blurb:'BMS interface, local vs remote, ramps, minimum speed, trips and EMC cabling.',
+ learn:[
+ {t:'learn',title:"How the BMS drives a VSD",
+  body:["A variable speed drive (inverter) varies the motor's frequency, and so its speed. The BMS usually gives it four signals, or the same over Modbus or BACnet."],
+  pts:[["DO","Enable or run command"],["AO","Speed reference: 0–10 V or 4–20 mA"],["DI","Running"],["DI","Fault or trip"],["AI","Speed or frequency feedback (optional)"]],
+  after:"The drive must be in Remote (Auto) to follow the BMS. In Local (Hand) on its keypad, it ignores the BMS completely, a very common reason for \"the BMS says 80% but it's running at 35 Hz\"."},
+ {t:'learn',title:"Drive settings that matter",
+  pts:[["Motor data","Enter the nameplate full load current (FLC) so the drive protects the motor properly."],["Minimum speed","Usually 20–30 Hz on pumps and fans, for cooling and to keep some flow."],["Ramps","Acceleration and deceleration times. Too short gives trips."],["Skip frequencies","Speeds to avoid where the fan or ductwork resonates."],["Fire mode","Runs regardless of most faults for smoke extract. Only if the fire strategy says so."]],
+  body:["Most commissioning problems are settings, not hardware."],
+  after:"Over-voltage trips when stopping usually mean the deceleration ramp is too short: a big fan's inertia pushes energy back into the drive."},
+ {t:'learn',title:"EMC: the screening exception",
+  body:["Signal cable screens are earthed at one end, usually the controller, to avoid earth loops.",
+   "VSD motor cables are the exception. The drive switches at high frequency, and the motor cable's screen has to be bonded 360° at both ends, at the drive and the motor, with proper EMC glands. That keeps the interference in the cable instead of in every sensor nearby.",
+   "Keep motor cables away from signal and comms cables. And never open a local isolator between drive and motor while it's running: use one with an early-break auxiliary contact wired to stop the drive first."]},
+ ],
+ qs:[
+ {t:'points',q:"Sort the hardwired BMS points for a VSD.",items:[["Drive enable","DO"],["Speed reference 0–10 V","AO"],["Drive running","DI"],["Drive fault","DI"],["Output frequency feedback","AI"]],x:"Commands go out to the drive; status and feedback come back."},
+ {t:'mcq',q:"The BMS sends 80% speed, but the pump runs at a steady 35 Hz and ignores changes. What do you check first?",o:["Whether the drive is in Local mode","The pump's impeller for signs of wear","The scaling of the DP sensor's signal","The motor's insulation resistance readings"],x:"In Local the drive follows its keypad, not the BMS. Put it back in Remote."},
+ {t:'mcq',q:"How should the screen of a VSD motor cable be earthed?",o:["360° at both ends, with EMC glands","At the drive end only, like a signal cable","At the motor end only","Not at all, to avoid earth loops"],x:"High-frequency switching noise needs a low-impedance screen bonded at both ends."},
+ {t:'mcq',q:"A big AHU fan's drive trips on over-voltage every time it's told to stop. What do you change?",o:["Lengthen the deceleration ramp","Shorten the deceleration ramp time","Lower the motor's full load current setting","Raise the drive's minimum speed to 40 Hz"],x:"Slowing a heavy fan quickly turns it into a generator, raising the drive's internal DC voltage."},
+ {t:'mcq',q:"Why set a minimum speed on a VSD pump?",o:["To keep the motor cool and some flow","To make the drive's ramps run faster","Because a 0–10 V signal can't go below 2 V","To stop the BMS losing comms with the drive"],x:"Very low speeds give poor motor cooling and may not overcome the system's static head."},
+ {t:'num',q:"A drive maps 0–10 V to 0–50 Hz. The BMS sends 6 V. What frequency should it run at?",ans:30,tol:0,unit:'Hz',x:"6 V is 60% of 10 V, and 60% of 50 Hz is 30 Hz."},
+ {t:'num',q:"A fan slows from 50 Hz to 40 Hz. Roughly what percentage of full power does it now use?",ans:51,tol:1.5,unit:'%',x:"Power ∝ speed³: 0.8³ = 0.512, about 51%."},
+ {t:'mcq',q:"Someone opens the local isolator between a running drive and its motor. What's the risk?",o:["It can damage the drive's output stage","None, because isolators are designed for exactly this","The motor will reverse direction when it's closed again","The BMS will lose the drive's speed reference signal"],x:"Breaking the motor circuit under load can damage the drive's output stage. Wire the isolator's aux contact to the drive's enable."},
+ {t:'explain',q:"Explain why a VSD motor cable's screen is earthed at both ends, but a sensor cable's screen at one end only.",model:"A sensor cable carries small signals, and earthing its screen at both ends can create an earth loop that puts noise on the signal, so it's earthed at one end. A VSD motor cable carries high-frequency switching noise; its screen is bonded 360° at both ends to give that noise a low-impedance path back to the drive, keeping it out of everything else.",key:["sensor screens one end to avoid earth loops","VSD switching creates high-frequency noise","motor cable screen bonded 360° at both ends","keeps interference contained in the cable"]},
+]},
+{id:'dam',tag:'DAM',name:'Fire & smoke dampers',blurb:'Fail-safe actuators, end switches, drop tests and why the BMS only watches.',
+ learn:[
+ {t:'learn',title:"Types of damper",
+  pts:[["Fire damper","Mechanical, with a fusible link (often 72 °C) that melts and lets the blade drop. No power needed."],["Motorised fire / smoke damper","Spring-return actuator. Power holds it open; power off and the spring closes it, which is fail-safe. Usually also has a thermal fuse."],["Smoke control damper","Part of a smoke control system. It may be driven open or closed depending on the fire strategy."]],
+  body:["Dampers stop fire and smoke spreading through ductwork. Which kind you have changes what the controls do."],
+  after:"End switches (open and closed) prove the blade actually moved. A command or a powered actuator doesn't prove anything on its own."},
+ {t:'learn',title:"Who's in charge",
+  body:["In a fire, the fire alarm system and its cause-and-effect matrix are in charge. Typically the fire panel removes power from the damper actuators, so they close, and stops the AHUs serving those areas.",
+   "The BMS, or a dedicated damper control system, monitors damper positions and can run scheduled drop tests. It must never be able to hold a damper open, override a fire alarm signal or a firefighter's control."],
+  pts:[["Drop test","Command closed, check the closed switch makes in time, then reopen and check the open switch."],["Neither switch","Blade stuck mid-travel, or a switch or linkage fault"],["Both switches","Can't be true: a wiring or switch fault"],["Records","Test results kept as the fire strategy and BS 9999 require"]]},
+ ],
+ qs:[
+ {t:'mcq',q:"What happens to a spring-return motorised fire damper when its power is cut?",o:["The spring closes it","It stays where it was","It drives fully open","It waits for a BMS command"],x:"Power holds it open, so any power loss, including the fire panel removing it, closes the damper."},
+ {t:'mcq',q:"Why does a motorised damper need both an open and a closed end switch?",o:["To prove the blade reached each position","To supply power to the actuator's motor","To measure the static pressure in the duct","So the BMS can take over from the fire panel"],x:"A jammed blade or a slipped linkage looks fine from the command side. Only end switches prove it moved."},
+ {t:'mcq',q:"During a drop test, damper 14 shows neither its open nor its closed switch after 60 seconds. What does that mean?",o:["Stuck mid-travel, or a switch fault","It's normal while a drop test is still running","The damper is closed, healthy and passed the test","The BMS is polling the damper switches too slowly"],x:"It hasn't proved it reached the safe, closed position. Record it as a life safety defect and get it fixed."},
+ {t:'mcq',q:"A damper reports both its open and closed switches made at the same time. What's going on?",o:["A wiring or switch fault","The damper is sitting exactly halfway open","The damper is closing very slowly, as designed","The actuator has been left in its manual position"],x:"Physically it can't be fully open and fully closed together. Check the switches and the wiring."},
+ {t:'mcq',q:"In a fire alarm, what's the BMS's role with fire and smoke dampers?",o:["Monitor only, never override them","Open them to clear smoke from the floor","Close them on its own time schedule","Reset the fire panel once the dampers close"],x:"The fire alarm cause-and-effect decides. The BMS reports status."},
+ {t:'mcq',q:"A plain fire damper with a fusible link has no actuator. How does it close?",o:["The link melts and the blade drops","The fire panel removes its power supply","The BMS sends it a close command over BACnet","The pressure in the duct pushes the blade shut"],x:"It's purely mechanical. It only reports to a BMS if it's been fitted with a switch."},
+ {t:'points',q:"Sort the BMS points for a monitored motorised fire damper.",items:[["Damper open switch","DI"],["Damper closed switch","DI"],["Drop test command (via relay)","DO"]],x:"Positions come in as volt-free inputs. A test command goes out through a relay in the fire-rated circuit, never in place of the fire alarm signal."},
+ {t:'order',q:"Put a motorised damper drop test in order.",items:["Agree the test and inform the site and fire alarm contractor","Command the damper closed","Check the closed switch makes within the time allowed","Reopen and check the open switch makes","Record the result and report any failures"],x:"Coordinate first: on some systems a test can trigger fire alarm actions."},
+ {t:'explain',q:"Explain why a motorised fire damper is described as fail-safe.",model:"Its spring-return actuator is held open by power. If the power is removed, whether by the fire alarm, a broken cable or a supply failure, the spring drives it closed. So any failure leaves it in the safe, closed position.",key:["power holds it open","removing power lets the spring close it","any failure, including cable or supply loss, closes it","closed is the safe position"]},
 ]},
 {id:'crac',tag:'CRAC',name:'CRAC units',blurb:'Close control for data centres and comms rooms: aisles, redundancy and alarms.',
  learn:[
@@ -2108,6 +2248,26 @@ const UNITS=[
   model:"Operators change knobs, switches and schedules live from the supervisor, and those changes are stored in the controller. Any file you were given may be out of date. Uploading first gets the controller's current strategy, so downloading your edit doesn't overwrite the live settings.",
   key:["live changes are made from the supervisor","stored in the controller, not the old file","an old file can overwrite current settings","upload first to start from what's actually running"]},
 ]},
+{id:'ebo',tag:'EBO',name:'Schneider EcoStruxure (EBO)',blurb:'Enterprise Server, AS-P and AS-B, SpaceLogic controllers, WorkStation and bindings.',
+ learn:[
+ {t:'learn',title:"How an EBO system is built",
+  body:["Schneider Electric's BMS platform is EcoStruxure Building Operation, usually called EBO. It has three levels."],
+  pts:[["Enterprise Server","Head end: graphics, alarms, trend storage and users across the site"],["AS-P / AS-B","Automation Servers. AS-P takes plug-in I/O modules; AS-B has I/O built in. They run plant logic and host field buses."],["MP / RP controllers","SpaceLogic room and plant controllers on BACnet, such as MP-V for VAVs"],["Field buses","BACnet/IP, BACnet MS/TP and Modbus, plus older Schneider systems"]],
+  after:"Automation Servers can talk BACnet to other manufacturers' kit. That's how an EBO system can pass a setpoint to a Siemens PX, for example."},
+ {t:'learn',title:"The tools",
+  pts:[["WorkStation","PC software for engineering and operating: programs, bindings, graphics and alarms"],["WebStation","Browser interface, mainly for day-to-day operators"],["Device Administrator","Installs and upgrades firmware on servers"],["Script / Function Block","The two ways to write EBO programs"],["Bindings","Links between objects: a program's input to a sensor, a graphic to a value"],["TGML","EBO's graphics format"]],
+  body:["Engineering is done in WorkStation, logged in to the server."],
+  after:"Rename or move an object and anything bound to it can break. Check bindings after any restructure, and always take a backup before changes."},
+ ],
+ qs:[
+ {t:'mcq',q:"Which EBO tool do engineers use for programming, bindings and graphics?",o:["WorkStation","WebStation","ABT Site","IQSET"],x:"WebStation is the browser interface for operators. ABT Site is Siemens; IQSET is Trend."},
+ {t:'mcq',q:"What's the difference between an AS-P and an AS-B?",o:["AS-P takes I/O modules; AS-B has I/O built in","AS-P is only for VAVs; AS-B is only for AHUs","AS-B is the head end; AS-P is a room controller","AS-P talks Modbus only; AS-B talks BACnet only"],x:"Both are Automation Servers that run logic and field buses. The difference is how the I/O is provided."},
+ {t:'mcq',q:"A graphic shows a broken reference on a room temperature after someone tidied up the folder structure. What's the likely cause?",o:["A binding points to the old name or location","The room is above its high temperature alarm limit","The Automation Server has been put into Hand","Modbus TCP port 502 has been blocked by IT"],x:"Bindings reference objects by path. Moving or renaming breaks them unless they're updated."},
+ {t:'mcq',q:"Which tool do you use to upgrade an Automation Server's firmware?",o:["Device Administrator","WebStation","A TGML graphic","The Enterprise Server's alarm view"],x:"Device Administrator handles firmware and server installs. Back up first."},
+ {t:'mcq',q:"What are the two ways of writing programs in EBO?",o:["Script and Function Block","CFC and IQSET strategies","Wire Sheets and Px views","Ladder logic and C code"],x:"CFC is Siemens, IQSET is Trend, wire sheets and Px are Niagara."},
+ {t:'mcq',q:"An EBO Automation Server needs to send a master setpoint to a Siemens PX. What's the usual route?",o:["BACnet, writing to an object on the PX","A shared 0–10 V signal between them","Copying the setpoint by hand each day","TGML graphics linked between the two"],x:"BACnet lets different manufacturers' controllers share values. Watch the priority you write at."},
+ {t:'mcq',q:"What should you always do before changing a program on a live EBO server?",o:["Take a backup of the server's database","Restart the server so it's in a clean state","Delete the old trend logs to make space","Change every operator's password first"],x:"A backup lets you roll back if the change goes wrong."},
+]},
 {id:'sip',tag:'SIP',name:'Synapsys SIP modules',blurb:'Getting meters and third-party plant onto Trend or BACnet: SIP2, SIP+, slices, vIQ and BIC.',
  learn:[
  {t:'learn',title:"What a SIP is",
@@ -2210,7 +2370,7 @@ const UNITS=[
   walk:{vb:DRW_CTRL_VB,svg:DRW_CTRL,steps:[
    {hl:[[0,20,160,16],[0,280,160,16]],text:"Control circuits are drawn like a ladder: the L rail across the top, N across the bottom, and each column is one path between them. \"← 3.4\" means the supply comes from sheet 3, column 4: that's -F3."},
    {hl:[[26,36,90,86]],text:"Everything starts with the safety chain in series: the fire alarm contact (terminals X1:5 and X1:6, closed when the alarm is healthy) and the overload's 95-96. Both are normally closed. Open either and the fan stops."},
-   {hl:[[30,120,100,100]],text:"-S1 is the Hand-Off-Auto switch. The two contacts on the dashed link are its two positions. Hand goes straight down to the coil. Auto goes through -K10, the BMS relay. Off is when neither is made."},
+   {hl:[[30,120,100,100]],text:"-S1 is the Hand-Off-Auto switch. Its two contact blocks sit on one dashed link. Hand closes 13-14, straight down to the coil. Auto closes 23-24, through -K10, the BMS relay. Off is when neither is made."},
    {hl:[[82,174,52,36]],text:"-K10 13-14 is where the BMS actually switches the fan, and only in Auto. \"/4.4\" points at its coil, in the BMS interface on column 4."},
    {hl:[[30,226,110,64]],text:"-KM1's coil. Underneath is its cross-reference list: where every contact of KM1 is drawn. 13-14 is on 4.3, 23-24 on 4.5, and the main contacts on 3.2."},
    {hl:[[130,144,50,120]],text:"Column 3: KM1's 13-14 contact lights the Run lamp -H1 when the contactor pulls in."},
@@ -2282,7 +2442,7 @@ const UNITS=[
   o:["The cable schedule","The general arrangement (GA)","The symbol key sheet","The panel's title block"],
   x:"Cable numbers on the schematic (like C-104) link to the cable schedule. The terminal schedule tells you where each core lands."},
  {t:'order',q:"Trace the Auto path on the control circuit, from the L rail to N.",
-  items:["L rail from F3","Fire alarm contact, X1:5 to X1:6","Overload F2 95-96","S1 in Auto","K10 13-14","KM1 coil A1-A2","N rail"],
+  items:["L rail from F3","Fire alarm contact, X1:5 to X1:6","Overload F2 95-96","S1 Auto contact 23-24","K10 13-14","KM1 coil A1-A2","N rail"],
   x:"Hand is the same path, but goes from F2 straight through S1's Hand contact to the coil, skipping K10."},
  {t:'order',q:"The fan won't start and the circuit is live. Put the meter checks in order.",
   items:["Prove your meter on a known supply","Check L to N at the top of the circuit, after F3","Measure from each point along the path to N, moving towards the coil","Find where the voltage disappears","Isolate, then confirm the faulty part between those two points"],
@@ -2615,6 +2775,7 @@ const UNITS=[
   model:"The deadband puts a gap between where heating stops and cooling starts. Inside that band the FCU does neither, so a small overshoot from heating can't immediately trigger cooling, and the other way round.",
   key:["gap between heating and cooling setpoints","neither runs inside the band","overshoot doesn't trigger the opposite mode","saves energy or stops cycling"]},
 ]},
+{id:'my',tag:'MY',name:'My site questions',blurb:'Questions you write yourself about your own sites. Add and edit them in Tools → My questions.',qs:[]},
 {id:'calls',tag:'CALL',name:'Call-outs',blurb:'Fault-finding scenarios. Work each one through, step by step.',
  scenarios:[
  {id:'c1',title:'Level 3 too warm',brief:"Monday 10:30. The client says the Level 3 open-plan office is too warm: 24.5 °C against a 22 °C setpoint. Level 3 is served by AHU-2 and VAV boxes. The chillers are running.",
@@ -2839,6 +3000,29 @@ ahu:[
 
 // ---------- expert sets (unlock when a unit is mastered) ----------
 const EXPERT={
+mod:[
+ {t:'mcq',q:"Two registers read 0x0000 then 0x4148. As a big-endian float they make 12.5 the other way round. What's wrong?",o:["Word order: the two registers are swapped","Byte order inside each register is wrong","The value needs ×0.1 scaling","It should be read with FC 04"],x:"0x41480000 is 12.5 as a 32-bit float. Swap the word order setting."},
+ {t:'mcq',q:"A master writes to slave address 0. What happens?",o:["Every slave acts on it, but none reply","Only the first slave on the trunk replies","It's rejected as an illegal address","The gateway sends it to TCP port 0"],x:"Address 0 is broadcast: write-only, no replies."},
+ {t:'mcq',q:"One meter is set to 9600 8E1 and the master to 9600 8N1. What do you see?",o:["No valid replies from that meter: framing or CRC errors","Values that are all one register out","Values that are ten times too big","Replies, but slower than the others"],x:"Parity must match exactly. A mismatch looks like a dead device."},
+],
+net:[
+ {t:'num',q:"How many usable addresses does a /26 subnet have?",ans:62,tol:0,unit:'',x:"64 addresses, minus the network and broadcast addresses."},
+ {t:'mcq',q:"Remote access works, but the supervisor can't see one floor's BACnet/IP controllers. Their subnet has no BBMD. What else would work?",o:["Register the supervisor as a foreign device with a BBMD","Give every controller the same IP address","Switch the floor to Modbus TCP","Turn off the router between subnets"],x:"Foreign device registration lets one device receive broadcasts through a BBMD."},
+ {t:'mcq',q:"You find a building's supervisor login page reachable from the public internet. What do you do?",o:["Report it straight away so it can be taken off the internet","Change the password and leave it","Nothing, as long as the password is strong","Turn off the supervisor until Monday"],x:"Internet-exposed BMSs are actively attacked. Escalate through your manager and the client's IT."},
+],
+vsd:[
+ {t:'mcq',q:"A supply fan rattles the ductwork badly at around 32 Hz but is fine either side. What drive feature helps?",o:["A skip frequency band around 32 Hz","A shorter acceleration ramp","Fire mode","A lower minimum speed"],x:"Skip frequencies stop the drive sitting at speeds that excite resonance."},
+ {t:'mcq',q:"A smoke extract fan's drive has fire mode enabled. What does that do?",o:["Keeps it running through most faults during a fire","Doubles its speed during a fire","Stops it as soon as the fire alarm operates","Lets the BMS override the fire panel"],x:"Fire mode sacrifices the drive to keep smoke extract running. Only use it where the fire strategy requires it."},
+ {t:'mcq',q:"A 4–20 mA speed reference breaks. With the drive set to treat signal loss as a fault, what should happen?",o:["The drive trips or goes to its programmed loss speed","It runs at full speed indefinitely","It runs at whatever speed it had","Nothing, as 0 mA is a normal value"],x:"Live zero lets the drive spot a broken loop. Set the reaction you want."},
+],
+dam:[
+ {t:'mcq',q:"An AHU keeps running after the fire dampers in its ductwork have closed. Why is that a problem?",o:["It can over-pressurise ductwork and drive smoke elsewhere","It saves energy, so it's fine","The dampers will reopen when it runs","It's only a problem in summer"],x:"The cause-and-effect should stop or reconfigure air handling when dampers close. Check the interlock."},
+ {t:'mcq',q:"After a drop test, a damper's closed switch made but the open switch doesn't come back when reopened. What's next?",o:["Check the actuator, its power and the open switch: it may not have reopened","Ignore it, because the closed test passed","Bridge the open switch so the alarm clears","Mark it as passed and retest next year"],x:"A damper that won't reopen restricts ventilation. A stuck switch hides real positions."},
+],
+ebo:[
+ {t:'mcq',q:"An MP-V controller isn't appearing under its Automation Server's MS/TP network. Where do you start?",o:["Its MS/TP address, baud rate and wiring","The Enterprise Server's TGML graphics","WebStation user permissions","The server's firmware version"],x:"It's still MS/TP underneath: address, baud, polarity and termination."},
+ {t:'mcq',q:"You write a setpoint to a BACnet object on another manufacturer's controller from EBO, but a schedule on that controller keeps overwriting it. What do you check?",o:["The priority each one writes at","The TGML graphic's refresh rate","The AS-P's I/O module count","The WorkStation licence"],x:"Lower numbers win in the BACnet priority array. Agree priorities between systems."},
+],
 drw:[
  {t:'mcq',q:"S1 is in Auto and DO1 is on. You measure 230 V from the bottom of F2 95-96 to N, but 0 V from KM1's A1 to N. Where's the break?",o:["Between F2 and A1: S1's Auto contact, K10 13-14 or the wiring between","In the fire alarm contact, X1:5 to X1:6","In KM1's coil, between A1 and A2","In the N rail between the coil and F3"],fig:`<svg viewBox="0 0 360 322" role="img" aria-label="Control circuit drawing">${DRW_CTRL}</svg>`,x:"Voltage is good after F2 and gone at A1, so the open circuit is in the parts between. Measure across S1 Auto and K10 13-14 next: the open one will show 230 V."},
  {t:'mcq',q:"In Auto, KM1 pulls in and DI1 shows Run, but there's no airflow. What does that tell you about the run status?",o:["It proves the contactor, not the fan: add a DP switch or current monitoring","DI1 is wired to the wrong terminal on the controller","K10 is welded shut, so the BMS can't stop it","Nothing: if DI1 shows Run, the fan must be moving air"],x:"A snapped belt or seized fan still lets KM1 pull in. Proving airflow independently catches it."},
@@ -3029,6 +3213,21 @@ goat:[
 
 // ---------- glossary ----------
 const GLOSS=[
+["Default gateway","The router a device sends traffic to when the destination is on another subnet.","NET"],
+["EMC gland","Cable gland that bonds a screen 360° to the enclosure. Used at both ends of VSD motor cables.","VSD"],
+["Exception reply (Modbus)","A reply saying the device heard you but refused, such as 02 illegal data address.","MOD"],
+["Fire mode","VSD setting that keeps a smoke extract fan running through most faults in a fire.","VSD"],
+["Function code (Modbus)","Tells the slave what to do: 03 read holding registers, 06 write one register, 16 write several.","MOD"],
+["Fusible link","Heat-sensitive link (often 72 °C) that melts and lets a fire damper close.","DAM"],
+["HSG274","UK HSE Legionella guidance: store hot water at 60 °C or more, outlets at least 50 °C within a minute.","LTHW"],
+["Octal relay","Plug-in relay with pins numbered 1–8 (or 1–11), not 11-12-14. Check the diagram on the case.","RLY"],
+["Skip frequency","VSD setting that stops the drive running at a speed that causes resonance.","VSD"],
+["Spring-return actuator","Actuator held in position by power; a spring drives it to its safe position when power is lost.","DAM"],
+["Subnet mask","Says which part of an IP address is the network. 255.255.255.0 (/24) is the most common.","NET"],
+["Unit ID","Modbus TCP field telling a gateway which RTU device a request is for.","MOD"],
+["VLAN","Virtual LAN: keeps BMS traffic separate from office IT on the same switches.","NET"],
+["WorkStation (EBO)","Schneider EBO's engineering and operator software.","EBO"],
+["AS-P / AS-B","Schneider EBO Automation Servers: AS-P with plug-in I/O modules, AS-B with I/O built in.","EBO"],
 ["Alarm flood","Many alarms at once from one cause. Sort by time and find the first one.","ALM"],
 ["Nuisance alarm","An alarm that repeats or fires for something expected. Fix its cause, limit or delay instead of ignoring it.","ALM"],
 ["Audit log","Head-end record of who changed what and when. Check it first when something \"was fine last week\".","CHG"],
@@ -3176,6 +3375,15 @@ const GLOSS=[
 const CORE=['pid','bac','fld','ahu','flt','cx'];
 const SECTIONS={pid:'Core skills',air:'Plant',sie:'Manufacturers',drw:'Practical',goat:'On the job'};
 Object.entries(EXTRA_QS).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
+const EXTRA_QS2={
+rly:[
+ {t:'mcq',q:"You're replacing an old 8-pin octal plug-in relay. Can you assume terminal 14 is the NO contact?",o:["No: octal relays number pins 1–8; check the diagram on the case","Yes: every relay uses 11, 12 and 14","Yes, as long as the coil is 24 V AC","No: octal relays have no NO contacts at all"],x:"11-12-14 numbering is for DIN and IEC relays. Octal and 11-pin relays use sequential pins."},
+],
+lthw:[
+ {t:'mcq',q:"Under the UK's HSG274 Legionella guidance, what temperature should stored hot water be kept at?",o:["At least 60 °C","At least 45 °C","At least 50 °C","At least 70 °C"],x:"Store at 60 °C or above; outlets should reach at least 50 °C within a minute (55 °C in healthcare)."},
+],
+};
+Object.entries(EXTRA_QS2).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
 const QMAP={},UMAP={};
 UNITS.forEach(u=>{UMAP[u.id]=u;
   if(u.scenarios){u.qs=[];u.scenarios.forEach(s=>s.steps.forEach((q,k)=>{q.id=s.id+'-'+k;q.scen=s;u.qs.push(q)}))}
@@ -3352,7 +3560,9 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
-const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,ts:0});
+const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,fbChecks:{},custom:[
+ {id:'s1',q:'PX applies a 3 K deadband split evenly around a 22 °C master setpoint. Where do heating and cooling start?',a:'Heating below 20.5 °C, cooling above 23.5 °C',wrong:['Heating below 19 °C, cooling above 25 °C','Heating below 22 °C, cooling above 25 °C','Heating below 21 °C, cooling above 23 °C'],x:'Half of the 3 K deadband each side: 22 ± 1.5 K.'},
+ {id:'s2',q:'Several CO₂ sensors feed one zone VAV. Which way of combining them protects the worst room?',a:'Use the highest reading',wrong:['Average all of the sensors','Use the lowest reading','Use the first sensor only'],x:'Averaging hides one packed meeting room among empty desks.'}],ts:0});
 let S=def();
 function load(o){S=Object.assign(def(),o||{});if(S.day!==today()){S.day=today();S.dayXp=0}if(S.lastDay&&S.lastDay!==today()&&S.lastDay!==yday())S.streak=0}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){load(null)}
@@ -3455,7 +3665,7 @@ function openFlag(id,text){
 }
 
 // ---------- shell ----------
-let TAB='path',L=null,TOOL=null;
+let TAB='path',L=null,TOOL=null;const FILT={sec:'All',q:''};
 function header(){
   const snd=S.sound!==false;
   return `<header class="bar"><div class="brand">BMS <span>Drill</span></div><div class="stats">
@@ -3468,10 +3678,20 @@ function bindHeader(){
   scr.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;TOOL=null;render()});
 }
 const THEME0=document.documentElement.getAttribute('data-theme');
+document.addEventListener('keydown',e=>{
+  if(!L||L.branch||document.querySelector('.modal'))return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  if(/^[1-4]$/.test(e.key)){const b=scr.querySelector(`.opt[data-k="${+e.key-1}"]`);if(b&&!b.disabled){b.click();e.preventDefault()}}
+  else if(e.key==='Enter'){const n=$('#next')||$('#check');if(n&&!n.disabled&&document.activeElement!==n){n.click();e.preventDefault()}}
+});
+function syncCustom(){const u=UMAP.my;if(!u)return;
+  Object.keys(QMAP).forEach(k=>{if(k.startsWith('my-'))delete QMAP[k]});
+  u.qs=(S.custom||[]).filter(c=>c&&c.q&&c.a).map(c=>({id:'my-'+c.id,t:'mcq',q:c.q,o:[c.a,...((c.wrong||[]).length?c.wrong:['None of these'])],x:c.x||'',unit:'my'}));
+  u.qs.forEach(q=>{QMAP[q.id]=q});
+}
 function applyPrefs(){const r=document.documentElement;
   if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);else if(THEME0)r.setAttribute('data-theme',THEME0);else r.removeAttribute('data-theme');
   r.classList.toggle('big',!!S.big)}
-function render(){if(L&&L.timer)clearInterval(L.timer);L=null;window.scrollTo(0,0);applyPrefs();
+function render(){if(L&&L.timer)clearInterval(L.timer);L=null;window.scrollTo(0,0);applyPrefs();syncCustom();
   if(TAB==='stats')statsPage();else if(TAB==='gloss')glossPage();else if(TAB==='tools')toolsPage();else home()}
 
 // ---------- home ----------
@@ -3507,9 +3727,25 @@ function home(){
    <p>Questions you got wrong. Review them to clear the alarms.</p></div>
    <button class="btn danger small" data-go="review">Review</button></section>`;
   const nx=nextIdx();
-  h+='<div class="path">';
+  h+=`<div class="filters"><div class="chips" role="group" aria-label="Show section">${['All',...Object.values(SECTIONS)].map(c=>`<button class="chipf${FILT.sec===c?' on':''}" data-sec="${c}" aria-pressed="${FILT.sec===c}">${c}</button>`).join('')}</div>
+   <label class="search"><span class="mono">Find a unit</span><input id="usearch" type="search" autocomplete="off" placeholder="e.g. Modbus, VSD, Trend, chiller" value="${esc(FILT.q)}"></label></div><div id="pathwrap"></div>`;
+  h+=`<p class="note" id="sync">${SYNCTXT[SYNC]}</p>`;
+  scr.innerHTML=h;bindHeader();
+  scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  $('#boss').onclick=()=>start('boss',{cid:bc.id});
+  scr.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{FILT.sec=b.dataset.sec;scr.querySelectorAll('[data-sec]').forEach(x=>{const on=x.dataset.sec===FILT.sec;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nx,false)});
+  $('#usearch').oninput=e=>{FILT.q=e.target.value;drawPath(nx,false)};
+  drawPath(nx,true);
+}
+function drawPath(nx,scroll){
+  const q=FILT.q.trim().toLowerCase(),filtering=FILT.sec!=='All'||!!q;
+  let h='<div class="path">',sec='',shown=0,pending='';
   UNITS.forEach((u,i)=>{
-    if(SECTIONS[u.id])h+=`<h2 class="sec">${SECTIONS[u.id]}</h2>`;
+    if(SECTIONS[u.id]){sec=SECTIONS[u.id];pending=`<h2 class="sec">${sec}</h2>`}
+    if(FILT.sec!=='All'&&sec!==FILT.sec)return;
+    if(q&&!(u.name+' '+u.blurb+' '+u.tag).toLowerCase().includes(q))return;
+    if(pending){h+=pending;pending=''}
+    shown++;
     const st=S.units[u.id]||{done:0},lv=Math.min(3,st.done),open=unlocked(i);
     const cls=!open?'locked':lv>=3?'open mastered':'open';
     const count=u.cases?`${u.cases.length} cases`:u.scenarios?`${u.scenarios.length} call-outs`:`${u.learn?u.learn.length+' notes · ':''}${u.qs.length} questions`;
@@ -3524,14 +3760,14 @@ function home(){
       <div class="foot"><div class="pips" aria-label="Mastery ${lv} of 3">${[0,1,2].map(k=>`<i class="${k<lv?'on':''}"></i>`).join('')}<small>${lv>=3?'Mastered':lv+'/3'}</small></div>${btn}</div>
     </div></article>`;
   });
-  h+=`</div><p class="note" id="sync">${SYNCTXT[SYNC]}</p>`;
-  scr.innerHTML=h;bindHeader();
-  scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
-  scr.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
-  scr.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
-  $('#boss').onclick=()=>start('boss',{cid:bc.id});
+  h+='</div>';
+  if(!shown)h='<p class="empty">No units match. Try a shorter word or another section.</p>';
+  const pw=$('#pathwrap');pw.innerHTML=h;
+  pw.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  pw.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
+  pw.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
   const nel=document.getElementById('next');
-  if(nel)requestAnimationFrame(()=>nel.scrollIntoView({block:'center',behavior:'auto'}));
+  if(scroll&&!filtering&&nel)requestAnimationFrame(()=>nel.scrollIntoView({block:'center',behavior:'auto'}));
 }
 
 // ---------- stats ----------
@@ -3572,6 +3808,8 @@ function statsPage(){
    <section class="panel"><h2>Your reports</h2>${S.flags.length?`<ol class="replist">${S.flags.slice(-8).reverse().map(f=>{const q=QMAP[f.id];return `<li><span class="mono">${esc(f.id)}</span>${esc(q?q.q:f.id)}${f.note?`<br><i>“${esc(f.note)}”</i>`:''}</li>`}).join('')}</ol><p class="empty">Ask Claude in chat to check your reports, and it can read and fix them.</p>`
      :'<p class="empty">If a question looks wrong, tap "Report this question" under it.</p>'}</section>
    ${levelsPanel()}
+   <section class="panel"><h2>Backup</h2><p class="empty">Move your progress between the claude.ai version, the home-screen app and other devices.</p>
+    <div class="bkacts"><button class="btn ghost small" id="bkdl">Download backup</button><button class="btn ghost small" id="bkcp">Copy backup code</button><button class="btn primary small" id="bkin">Restore…</button></div></section>
    <section class="panel"><h2>Settings</h2>
     <div class="setrow"><span>Theme</span><div class="seg" role="group" aria-label="Theme">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-set="${k}" class="${S.theme===k?'on':''}" aria-pressed="${S.theme===k}">${l}</button>`).join('')}</div></div>
     <div class="setrow"><span>Text size</span><div class="seg" role="group" aria-label="Text size">${[[false,'Normal'],[true,'Large']].map(([k,l])=>`<button data-big="${k}" class="${!!S.big===k?'on':''}" aria-pressed="${!!S.big===k}">${l}</button>`).join('')}</div></div>
@@ -3582,6 +3820,9 @@ function statsPage(){
   scr.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.themeSet;save();statsPage();applyPrefs()});
   scr.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{S.big=b.dataset.big==='true';save();applyPrefs();statsPage()});
   scr.querySelectorAll('[data-cert]').forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
+  $('#bkdl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`bms-drill-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded.')}catch(e){toast('Downloads aren\'t available here. Use Copy backup code.')}};
+  $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup code copied. Paste it into Restore on the other device.')}catch(e){toast('Couldn\'t copy here. Use Download backup.')}};
+  $('#bkin').onclick=openRestore;
 }
 
 // ---------- levels ----------
@@ -3602,9 +3843,24 @@ function openCert(name){
   m.innerHTML=`<div class="mbox cert" role="dialog" aria-modal="true" aria-labelledby="ctitle"><div class="mono">BMS Drill · progress summary</div><h3 id="ctitle">${esc(name)}</h3>
     <p class="clv">${LEVELS[r.lv]}</p><p class="empty">${r.m} of ${r.n} units mastered · ${date}</p>
     <ol class="replist">${rows.map(o=>`<li><span class="mono">${o.lv>=3?'Mastered':o.lv+'/3'} · accuracy ${o.p}${o.x?' · expert ×'+o.x:''}</span>${esc(o.u.name)}</li>`).join('')}</ol>
-    <div class="two"><button class="btn ghost" id="ccopy">Copy as text</button><button class="btn primary" id="cclose">Close</button></div></div>`;
+    <div class="three"><button class="btn ghost" id="ccopy">Copy</button><button class="btn ghost" id="cprint">Print / PDF</button><button class="btn primary" id="cclose">Close</button></div></div>`;
   document.body.appendChild(m);$('#cclose').onclick=()=>m.remove();
+  $('#cprint').onclick=()=>{document.body.classList.add('printing');try{window.print()}catch(e){toast('Printing isn\'t available here. Use Copy instead.')}setTimeout(()=>document.body.classList.remove('printing'),500)};
   $('#ccopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into an email or your review notes.')}catch(e){toast('Couldn\'t copy here. Take a screenshot instead.')}};
+}
+
+function openRestore(){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="rtitle"><h3 id="rtitle">Restore a backup</h3>
+   <p class="hint">This replaces the progress on this device with the backup. It can't be undone.</p>
+   <label class="btn ghost small filebtn">Choose backup file<input id="rfile" type="file" accept=".json,application/json" hidden></label>
+   <textarea id="rcode" rows="4" placeholder="…or paste a backup code here"></textarea>
+   <div class="two"><button class="btn ghost" id="rcancel">Cancel</button><button class="btn primary" id="rgo" disabled>Restore</button></div></div>`;
+  document.body.appendChild(m);
+  const ta=$('#rcode'),go=$('#rgo');ta.oninput=()=>{go.disabled=!ta.value.trim()};
+  $('#rfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result;go.disabled=false};r.readAsText(f)};
+  $('#rcancel').onclick=()=>m.remove();
+  go.onclick=()=>{try{const d=JSON.parse(ta.value);if(!d||typeof d!=='object'||!('units' in d||'xp' in d))throw 0;load(d);save();m.remove();render();toast('Backup restored.')}catch(e){toast('That doesn\'t look like a BMS Drill backup.')}};
 }
 
 // ---------- glossary ----------
@@ -3636,7 +3892,7 @@ function mockPool(){
   return shuffle(us.flatMap(u=>u.qs.filter(q=>ok.includes(q.t)))).slice(0,MOCK_N);
 }
 function start(uid,opt){
-  ac();opt=opt||{};
+  ac();opt=opt||{};syncCustom();
   const u=UMAP[uid];let qs,scenId=null;
   if(u){S.lastUnit=uid;saveLocal()}
   if(u&&u.cases)return startCase(u,opt.cid);
@@ -3696,8 +3952,10 @@ function addZoom(){
 }
 function openZoom(svg){
   const m=document.createElement('div');m.className='modal zoom';
-  m.innerHTML=`<div class="mbox wide" role="dialog" aria-modal="true" aria-label="Enlarged drawing"><div class="zoombox">${svg}</div><p class="hint">Scroll or drag to move around. Pinch to zoom further.</p><button class="btn primary wide" id="zclose">Close</button></div>`;
+  m.innerHTML=`<div class="mbox wide" role="dialog" aria-modal="true" aria-label="Enlarged drawing"><div class="zlv" role="group" aria-label="Zoom">${[[1,'Fit'],[1.5,'1.5×'],[2,'2×'],[3,'3×']].map(([z,l])=>`<button data-z="${z}" class="${z===2?'on':''}">${l}</button>`).join('')}</div><div class="zoombox">${svg}</div><p class="hint">Scroll or drag to move around.</p><button class="btn primary wide" id="zclose">Close</button></div>`;
   document.body.appendChild(m);$('#zclose').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};$('#zclose').focus();
+  const zs=m.querySelector('.zoombox svg'),setZ=z=>{zs.style.width=z*100+'%';m.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===z))};setZ(2);
+  m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>setZ(+b.dataset.z));
 }
 function renderLearn(it){
   const c=it.q,n=L.queue.filter(x=>x.learn).length,k=L.queue.indexOf(it)+1;
@@ -3712,7 +3970,7 @@ function tapSVG(q,done,sel){
   const A=[].concat(q.ans),isSel=id=>Array.isArray(sel)?sel.includes(id):id===sel;
   return `<svg viewBox="${q.vb}" role="img" aria-label="${esc(q.q)}">${q.svg}${q.spots.map(s=>{
     const st=done?(A.includes(s.id)?' right':isSel(s.id)?' wrong':''):(isSel(s.id)?' on':'');
-    return `<rect class="spot${st}" data-s="${s.id}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="5" tabindex="${done?-1:0}" role="button" aria-label="${esc(s.label)}" aria-pressed="${isSel(s.id)}"/>`}).join('')}</svg>`;
+    return `<rect class="spot${st}" data-s="${s.id}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="5" tabindex="${done?-1:0}" role="button" aria-label="${esc(s.label)}" aria-pressed="${isSel(s.id)}"/>`+(s.w<36||s.h<36?`<rect class="spothit" data-s="${s.id}" x="${s.x-Math.max(0,(36-s.w)/2)}" y="${s.y-Math.max(0,(36-s.h)/2)}" width="${Math.max(36,s.w)}" height="${Math.max(36,s.h)}" aria-hidden="true"/>`:'')}).join('')}</svg>`;
 }
 function renderQ(){
   window.scrollTo(0,0);
@@ -3760,7 +4018,7 @@ function renderQ(){
 }
 function bindTap(){
   const q=L.queue[L.i].q;
-  scr.querySelectorAll('.spot').forEach(r=>{
+  scr.querySelectorAll('#tapfig .spot,#tapfig .spothit').forEach(r=>{
     const pickIt=()=>{const id=r.dataset.s;
       if(q.multi){const a=Array.isArray(L.tap)?L.tap:[];L.tap=a.includes(id)?a.filter(x=>x!==id):[...a,id]}else L.tap=id;
       $('#tapfig').innerHTML=tapSVG(q,false,L.tap);bindTap();$('#check').disabled=q.multi?!L.tap.length:false;const n=scr.querySelector(`.spot[data-s="${id}"]`);if(n)n.focus()};
@@ -3827,8 +4085,9 @@ async function checkExplain(it){
     }catch(e){}
   }
   const sh=$('#sheet');sh.className='sheet';
-  sh.innerHTML=`<div class="in"><h3>Compare your answer</h3>${model}<div class="two"><button class="btn danger" id="miss">I missed it</button><button class="btn primary" id="got">I had it</button></div></div>`;
+  sh.innerHTML=`<div class="in"><h3>Compare your answer</h3>${model}${q.key?`<p class="hint">Tick the key points your answer covered:</p><div class="keychk">${q.key.map((k,i)=>`<label><input type="checkbox" data-kp="${i}"><span>${esc(k)}</span></label>`).join('')}</div><p class="hint" id="kpn">0 of ${q.key.length} covered</p>`:''}<div class="two"><button class="btn danger" id="miss">I missed it</button><button class="btn primary" id="got">I had it</button></div></div>`;
   $('#got').onclick=()=>settle(true,it,'');$('#miss').onclick=()=>settle(false,it,'');
+  sh.querySelectorAll('[data-kp]').forEach(c=>c.onchange=()=>{const n=sh.querySelectorAll('[data-kp]:checked').length;$('#kpn').textContent=`${n} of ${q.key.length} covered${n===q.key.length?': that\'s a pass':n>=Math.ceil(q.key.length/2)?': mostly there':''}`});
 }
 function record(ok,it){
   const q=it.q,s=S.seen[q.id]||(S.seen[q.id]={c:0,w:0});
@@ -3997,6 +4256,53 @@ function toolRef(el){
     $('#rlist').innerHTML=out||'<p class="empty">Nothing matches. Try a shorter word.</p>'};
   $('#rq').oninput=draw;draw();
 }
+const CHECKLISTS=[
+ {id:'p2p',title:'Point-to-point check',items:['Controller powered, online, and the point is on the right channel','Analogue input matches a calibrated reference','Digital input changes when the real field switch operates (not forced in software)','Analogue output at 0, 50 and 100%, and the actuator really moves','Graphic shows the right name, units, setpoint and Hand/Auto']},
+ {id:'ahu',title:'AHU pre-start safety',items:['Fire alarm interlock wired closed-when-healthy, in the path both Hand and Auto use','Dampers open and end switches prove before the fans start','Frost stat trip: fans stop, fresh air closes, heating valve 100%, pump runs','Airflow DP switch proves within its delay and alarms if it doesn\'t']},
+ {id:'iso',title:'Isolation and live testing',items:['Latest as-fitted drawings and the RAMS or permit in hand','Voltage tester proved on a known source before and after','Checked for other supplies, like 230 V on relay contacts with the 24 V coil off','Isolator (-Q1) locked off and dead proved before touching motor terminals']},
+ {id:'rs485',title:'RS485 trunk (MS/TP or Modbus)',items:['A and B on the same twisted pair; signal common on the other pair','120 Ω termination at the two physical ends only','Screen continuous through every device and earthed at one end','Unique addresses, matching baud and parity, Max Master set sensibly']},
+];
+function toolChecks(el){
+  const draw=()=>{
+    el.innerHTML=`<h2 class="ttl">Site checklists</h2><p class="tdesc">Tick through these on site. Ticks are saved until you clear them.</p>`+CHECKLISTS.map(cl=>{const n=cl.items.filter((_,i)=>S.fbChecks[cl.id+'_'+i]).length;
+      return `<section class="panel checks"><div class="goal-row"><h2>${esc(cl.title)}</h2><span class="mono">${n}/${cl.items.length}</span></div>
+       ${cl.items.map((t,i)=>{const k=cl.id+'_'+i,on=!!S.fbChecks[k];return `<label class="chkrow${on?' on':''}"><input type="checkbox" data-ck="${k}" ${on?'checked':''}><span>${esc(t)}</span></label>`}).join('')}
+       ${n?`<button class="link" data-clear="${cl.id}">Clear ticks</button>`:''}</section>`}).join('');
+    el.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{S.fbChecks[c.dataset.ck]=c.checked;save();draw()});
+    el.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{Object.keys(S.fbChecks).forEach(k=>{if(k.startsWith(b.dataset.clear+'_'))delete S.fbChecks[k]});save();draw()});
+  };draw();
+}
+function toolMyQ(el){
+  const draw=()=>{const list=S.custom||[];
+    el.innerHTML=`<h2 class="ttl">My questions</h2><p class="tdesc">Write questions about your own sites and plant. They appear as the "My site questions" unit on the Learn tab, with the right answer shuffled among your wrong ones.</p>
+     <label class="fld"><span class="mono">Question</span><input id="mq" type="text" autocomplete="off" placeholder="e.g. Which MS/TP trunk serves Level 3 on Goat?"></label>
+     <label class="fld"><span class="mono">Right answer</span><input id="ma" type="text" autocomplete="off" placeholder="e.g. Trunk 2 from the PX"></label>
+     <label class="fld"><span class="mono">Wrong answers, one per line</span><textarea id="mw" rows="3" placeholder="Trunk 1 from the PX&#10;The Schneider controller's trunk&#10;BACnet/IP, not MS/TP"></textarea></label>
+     <label class="fld"><span class="mono">Explanation (optional)</span><input id="mx" type="text" autocomplete="off" placeholder="Why it's right"></label>
+     <button class="btn primary" id="madd" disabled>Add question</button>
+     <h2 class="sec">${list.length} question${list.length===1?'':'s'}</h2>
+     ${list.length?`<ol class="book">${list.map(c=>`<li><p><b>${esc(c.q)}</b></p><div class="mono" style="color:var(--accent)">Answer: ${esc(c.a)}</div>${(c.wrong||[]).length?`<div class="mono">Wrong: ${c.wrong.map(esc).join(' · ')}</div>`:''}<button class="link" data-mdel="${esc(c.id)}">Delete</button></li>`).join('')}</ol>`:'<p class="empty">No questions yet.</p>'}
+     ${list.length?`<button class="btn ghost" id="mgo">Practise them now</button>`:''}`;
+    const chk=()=>{$('#madd').disabled=!($('#mq').value.trim()&&$('#ma').value.trim()&&$('#mw').value.trim())};
+    ['mq','ma','mw'].forEach(i=>$('#'+i).oninput=chk);
+    $('#madd').onclick=()=>{const wrong=$('#mw').value.split(/\n|,(?=\s)/).map(x=>x.trim()).filter(Boolean).slice(0,3);
+      S.custom=[...(S.custom||[]),{id:String(Date.now()),q:$('#mq').value.trim(),a:$('#ma').value.trim(),wrong,x:$('#mx').value.trim()}];save();syncCustom();toast('Question added.');draw()};
+    el.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(b.dataset.confirm){S.custom=S.custom.filter(c=>c.id!==b.dataset.mdel);save();syncCustom();draw()}else{b.dataset.confirm=1;b.textContent='Tap again to delete'}});
+    if($('#mgo'))$('#mgo').onclick=()=>start('my');
+  };draw();
+}
+function toolAff(el){
+  el.innerHTML=`<h2 class="ttl">Affinity laws</h2><p class="tdesc">For pumps and fans on the same system: flow follows speed, pressure follows speed², and power follows speed³.</p>
+   <div class="rng"><span><span class="mono">Speed</span><b id="afv">80%</b></span><input id="afs" type="range" min="20" max="100" value="80" aria-label="Speed"></div>
+   <div class="ctrls row">${field('afk','Full-speed power kW (optional)','')}${field('afh','Full-speed hours a year (optional)','')}</div>
+   <div class="out big" id="afo"></div>`;
+  const draw=()=>{const sp=+$('#afs').value/100,k=numv('afk'),hrs=numv('afh');$('#afv').textContent=Math.round(sp*100)+'%';
+    const p=Math.pow(sp,3);
+    $('#afo').innerHTML=`<div><span class="mono">Flow</span><b>${fmt(sp*100)}%</b></div><div><span class="mono">Pressure</span><b>${fmt(sp*sp*100)}%</b></div><div><span class="mono">Power</span><b>${fmt(p*100)}%</b></div>`+
+      (k?`<div><span class="mono">Power now</span><b>${fmt(k*p)} kW</b></div>`:'')+(k&&hrs?`<div><span class="mono">Saving a year</span><b>${fmt(k*(1-p)*hrs)} kWh</b></div>`:'');};
+  $('#afs').oninput=draw;scr.querySelectorAll('#tool input[type=text]').forEach(x=>x.oninput=draw);draw();
+}
+
 function toolBook(el){
   const draw=()=>{
     el.innerHTML=`<h2 class="ttl">Site notebook</h2><p class="tdesc">Write down anything you pick up on site: a fix, a quirk, something a senior showed you. Notes sync with your progress, so you can ask Claude in chat to turn them into questions.</p>
@@ -4014,6 +4320,8 @@ function toolBook(el){
 // ---------- tools ----------
 const TOOLS={
  ref:{group:'On site',name:'Pocket reference',blurb:'Contact numbers, signal ranges, comms limits, sensor tables, BACnet objects and conversions.',render:toolRef},
+ checks:{group:'On site',name:'Site checklists',blurb:'Tick-off lists for point-to-point, AHU pre-start, isolation and RS485 trunks.',render:toolChecks},
+ myq:{group:'On site',name:'My questions',blurb:'Write your own questions about your sites. They become a unit on the Learn tab.',render:toolMyQ},
  book:{group:'On site',name:'Site notebook',blurb:'Jot down what you learn on site. Ask Claude to turn your notes into questions.',render:toolBook},
  pid:{group:'Simulators',name:'PID loop',blurb:'Drag the gain and integral and watch a supply air loop hunt, overshoot or settle.',render:toolPID},
  pa:{group:'Simulators',name:'BACnet priority array',blurb:'Write and release values at different priorities and see which one wins.',render:toolPA},
@@ -4021,6 +4329,7 @@ const TOOLS={
  sig:{group:'Calculators',name:'Signal scaling',blurb:'4–20 mA, 0–10 V and 2–10 V to engineering units, and back.',render:toolSig},
  res:{group:'Calculators',name:'Sensor resistance',blurb:'PT1000, PT100 and 10k NTC: temperature to ohms and back.',render:toolRes},
  dew:{group:'Calculators',name:'Dew point and wet bulb',blurb:'From temperature and humidity.',render:toolDew},
+ aff:{group:'Calculators',name:'Affinity laws',blurb:'Pump or fan speed against flow, pressure and power.',render:toolAff},
  kw:{group:'Calculators',name:'Delta T and kW',blurb:'Heat, flow or delta T for water, glycol or air.',render:toolKW},
 };
 function toolsPage(){
