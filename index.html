@@ -303,6 +303,48 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .wdots i.done{background:var(--amber-soft)} .wdots i.on{background:var(--amber)}
 .sheet .in.wnav{grid-template-columns:auto 1fr}
 
+/* round 3: practical features */
+.dcard.boss{border-color:var(--amber)}
+.alarm.saved{border-color:var(--amber);background:var(--surface)}
+.alarm.saved .mono{color:var(--amber)}
+.qlinks{display:flex;gap:18px;flex-wrap:wrap}
+.zoombtn{margin:-8px 0 12px;text-decoration:none;color:var(--accent);font-weight:600}
+.mbox.wide{width:min(100%,980px)}
+.zoombox{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px;background:var(--surface);touch-action:pan-x pan-y pinch-zoom}
+.zoombox svg{width:max(900px,100%);height:auto;display:block}
+.zoombox .spot{pointer-events:none}
+.zoombox text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.askbtns{display:flex;gap:8px;flex-wrap:wrap}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.setrow+.setrow{border-top:1px solid var(--line)}
+.setrow .seg{display:flex;gap:4px}
+.setrow .seg button{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.setrow .seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.levels{display:grid;gap:10px;margin-top:10px}
+.lvrow{display:grid;grid-template-columns:minmax(0,1fr) 70px auto auto;gap:10px;align-items:center}
+.lvrow>div{display:grid;gap:2px;min-width:0}
+.lvrow .mono{font-size:11px;color:var(--muted)}
+@media (max-width:420px){.lvrow{grid-template-columns:minmax(0,1fr) auto}.lvrow .tbar{display:none}}
+.cert{max-height:88vh;overflow:auto}
+.cert .replist .mono{color:var(--muted)}
+.cert .clv{font-family:var(--f-display);font-size:22px;color:var(--accent);margin:0}
+.ref table{width:100%;border-collapse:collapse;font-size:14px}
+.ref th{text-align:left;font-weight:500;font-size:12px;color:var(--accent);padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap}
+.ref td{padding:6px 0;border-bottom:1px solid var(--line)}
+.ref tr:last-child td{border-bottom:0}
+.ref th{border-bottom:1px solid var(--line)} .ref tr:last-child th{border-bottom:0}
+#btext{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.book{list-style:none;padding:0;display:grid;gap:10px}
+.book li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.book .mono{font-size:11px;color:var(--muted)} .book p{margin:4px 0 0;white-space:pre-wrap}
+.book .link{margin-top:4px}
+/* large text */
+html.big body{font-size:18px}
+html.big .qtext{font-size:22px}
+html.big .learn p,html.big .opt span,html.big .sbody p,html.big .wstep p,html.big .brief p,html.big .upd p,html.big .unit p,html.big .chip span,html.big .pname{font-size:18px}
+html.big .learn h2{font-size:34px}
+html.big .trend text,html.big .fig text{font-size:11px}
+
 /* results */
 .result{display:grid;gap:18px;text-align:center;padding-top:40px}
 .result h1{font-size:44px;color:var(--accent)}
@@ -442,6 +484,43 @@ const DRW_TB=`<rect x="4" y="4" width="352" height="112" fill="var(--surface)" s
  ${DW.t(296,75,'REV',{s:8})}${DW.t(296,88,'B',{c:'var(--ink)',b:1,s:12})}
  ${DW.t(10,105,'B: as fitted, K10 added · A: issue',{s:8})}
  ${DW.t(206,105,'DRAWN · CHECKED',{s:8})}${DW.t(296,105,'JS · RT',{s:8})}`;
+
+// Head-end graphic with deliberate mistakes (Graphics critique unit)
+const GFX_AHU=(()=>{
+ const box=(x,y,w,h,l1,l2,c2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="${x+6}" y="${y+12}" style="font-size:8px">${l1}</text><text x="${x+6}" y="${y+h-6}" style="fill:${c2||'var(--ink)'};font-weight:600;font-size:11px">${l2}</text>`;
+ let s=`<rect x="0" y="0" width="360" height="18" fill="var(--accent)"/><text x="8" y="13" style="fill:#fff;font-weight:600">AHU-1 · Level 2 offices</text><text x="352" y="13" text-anchor="end" style="fill:#fff">Occupied</text>`;
+ s+=`<path d="M10 96 H350 M10 128 H350" stroke="var(--ink)" stroke-width="1.6" fill="none"/>`;
+ s+=`<path d="M10 112 h22" stroke="var(--muted)" stroke-width="2"/><path d="M332 112 h18 l-6 -5 m6 5 l-6 5" stroke="var(--muted)" stroke-width="2" fill="none"/>`;
+ // damper
+ s+=`<g stroke="var(--ink)" stroke-width="2"><line x1="40" y1="100" x2="52" y2="108"/><line x1="40" y1="112" x2="52" y2="120"/><line x1="40" y1="124" x2="52" y2="128"/></g>`;
+ // filter
+ s+=`<path d="M92 96 l6 8 l-6 8 l6 8 l-6 8" stroke="var(--ink)" fill="none" stroke-width="1.4"/>`;
+ // heating coil
+ s+=`<rect x="140" y="98" width="16" height="28" fill="none" stroke="var(--bad)" stroke-width="1.6"/><path d="M140 104 h16 M140 112 h16 M140 120 h16" stroke="var(--bad)"/>`;
+ // fan
+ s+=`<circle cx="214" cy="112" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><path d="M214 112 l9 -7 M214 112 l-9 -7 M214 112 v11" stroke="var(--accent)" stroke-width="2"/>`;
+ // sensor
+ s+=`<circle cx="296" cy="112" r="4" fill="var(--ink)"/>`;
+ s+=box(8,28,72,34,'OA damper','Open · 0%');
+ s+=box(8,140,80,34,'Outside air','−999 °C');
+ s+=box(86,28,56,34,'Filter DP','85 Pa');
+ s+=box(94,140,72,34,'Heating valve','35 %');
+ s+=box(148,28,100,34,'Supply fan · Auto','Running','var(--accent)');
+ s+=box(172,140,78,34,'Fan trip','TRIPPED','var(--accent)');
+ s+=box(254,28,98,34,'Supply air','21.4');
+ s+=box(256,140,96,34,'','19');
+ s+=box(140,186,110,34,'Extract air','22.1 °C');
+ return s})();
+const GFX_AHU_SPOTS=[
+ {id:'dmp',x:6,y:26,w:76,h:38,label:'Fresh air damper'},
+ {id:'oat',x:6,y:138,w:84,h:38,label:'Outside air temperature'},
+ {id:'flt',x:84,y:26,w:60,h:38,label:'Filter DP'},
+ {id:'htg',x:92,y:138,w:76,h:38,label:'Heating valve'},
+ {id:'fan',x:146,y:26,w:104,h:38,label:'Supply fan status'},
+ {id:'trip',x:170,y:138,w:82,h:38,label:'Fan trip'},
+ {id:'sat',x:252,y:26,w:102,h:38,label:'Supply air temperature'},
+ {id:'sp',x:254,y:138,w:100,h:38,label:'Unlabelled setpoint'},
+ {id:'ext',x:138,y:184,w:114,h:38,label:'Extract air temperature'}];
 
 const UNITS=[
 {id:'pid',tag:'PID',name:'Control loops',blurb:'Gain, integral, windup and loop action.',qs:[
@@ -2212,6 +2291,274 @@ const UNITS=[
   model:"The contact is labelled with its coil's location, like /4.4, meaning sheet 4, column 4. Go there to find the coil. Under the coil is a list of all its contacts and where each one is drawn, by sheet and column, so you can visit every one.",
   key:["contact label points to the coil's sheet and column","go to the coil","the coil lists all its contacts","each with its own sheet and column reference"]},
 ]},
+{id:'alm',tag:'ALM',name:'Alarm triage',blurb:'A screen full of alarms at 7am. Decide what needs you now, what can wait and what needs its cause fixing.',
+ learn:[
+ {t:'learn',title:"Triage, not first come first served",
+  body:["When the alarm list is full, the order they arrived in means nothing. Sort them by what they protect.",
+   "Ask four questions of every alarm: is it still active? What is it protecting: people, plant, the business or comfort? Who's affected, and how many? Has it happened before?"],
+  pts:[["Now","Life safety, plant damage, flooding, frost, critical spaces like server rooms, anything that stops the business. Phone the client, not just a ticket."],["Today","Comfort in one area, a sensor fault, a dirty filter, a failed duty unit with the standby covering. Plan it, but it can wait an hour."],["Nuisance","Alarms that repeat and clear by themselves, or fire for something expected. Don't just acknowledge them: find out why, then fix the cause, the limit or the delay."]],
+  after:"In an alarm flood, sort by time and find the first one. One power failure or comms loss can raise forty alarms. Fix the cause and most of the rest clear on their own."},
+ ],
+ qs:[
+ {t:'points',cats:['Now','Today','Nuisance'],kick:'Triage the alarms',q:"Monday 07:05. Sort each alarm into Now, Today or Nuisance.",
+  items:[["CRAC-2 high return temperature: server room 29 °C and rising","Now"],["LTHW low pressure 0.4 bar, boilers locked out, 3 °C outside","Now"],["Meeting room 4.12 at 25 °C","Today"],["AHU-1 filter dirty","Today"],["WC extract fan fault: cleared itself after 2 s, 37 times this week","Nuisance"],["Outside air sensor reading −50 °C","Today"]],
+  x:"Server room and heating loss in winter are business and plant risks, so they're first. The outside sensor matters (it feeds weather compensation and frost logic) but plant has fallbacks. The WC fan needs its cause found, not another acknowledgement."},
+ {t:'points',cats:['Now','Today','Nuisance'],kick:'Triage the alarms',q:"Wednesday 06:20. Sort each alarm into Now, Today or Nuisance.",
+  items:[["AHU-3 frost stat tripped, −1 °C outside","Now"],["Kitchen extract fan failed: gas is interlocked, lunch service at 12","Now"],["Basement sump pump high level","Now"],["Chiller 2 high discharge pressure: standby chiller running fine","Today"],["VAV-12 damper position doesn't match command","Today"],["Car park CO high for 5 minutes during the 02:00 sweeper run","Nuisance"]],
+  x:"Frost risk, a kitchen that can't cook and possible flooding all need action now. Chiller 2 is serious, but the standby is covering, so it's today's job. The car park alarm is a known, expected event: agree a delay or schedule with the client."},
+ {t:'points',cats:['Now','Today','Nuisance'],kick:'Triage the alarms',q:"Friday 16:40. Sort each alarm into Now, Today or Nuisance.",
+  items:[["Boiler 1 lockout: boiler 2 running and holding flow temperature","Today"],["Domestic cold water booster: break tank low level","Now"],["Lift motor room high temperature 38 °C","Now"],["Level 2 north zone 1.5 K below setpoint","Today"],["Comms lost to Level 6 controller, back 30 s later, every night at 23:00","Nuisance"]],
+  x:"No water and an overheating lift room can stop the building. Boiler 1 has a working partner. The 23:00 comms drop is regular, so look for a cause like a network backup or switch reboot."},
+ {t:'order',q:"At 07:02, 40 alarms arrive in two minutes. Put your response in order.",
+  items:["Sort the list by time and find the first alarm","Check whether it's still active","Work out which other alarms are downstream of it","Fix or escalate the cause","Check the knock-on alarms clear, then acknowledge"],
+  x:"The first alarm in a flood is usually the cause, such as a panel mains failure or a lost comms trunk. Everything after it is a symptom."},
+ {t:'mcq',q:"47 alarms appear at once, all from controllers on one MS/TP trunk. What's your first thought?",
+  o:["A shared cause: the trunk, its router or its power","47 separate faults that happened at the same time","Every sensor on that trunk has failed together","The alarm limits on that floor are all set too tight"],
+  x:"Many alarms from one network at once point at what they share. Check comms and power before touching any single device."},
+ {t:'mcq',q:"An alarm has come in and cleared itself 200 times this month. What's the right fix?",
+  o:["Find why it trips, then fix the cause, the limit or add a delay","Disable the alarm so it stops filling up the list every day","Acknowledge it every morning, because it clears itself anyway","Raise its priority so somebody finally pays attention to it"],
+  x:"Nuisance alarms train people to ignore alarms. Disabling it hides a real fault; fixing the cause or the limit keeps it useful."},
+ {t:'mcq',q:"Why not just select all and acknowledge to clear the list?",
+  o:["You lose track of what's active and what nobody looked at","Acknowledging alarms permanently deletes the alarm history","It will reset every alarm limit back to its default value","It's fine, as long as you do it at the start of every shift"],
+  x:"Acknowledging should mean \"I've seen this and I'm dealing with it\". Bulk acknowledging hides the one that matters."},
+ {t:'mcq',q:"Which of these alarms should get a phone call to the client straight away, not just a ticket?",
+  o:["Server room at 30 °C and rising","AHU-1 filter dirty","One meeting room 1 K too warm","Boiler 1 lockout, boiler 2 covering"],
+  x:"Rising temperature in a critical space can take IT down. Tell people while there's still time to act, then fix it."},
+ {t:'explain',q:"Explain how you decide which alarm to deal with first when the list is full.",
+  model:"I don't go in time order. I check which alarms are still active and what each one protects: people and safety, plant damage, critical spaces or the business, then comfort. If lots arrived together, I find the first one, because it's often the cause. Repeating alarms that clear themselves get their cause fixed later, not ignored.",
+  key:["not in the order they arrived","check if still active","rank by what it protects: safety, plant, business, then comfort","in a flood, find the first alarm","repeating alarms need the cause fixed"]},
+]},
+{id:'gfx',tag:'GFX',name:'Graphics critique',blurb:'Spot what\'s wrong with a head-end graphic before the client does.',
+ learn:[
+ {t:'learn',title:"What a good plant graphic does",
+  body:["A graphic is for someone in a hurry, often not an engineer. In five seconds they should be able to tell: is it running, is it healthy, and is it doing what it should?",
+   "Every value needs its units. Every controlled value needs its setpoint next to it. Every fan and pump should show its mode (Hand, Off, Auto) as well as its status, because a fan left in Hand looks just like one running in Auto."],
+  pts:[["Units","21.4 means nothing. 21.4 °C does."],["Setpoints","Next to the value they control, labelled as setpoints."],["Status vs command","Show what the plant is actually doing (status), not just what it was told (command)."],["Colour","Red or amber for faults, never green. Don't rely on colour alone: add a word too."],["Bad data","A −999 or a frozen value must look wrong, such as greyed out or flagged."],["Names","Plain names (Supply air temp), not point names like AHU1_SAT_AI3."]]},
+ ],
+ qs:[
+ {t:'tap',multi:true,q:"This graphic has five mistakes. Tap every one.",vb:'0 0 360 230',svg:GFX_AHU,spots:GFX_AHU_SPOTS,ans:['sat','trip','dmp','oat','sp'],x:"Supply temperature has no units, the trip is shown in green, the damper says Open at 0%, the outside temperature is clearly invalid but looks normal, and the setpoint has no label. The fan, filter, extract temperature and heating valve are all shown properly."},
+ {t:'tap',q:"Which value on this graphic should nobody trust right now?",vb:'0 0 360 230',svg:GFX_AHU,spots:GFX_AHU_SPOTS,ans:'oat',x:"−999 is a typical \"no value\" placeholder. It should be greyed out or flagged so nobody makes a decision from it, and it needs fixing because outside temperature feeds frost and compensation logic."},
+ {t:'tap',q:"Which item uses colour in a way that could mislead someone?",vb:'0 0 360 230',svg:GFX_AHU,spots:GFX_AHU_SPOTS,ans:'trip',x:"A trip shown in green reads as healthy at a glance. Faults should be red or amber, with a word as well, for colour-blind users."},
+ {t:'mcq',q:"A fan on the graphic shows a green \"Running\" status. Why should the graphic also show Hand-Off-Auto?",
+  o:["A fan left in Hand looks exactly like one running in Auto","Hand-Off-Auto is needed for the fan's run hours to be logged","The fan won't actually run unless the mode is on the graphic","It isn't needed, as long as the running status is correct"],
+  x:"Plant left in Hand ignores the schedule and the BMS. Showing the mode makes it obvious."},
+ {t:'mcq',q:"A graphic shows a heating valve at 60% but nothing about where it really is. What's missing?",
+  o:["Whether 60% is the command or the real position","The valve's manufacturer and its model number","The date the valve was last commissioned","The valve's Kvs value next to the percentage"],
+  x:"Command is what the BMS asked for. If there's position feedback, show it: a stuck valve shows up immediately as a mismatch."},
+ {t:'mcq',q:"The client's facilities team can't find which floor a hot zone is on. Which fix helps most?",
+  o:["A floor plan coloured by zone temperature against setpoint","A longer alarm description including the controller address","A bigger font for all the values on the AHU graphic","A separate graphic listing every point on the site alphabetically"],
+  x:"Floor plans let non-engineers find problems by where they are, not by point names."},
+]},
+{id:'chg',tag:'CHG',name:'What changed?',blurb:'Two weeks of the same trend. Work out what someone altered.',
+ learn:[
+ {t:'learn',title:"Comparing before and after",
+  body:["Most \"it was fine last week\" complaints come from a change: a setpoint, a schedule, tuning, an override, or something mechanical.",
+   "Put the same trend for the same days side by side. Look at the shape: when it starts, how steady it is, how it responds to outside conditions. A change in shape tells you what kind of change it was."],
+  pts:[["Starts later","Schedule or optimum start changed"],["Wobbles more","Loop tuning, or a sticking valve or damper"],["Flat when it used to move","Override, fixed setpoint, sensor out of service, or stale data"],["Pinned at 100%","Plant can't keep up: supply temperature, flow, or a fault downstream"],["Shifted up or down","Setpoint change or sensor offset"]],
+  after:"Then check the audit log or change history, if the head end has one, to confirm who changed what."},
+ ],
+ qs:[
+ {t:'trend',q:"AHU-2 supply air temperature, same days a week apart. What changed?",
+  chart:{x:['07:00','10:00','13:00'],series:[{name:'Last week',unit:'°C',min:14,max:22,sp:18,data:wave(48,i=>18+jit(i)*0.15)},{name:'This week',unit:'°C',min:14,max:22,sp:18,data:wave(48,i=>18+1.6*Math.sin(i*0.75))}]},
+  o:["The loop tuning was made more aggressive","The setpoint was raised by 2 K","The AHU's time schedule changed","The supply sensor has failed"],
+  x:"Same average, much more swing. That's a loop hunting: too much gain or too little integral time. A sticking valve can look similar, so check the tuning history first, then the valve."},
+ {t:'trend',q:"Level 3 room temperature on two Mondays. Occupancy starts at 08:00. What changed?",
+  chart:{x:['05:00','08:00','11:00'],series:[{name:'Last week',unit:'°C',min:14,max:23,sp:21,data:wave(48,i=>i<8?16:Math.min(21,16+(i-8)*0.45)+jit(i)*0.05)},{name:'This week',unit:'°C',min:14,max:23,sp:21,data:wave(48,i=>i<20?16:Math.min(21,16+(i-20)*0.45)+jit(i)*0.05)}]},
+  o:["Heating now starts later: optimum start or the schedule changed","The heating setpoint was lowered to 19 °C","The room sensor now reads 2 K low","The LTHW flow temperature was raised"],
+  x:"The warm-up curve is the same shape, just three hours later. Check optimum start is still enabled and the schedule's start time."},
+ {t:'trend',q:"LTHW compensated circuit flow temperature over two similar weeks. What changed?",
+  chart:{x:['Mon','Wed','Fri'],series:[{name:'Last week',unit:'°C',min:40,max:85,data:wave(48,i=>62+9*Math.sin(i*0.26)+jit(i)*0.4)},{name:'This week',unit:'°C',min:40,max:85,data:wave(48,i=>80+jit(i)*0.3)}]},
+  o:["Weather compensation was overridden to a fixed 80 °C","The boilers were serviced and cleaned","The outside air sensor was replaced","The circuit pump was changed to a VSD"],
+  x:"It used to follow the weather; now it's flat at 80 °C. Someone has fixed the setpoint or overridden the compensator. That wastes energy and can overheat rooms."},
+ {t:'trend',q:"AHU-1 chilled water valve, same afternoons a week apart. Supply air was at setpoint last week but is 2 K high this week. What changed?",
+  chart:{x:['12:00','15:00','18:00'],series:[{name:'Last week',unit:'%',min:0,max:100,data:wave(48,i=>40+15*Math.sin(i*0.2)+jit(i)*2)},{name:'This week',unit:'%',min:0,max:100,data:wave(48,i=>100)}]},
+  o:["The coil is getting less cooling: warmer chilled water or less flow","The valve's loop gain was turned down","The supply air setpoint was lowered by 2 K","The AHU's fan speed was reduced"],
+  x:"Valve flat out and still not cooling means the water side can't deliver. Check chilled water flow temperature, the strainer, and whether a pump or chiller setpoint changed."},
+ {t:'trend',q:"AHU-4 duct static pressure on trim and respond, a week apart. What changed?",
+  chart:{x:['08:00','12:00','16:00'],series:[{name:'Last week',unit:'Pa',min:50,max:320,data:wave(48,i=>170+70*Math.sin(i*0.18)+jit(i)*6)},{name:'This week',unit:'Pa',min:50,max:320,data:wave(48,i=>i<6?250+i*8:300)}]},
+  o:["A zone keeps sending requests, so it's pinned at maximum","Trim and respond is working better than before","The static pressure sensor has failed low","The AHU's fan has a slipping belt"],
+  x:"Pinned at the maximum all day means requests never stop. Find the rogue box: usually a stuck damper, a bad sensor or an undersized zone, then fix it or tell the logic to ignore it."},
+ {t:'trend',q:"A meeting room temperature, two weeks apart. What changed?",
+  chart:{x:['Mon','Wed','Fri'],series:[{name:'Last week',unit:'°C',min:18,max:25,sp:21,data:wave(48,i=>21+0.9*Math.sin(i*0.9)+jit(i)*0.2)},{name:'This week',unit:'°C',min:18,max:25,sp:21,data:wave(48,i=>21)}]},
+  o:["The value is overridden, out of service or stale","The room's control is now perfect","The FCU has been replaced with a better one","The setpoint was changed to 21 °C"],
+  x:"Real rooms never sit at exactly 21.0 °C for days. A perfectly flat line means the value isn't live: check for an override, an out-of-service flag, or lost comms."},
+ {t:'mcq',q:"A client says AHU-2 was fine last week but now isn't. What do you check before touching anything?",
+  o:["The audit log and trends for what changed and when","The AHU's warranty date in the O&M manual","The fan motor's insulation resistance","Whether the AHU is the right size for the building"],
+  x:"Most sudden changes have a cause someone made. Trends show when; the audit log often shows who."},
+]},
+{id:'nrg',tag:'NRG',name:'Energy hunt',blurb:'Find the waste hiding in schedules, setpoints and trends.',
+ learn:[
+ {t:'learn',title:"Where BMS energy goes missing",
+  body:["The biggest, cheapest energy savings are rarely new kit. They're plant running when nobody needs it, or fighting itself.",
+   "Look for these, in this order."],
+  pts:[["Out of hours","Plant running outside occupancy: wrong schedules, holidays not set, overrides left on"],["Fighting","Heating and cooling on at the same time, in the same space or the same AHU"],["Fixed setpoints","Compensation or reset disabled, so plant runs harder than it needs to"],["Too early","Optimum start bringing plant on hours early"],["Stuck kit","Valves or dampers stuck open, passing valves, plant in Hand"],["Baseload","Overnight building kW that's higher than it should be"]],
+  after:"Always ask why before changing anything. 24/7 plant might serve a server room, and a high setpoint might be there for a reason."},
+ ],
+ qs:[
+ {t:'points',cats:['Waste','Fine'],kick:'Spot the waste',q:"An office open 08:00–18:00 on weekdays. Sort each finding into Waste or Fine.",
+  items:[["AHU-1 runs 24/7 and only serves offices","Waste"],["Server room CRACs run 24/7","Fine"],["Night setback to 16 °C at weekends","Fine"],["Heating and cooling valves both at 40% on the same FCU","Waste"],["Car park extract fans on CO control","Fine"],["Boilers enabled in July at 75 °C with no hot water load on them","Waste"]],
+  x:"24/7 is right for the server room, not for offices. Simultaneous heating and cooling burns energy twice. Boilers idling hot in summer just lose heat."},
+ {t:'points',cats:['Waste','Fine'],kick:'Spot the waste',q:"Another site. Sort each finding into Waste or Fine.",
+  items:[["Optimum start brings heating on at 03:00 on a mild 12 °C morning","Waste"],["Frost protection runs the pumps at 2 °C outside","Fine"],["Toilet extract runs all weekend with the building empty","Waste"],["LTHW flow fixed at 80 °C on a 14 °C day","Waste"],["Pumps on DP control, running at 55%","Fine"],["Floor 4 FCUs running at 21:00 after a late meeting override","Waste"]],
+  x:"Optimum start shouldn't need five hours on a mild day, so check its parameters. Overrides should time out automatically."},
+ {t:'trend',q:"Whole-building electricity over a weekday. Occupancy is 08:00–18:00. What stands out?",
+  chart:{x:['00:00','12:00','24:00'],series:[{name:'Building load',unit:'kW',min:0,max:300,data:wave(48,i=>{const h=i/2;return (h>=7&&h<19?230:170)+jit(i)*6})}]},
+  o:["The overnight baseload is very high: something is running all night","The daytime peak is too high for an office building","The building is using no energy overnight","The load is perfectly normal for an office"],
+  x:"Overnight load is nearly three quarters of the daytime load. Find what's on: AHUs, lighting, chillers or plant left in Hand. A typical office drops much further."},
+ {t:'trend',q:"AHU-3 heating and cooling valves over one afternoon. What's wrong?",
+  chart:{x:['12:00','15:00','18:00'],series:[{name:'Heating valve',unit:'%',min:0,max:100,data:wave(48,i=>45+jit(i)*3)},{name:'Cooling valve',unit:'%',min:0,max:100,data:wave(48,i=>50+jit(i)*3)}]},
+  o:["Heating and cooling are fighting each other","Both valves are working normally together","The AHU is in its frost protection mode","The AHU is dehumidifying, which is always correct"],
+  x:"Both open at once with no reason (like deliberate dehumidification with reheat) means a deadband or sequence problem, or a passing valve. Check the control sequence and the setpoints."},
+ {t:'mcq',q:"On most existing buildings, which BMS change usually saves the most energy for the least money?",
+  o:["Tightening time schedules and removing overrides","Replacing every pump with a new high-efficiency pump","Upgrading the BMS controllers to the latest models","Installing a new, larger chiller for the building"],
+  x:"Plant that's off uses nothing. Schedule and override audits are cheap and often save 10% or more."},
+ {t:'explain',q:"Explain how you'd look for wasted energy on a site you don't know, using the BMS.",
+  model:"Start with when plant runs: check time schedules, holidays and overrides against actual occupancy, and look at overnight and weekend energy use. Then look for heating and cooling fighting, fixed setpoints where compensation or reset should be working, and plant in Hand or stuck valves. Check why something is set the way it is before changing it.",
+  key:["schedules and overrides against occupancy","out of hours or overnight baseload","simultaneous heating and cooling","fixed setpoints instead of compensation or reset","check why before changing"]},
+]},
+{id:'wit',tag:'WIT',name:'Witness testing',blurb:'Commissioning sign-off: what you can sign, and what you must refuse.',
+ learn:[
+ {t:'learn',title:"Only sign what you saw",
+  body:["Witnessing means seeing a test happen, end to end, on the real installation. Your signature says it works. If it doesn't, it's your name on the sheet.",
+   "A good test operates the real field device and checks what happens at both ends: the plant responds, and the head end shows the right value or alarm."],
+  pts:[["Sign","You saw the real device operated and the right result at the head end, within tolerance."],["Refuse","Tested somewhere else (\"in the factory\"), simulated only in software, \"looked fine\", or \"to be checked later\"."],["Note","If part passed and part didn't, sign the parts you saw and list the rest as exceptions with an action and owner."]],
+  after:"Life safety tests, like fire alarm shutdown and smoke control, are always tested for real on site with the fire alarm contractor."},
+ ],
+ qs:[
+ {t:'points',cats:['Sign','Refuse'],kick:'Sign or refuse',q:"AHU-1 commissioning sheet. Which lines can you sign?",
+  items:[["Frost stat: tripped with freeze spray, fans stopped, alarm seen at the head end","Sign"],["Fire alarm shutdown: \"tested by the panel builder in the factory\"","Refuse"],["Supply sensor reads 18.2 °C; reference thermometer 18.4 °C","Sign"],["Heating valve commanded 0, 50 and 100%: \"looked fine\"","Refuse"],["Filter alarm: tested by changing the alarm limit in software only","Refuse"],["Fan run status: switched to Hand, DI changed at the head end","Sign"]],
+  x:"Factory tests don't prove site wiring. \"Looked fine\" isn't a result: you need to see the valve stroke. A software-only test doesn't prove the DP switch or its wiring."},
+ {t:'points',cats:['Sign','Refuse'],kick:'Sign or refuse',q:"Heating plant sheet. Which lines can you sign?",
+  items:[["Room sensor given a 3 K offset \"to match the thermostat\"","Refuse"],["Trend logs set up and showing 24 hours of data","Sign"],["Damper end switches: two \"to be checked later\"","Refuse"],["Pump changeover: duty pump overload tripped, standby started in 20 s","Sign"],["Outside sensor reading −999, marked \"comms to be fixed\"","Refuse"]],
+  x:"An offset to match a thermostat hides a real problem. Anything \"later\" or still faulty goes on the exceptions list, not the signed list."},
+ {t:'order',q:"Put the steps for witnessing one point in order.",
+  items:["Agree the test method and expected result","Operate the real field device","Check the plant responds","Check the head end shows the right value or alarm","Record the result and sign, or log an exception"],
+  x:"Both ends matter: the plant doing the right thing, and the BMS knowing about it."},
+ {t:'mcq',q:"The contractor asks you to sign a sheet saying \"all points tested\". You saw about half. What do you do?",
+  o:["Sign only for what you saw and list the rest as exceptions","Sign it all, because they'll have tested the rest anyway","Refuse to sign any of it until they retest everything again","Sign it, then mention the other half to your manager later"],
+  x:"Your signature has to match what you witnessed. Exceptions with owners and dates keep the job moving honestly."},
+ {t:'mcq',q:"A fire alarm shutdown test is due. Who needs to be there?",
+  o:["The fire alarm contractor, so the real fire panel signal is used","Nobody else: you can bridge the fire contact to simulate it","Just the mechanical contractor, to watch the fans","Only the client's facilities manager, to sign it off"],
+  x:"Life safety interfaces are tested with the real signal from the real panel. Never simulate a fire alarm shutdown for sign-off."},
+ {t:'mcq',q:"A temperature sensor reads 22.0 °C and the calibrated reference reads 23.5 °C. The spec tolerance is ±0.5 K. Can you sign it?",
+  o:["No: it's 1.5 K out, so it fails until it's fixed","Yes: anything within 2 K is close enough on site","Yes, if you add a 1.5 K offset first","Yes, if the client is happy with how it feels"],
+  x:"Check the sensor's position, wiring and type first. Offsets are a last resort and must be recorded, not used to make a test pass."},
+]},
+{id:'seq',tag:'SEQ',name:'Writing sequences',blurb:'Write a sequence of operation that someone could test, and get it marked like a consultant would.',
+ learn:[
+ {t:'learn',title:"A sequence someone can test",
+  body:["A sequence of operation tells the programmer what to build and the commissioning engineer what to test. If a sentence can't be tested, it isn't finished.",
+   "\"The system will maintain comfortable conditions\" can't be tested. \"When the space is occupied, the cooling valve modulates to hold 24 °C (adjustable)\" can."],
+  pts:[["Plant","What's being controlled and the points it has"],["Enable","When it runs: schedules, occupancy, outside temperature, other plant"],["Control","What it controls to, with values and \"(adjustable)\""],["Safeties","Frost, fire, overloads, interlocks: what stops it, in Hand too"],["Alarms","What alarms, at what limit, after what delay"],["Failure","What happens when a sensor, comms or a duty unit fails"]]},
+ ],
+ qs:[
+ {t:'mcq',q:"Which sentence belongs in a sequence of operation?",
+  o:["If space temp is over 24 °C (adjustable) for 5 min, cooling opens","The system shall provide comfortable conditions at all times","The controls contractor shall ensure efficient operation","Cooling will operate as required by the building's occupants"],
+  x:"Only the first one has a condition, a value, a time and an action, so you can test it."},
+ {t:'mcq',q:"A sequence says: \"The supply fan starts on the time schedule.\" What's the most important thing missing?",
+  o:["Status proving, and what happens on failure, fire and frost","The fan's manufacturer, model number and duty point","The colour of the fan symbol on the head-end graphic","How often the fan should be serviced, and by whom"],
+  x:"Starting is the easy part. Status proving, fail alarms and safety interlocks are what commissioning tests and what goes wrong on site."},
+ {t:'order',q:"Put the sections of a sequence of operation in a sensible order.",
+  items:["Plant description and points","Enables and modes","Normal control","Safeties and interlocks","Alarms","Failure and fallback"],
+  x:"Each section builds on the one before. Failure and fallback come last but are often what saves the plant."},
+ {t:'explain',q:"Write a short sequence for a toilet extract fan with run and fault signals, on a time schedule.",
+  model:"The extract fan is enabled by the BMS time schedule (occupied hours, adjustable), in Auto. The BMS energises the fan's start relay. Run status (current or airflow switch) must prove within 30 seconds (adjustable) or a fan fail alarm is raised and the output removed. A trip signal from the overload raises a fan fault alarm. In Hand the fan runs regardless of the BMS, and the BMS shows Hand status if available.",
+  key:["enabled by a time schedule, with adjustable times","BMS output starts the fan","run status must prove within a time, or fail alarm","fault or trip input raises an alarm","Hand or fire behaviour covered"]},
+ {t:'explain',q:"Write the frost protection part of an AHU sequence.",
+  model:"When outside air is below 4 °C (adjustable), with the AHU off, the heating pump runs and the heating valve opens to a minimum position. If the frost thermostat off the heating coil trips (below 3 °C), the supply and extract fans stop, the fresh air damper closes, the heating valve goes to 100% and the pump runs, and a frost alarm is raised. The AHU needs a manual reset before it restarts.",
+  key:["outside air trigger with a value","pump runs and valve opens when off","frost stat trip stops fans and closes the damper","heating valve fully open and alarm raised","manual reset before restart"]},
+ {t:'explain',q:"Write a short sequence for duty and standby LTHW pumps.",
+  model:"One pump runs as duty when heating is enabled. Duty rotates weekly (adjustable) or on run hours. If the duty pump's run status fails to prove within 30 seconds, or its fault input operates, the standby pump starts and a pump fail alarm is raised. If both fail, a critical alarm is raised. Both pumps are never commanded to run together except during changeover.",
+  key:["one duty pump runs when heating is enabled","duty rotation with a period","standby starts on duty fail or fault","alarm raised, and a critical alarm if both fail","no running both together except changeover"]},
+]},
+{id:'cli',tag:'CLI',name:'Talking to clients',blurb:'Explain what\'s going on clearly, without jargon or blame.',
+ learn:[
+ {t:'learn',title:"Four things every update needs",
+  body:["Clients don't need the whole technical story. They need to know you've understood the problem, and what happens next."],
+  pts:[["Acknowledge","Show you understand what they're experiencing."],["Explain","What's happening, in plain words. Avoid jargon like \"the PID loop's integral term\"."],["Next","What you're going to do, and when they'll hear from you."],["No blame","Don't blame other trades, the design or the last engineer, even if it's true."]],
+  after:"If you don't know yet, say so and say when you will. If it might cost money, don't guess: tell them you'll report back, and let your PM handle it."},
+ ],
+ qs:[
+ {t:'mcq',q:"A facilities manager says: \"It's freezing on Level 3 again and you lot never fix anything.\" Best reply?",
+  o:["\"Sorry it's still cold. I'll check now and update you by 11.\"","\"That's the mechanical contractor's problem, not the BMS.\"","\"The BMS is working fine; it's showing 21 °C on my screen.\"","\"It's probably the integral time on the VAV loops.\""],
+  x:"Acknowledge, act, and give a time. Arguing with the screen or blaming others makes it worse, even if you're right."},
+ {t:'mcq',q:"A client asks: \"Why is the chiller on in the middle of winter?\" You know it's serving the server room. Best answer?",
+  o:["\"The server room needs cooling all year, so a chiller stays on.\"","\"Chillers need to run in winter to keep their compressors healthy.\"","\"It's on the BMS schedule, so it's supposed to be running.\"","\"There's a constant internal sensible heat gain in the data hall.\""],
+  x:"Short, true and in their words. Then mention free cooling if the plant has it."},
+ {t:'mcq',q:"A tenant asks you to set the whole floor to 25 °C because one person is cold. What do you do?",
+  o:["Check their area first, and explain a floor change affects everyone","Set it to 25 °C straight away to keep the tenant happy","Refuse, because setpoints can only be changed by the consultant","Tell them to bring a jumper, as the floor is at setpoint"],
+  x:"One cold person is often a local issue: a draught, a VAV or a sensor. Fix that, and explain why a whole-floor change would upset everyone else."},
+ {t:'mcq',q:"The FM asks: \"Is this going to cost us?\" You're not sure yet. What do you say?",
+  o:["\"I'll find out what's needed, and my PM will come back to you.\"","\"No, that should all be covered under the warranty anyway.\"","\"Probably a few hundred pounds, but I'm not sure.\"","\"Yes, this is definitely going to be expensive.\""],
+  x:"Don't guess about money. Say who will answer and roughly when."},
+ {t:'mcq',q:"Which summary is best for a job sheet the client will read?",
+  o:["\"AHU-2 heating valve linkage had slipped. Refitted and tested; supply air back at 18 °C.\"","\"Fixed AHU-2.\"","\"Found the PID output at 100% with zero spindle travel due to coupler failure, rectified.\"","\"AHU-2 problem was caused by the mechanical contractor's poor installation.\""],
+  x:"What was wrong, what you did, and proof it's working, in plain English and without blame."},
+ {t:'explain',q:"Explain to a facilities manager, without jargon, why the building takes longer to warm up on Monday mornings.",
+  model:"Over the weekend the heating is set back, so the building's walls, floors and furniture cool right down. On Monday the heating has to warm all of that back up, not just the air, so it takes longer than other days. The BMS starts the heating earlier on Mondays to allow for this, and we can adjust that if it's not early enough.",
+  key:["heating set back or off at the weekend","the building fabric cools down","takes longer to warm the fabric, not just the air","BMS starts earlier and can be adjusted"]},
+]},
+{id:'boss',tag:'BOSS',name:'Boss fights',blurb:'Long call-outs where the fault isn\'t where it first looks. A new one leads every week.',
+ cases:[
+ {id:'x1',title:'Hot floor after the fit-out',par:70,
+  brief:"Thursday 14:00. Level 4 has been too hot every afternoon since Tuesday, around 26 °C. The chillers are running and other floors are fine. A tenant fit-out on Level 4 finished on Monday.",
+  start:'n0',
+  nodes:{
+   n0:{text:"Where do you start?",choices:[
+    {l:"Look at the alarm list and trends for Level 4 since Monday",to:'alarms',t:5},
+    {l:"Check the chillers and chilled water flow temperature",to:'i_chill',t:15},
+    {l:"Lower the Level 4 setpoints to 20 °C",to:'i_sp',t:3},
+    {l:"Walk the floor and feel the FCU outlets",to:'i_walk',t:20}]},
+   i_chill:{back:true,read:"Chilled water is leaving at 6 °C and other floors are cooling fine. The plant isn't the problem."},
+   i_sp:{back:true,read:"Nothing changes. The Level 4 FCUs don't seem to respond to the head end at all."},
+   i_walk:{back:true,read:"Most FCUs are blowing room-temperature air. A few new ones near the core are cooling well."},
+   alarms:{read:"Since Monday 17:30: comms lost to 14 FCU controllers on Level 4 trunk 2, coming and going every few minutes. The values for those FCUs are stale. The fit-out added three new FCU controllers to that trunk.",text:"What next?",choices:[
+    {l:"Check the device list and MAC addresses on trunk 2",to:'mac',t:15},
+    {l:"Replace the trunk 2 router",to:'i_router',t:40},
+    {l:"Power cycle every FCU controller on Level 4",to:'i_cycle',t:30},
+    {l:"Check the trunk's termination and cable",to:'i_term',t:20}]},
+   i_router:{back:true,read:"The new router behaves exactly the same. Comms still drop in and out."},
+   i_cycle:{back:true,read:"Comms come back for a few minutes, then start dropping again."},
+   i_term:{back:true,read:"Termination is correct at both ends and the cable checks out. Nothing has changed physically, apart from the three new controllers."},
+   mac:{read:"Two controllers are both at MAC address 23: an original FCU and one of the new ones. Their tokens clash, so the trunk keeps losing devices. Controllers that lose comms fall back to a default with the cooling valves closed.",text:"How do you fix it?",choices:[
+    {l:"Readdress the new controller to a free MAC and update the drawings and device list",to:'fix',t:15},
+    {l:"Unplug the new controller and leave it for the fit-out contractor",to:'e_unplug',t:5}]},
+   fix:{read:"Trunk 2 settles. All 14 FCUs come back online and their cooling valves start modulating.",text:"How do you finish?",choices:[
+    {l:"Watch Level 4 temperatures fall, check all trunks for other duplicates, and report it",to:'e_best',t:25},
+    {l:"Leave now: the comms alarms have cleared",to:'e_ok',t:0}]},
+   e_best:{end:'best',read:"Level 4 is back to 23 °C by 16:00. You found one more duplicate waiting to happen on Level 5, fixed the device list and told the fit-out contractor how to address controllers next time."},
+   e_ok:{end:'ok',read:"Comms are back, but nobody has seen the floor cool down, and the cause of the clash wasn't written up for the fit-out team."},
+   e_unplug:{end:'poor',read:"The trunk stabilises, but one new FCU now doesn't work at all and nobody has been told why. The tenant complains about that area tomorrow."}
+  }},
+ {id:'x2',title:'Monday, no heat anywhere',par:60,
+  brief:"Monday 07:30, 2 °C outside. The whole building is cold. There was a planned power shutdown on Saturday. The boilers show no faults.",
+  start:'n0',
+  nodes:{
+   n0:{text:"Where do you start?",choices:[
+    {l:"Check why the heating isn't being called: enables, schedules and plant status",to:'enable',t:5},
+    {l:"Reset and restart the boilers",to:'i_boil',t:10},
+    {l:"Put all the heating plant in Hand",to:'e_hand',t:10},
+    {l:"Check the pressurisation unit",to:'press',t:10}]},
+   i_boil:{back:true,read:"The boilers are healthy and ready. Nothing is asking them to fire."},
+   press:{back:true,read:"The pressurisation unit was off after the shutdown and the system is at 0.9 bar. You reset it and it starts topping up to 1.5 bar. That needed doing, but it isn't why there's no heat."},
+   enable:{read:"The heating enable is off. Its time schedule says it's not occupied. The plant controller's clock reads Saturday 01/01/2000 00:47.",text:"What's going on, and what do you do?",choices:[
+    {l:"The controller lost its date and time in the power cut. Set the time, or sync it from the supervisor",to:'time',t:10},
+    {l:"Change the schedule so Saturdays are occupied",to:'i_sched',t:5},
+    {l:"Replace the controller",to:'i_ctrl',t:60}]},
+   i_sched:{back:true,read:"The heating comes on, but the schedule's now wrong for every other day, and the clock is still wrong."},
+   i_ctrl:{back:true,read:"An hour gone, and the new controller has no strategy loaded. You put the old one back."},
+   time:{read:"With the right time, the schedule switches to occupied. The boilers fire and the pumps run. Some other controllers on site also show the wrong date.",text:"What next?",choices:[
+    {l:"Set time sync from the supervisor for all controllers, check the clock battery, and check the pressurisation",to:'all',t:20},
+    {l:"Done: the heating's on",to:'e_ok',t:0}]},
+   all:{read:"Time sync is now set from the supervisor. The plant controller's clock battery is flat. The pressurisation unit was off after the shutdown, and you've reset it.",text:"How do you finish?",choices:[
+    {l:"Order the battery, add a power-failure check to the shutdown procedure, and tell the FM",to:'e_best',t:15},
+    {l:"Leave a note on the controller about the battery",to:'e_ok2',t:2}]},
+   e_best:{end:'best',read:"The building is warm by 10:00. Next time there's a shutdown, the clocks resync themselves, and the FM knows what to check."},
+   e_ok:{end:'ok',read:"The building warms up, but other controllers still have the wrong date, the pressurisation unit is still off, and the same thing will happen after the next power cut."},
+   e_ok2:{end:'ok',read:"It's fixed for now, but a note on a panel is easily missed. The battery may never get changed."},
+   e_hand:{end:'poor',read:"The building warms up, but everything now ignores schedules, frost protection and safeties in Hand. Nobody knows why it happened, and someone has to remember to put it all back."}
+  }},
+ ]},
 {id:'goat',tag:'GOAT',name:'Project Goat',blurb:'Your job: Schneider, the PX, Trox VAVs on CO₂ and DXR2 fan coils.',
  learn:[
  {t:'learn',title:"The job, as you've described it",
@@ -2682,6 +3029,13 @@ goat:[
 
 // ---------- glossary ----------
 const GLOSS=[
+["Alarm flood","Many alarms at once from one cause. Sort by time and find the first one.","ALM"],
+["Nuisance alarm","An alarm that repeats or fires for something expected. Fix its cause, limit or delay instead of ignoring it.","ALM"],
+["Audit log","Head-end record of who changed what and when. Check it first when something \"was fine last week\".","CHG"],
+["Baseload","Energy a building uses when it's empty, usually overnight. High baseload means something is left running.","NRG"],
+["Exception (commissioning)","A test that didn't pass or wasn't witnessed, listed with an action and an owner instead of being signed.","WIT"],
+["Sequence of operation","Written description of how plant is controlled: enables, control, safeties, alarms and failure modes.","SEQ"],
+["Witness testing","Seeing a commissioning test happen on site, end to end, before signing it off.","WIT"],
 ["As fitted / as built","Drawing revision updated to show what was actually installed, instead of the original design.","DRW"],
 ["Cable schedule","List of every field cable: number, size, type, route and where each end goes.","DRW"],
 ["Column grid","Numbers across the top of a drawing sheet. 4.3 means sheet 4, column 3.","DRW"],
@@ -2998,7 +3352,7 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
-const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},ts:0});
+const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,ts:0});
 let S=def();
 function load(o){S=Object.assign(def(),o||{});if(S.day!==today()){S.day=today();S.dayXp=0}if(S.lastDay&&S.lastDay!==today()&&S.lastDay!==yday())S.streak=0}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){load(null)}
@@ -3083,7 +3437,7 @@ function answerText(q){
   if(q.t==='num')return `${fmt(q.ans)}${q.unit?' '+q.unit:''}`;
   if(q.t==='order')return q.items.join(' → ');
   if(q.t==='points')return q.items.map(([n,t])=>`${n}: ${t}`).join('; ');
-  if(q.t==='tap'){const s=q.spots.find(s=>s.id===q.ans);return s?s.label:''}
+  if(q.t==='tap'){const A=[].concat(q.ans);return q.spots.filter(s=>A.includes(s.id)).map(s=>s.label).join(', ')}
   if(q.t==='explain')return q.model;
   return q.o?q.o[0]:'';
 }
@@ -3113,7 +3467,11 @@ function bindHeader(){
   $('#snd').onclick=()=>{S.sound=S.sound===false;save();if(S.sound)sfx('good');render()};
   scr.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;TOOL=null;render()});
 }
-function render(){if(L&&L.timer)clearInterval(L.timer);L=null;window.scrollTo(0,0);
+const THEME0=document.documentElement.getAttribute('data-theme');
+function applyPrefs(){const r=document.documentElement;
+  if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);else if(THEME0)r.setAttribute('data-theme',THEME0);else r.removeAttribute('data-theme');
+  r.classList.toggle('big',!!S.big)}
+function render(){if(L&&L.timer)clearInterval(L.timer);L=null;window.scrollTo(0,0);applyPrefs();
   if(TAB==='stats')statsPage();else if(TAB==='gloss')glossPage();else if(TAB==='tools')toolsPage();else home()}
 
 // ---------- home ----------
@@ -3126,6 +3484,7 @@ function home(){
   const pct=Math.min(100,S.dayXp/GOAL*100);
   const due=dueIds(),nd=nextDue(),anySeen=Object.keys(S.seen).length>0;
   const best=S.mock.length?Math.max(...S.mock.map(m=>Math.round(m.s/m.n*100))):null;
+  const bc=bossCase(),bcr=S.cases[bc.id];
   let h=header()+`<section class="goal"><div class="goal-row"><h2>${S.dayXp>=GOAL?'Daily goal hit':'Daily goal'}</h2><span class="num">${S.dayXp} / ${GOAL} XP</span></div>
    <div class="meter"><i style="width:${pct}%"></i></div></section>
    <div class="dash">
@@ -3135,7 +3494,15 @@ function home(){
     <section class="dcard"><div class="mono">Mock test</div><h3>${MOCK_N} questions</h3>
      <p>${MOCK_MIN} minutes, mixed topics, no feedback until the end.${best!=null?' Best: '+best+'%.':''}</p>
      <button class="btn ghost small" data-go="mock">Start test</button></section>
+    <section class="dcard"><div class="mono">2-minute drill</div><h3>3 questions</h3>
+     <p>Two from your review, one you haven't seen. For the train.</p>
+     <button class="btn ghost small" data-go="quick">Go</button></section>
+    <section class="dcard boss"><div class="mono">This week's boss fight</div><h3>${esc(bc.title)}</h3>
+     <p>${bcr&&bcr.best?'Best so far: '+{best:'fixed and proven',ok:'fixed, not proven',poor:'wrong call'}[bcr.best]+'. ':''}A long call-out across more than one system. New one every Monday.</p>
+     <button class="btn ghost small exp" id="boss">Take it on</button></section>
    </div>`;
+  if(S.marks.length)h+=`<section class="alarm saved"><div class="txt"><div class="mono">Saved for later · ${S.marks.length}</div>
+   <p>Questions you starred to come back to.</p></div><button class="btn ghost small" data-go="marked">Practise</button></section>`;
   if(S.review.length)h+=`<section class="alarm"><div class="txt"><div class="mono">Alarm list · ${S.review.length} unacknowledged</div>
    <p>Questions you got wrong. Review them to clear the alarms.</p></div>
    <button class="btn danger small" data-go="review">Review</button></section>`;
@@ -3162,6 +3529,7 @@ function home(){
   scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
   scr.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
   scr.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
+  $('#boss').onclick=()=>start('boss',{cid:bc.id});
   const nel=document.getElementById('next');
   if(nel)requestAnimationFrame(()=>nel.scrollIntoView({block:'center',behavior:'auto'}));
 }
@@ -3203,9 +3571,40 @@ function statsPage(){
      :'<p class="empty">No mock tests yet. Start one from the Learn tab.</p>'}</section>
    <section class="panel"><h2>Your reports</h2>${S.flags.length?`<ol class="replist">${S.flags.slice(-8).reverse().map(f=>{const q=QMAP[f.id];return `<li><span class="mono">${esc(f.id)}</span>${esc(q?q.q:f.id)}${f.note?`<br><i>“${esc(f.note)}”</i>`:''}</li>`}).join('')}</ol><p class="empty">Ask Claude in chat to check your reports, and it can read and fix them.</p>`
      :'<p class="empty">If a question looks wrong, tap "Report this question" under it.</p>'}</section>
+   ${levelsPanel()}
+   <section class="panel"><h2>Settings</h2>
+    <div class="setrow"><span>Theme</span><div class="seg" role="group" aria-label="Theme">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-set="${k}" class="${S.theme===k?'on':''}" aria-pressed="${S.theme===k}">${l}</button>`).join('')}</div></div>
+    <div class="setrow"><span>Text size</span><div class="seg" role="group" aria-label="Text size">${[[false,'Normal'],[true,'Large']].map(([k,l])=>`<button data-big="${k}" class="${!!S.big===k?'on':''}" aria-pressed="${!!S.big===k}">${l}</button>`).join('')}</div></div>
+    <p class="empty">Drawings also have an Enlarge button underneath them.</p></section>
    <p class="note" id="sync">${SYNCTXT[SYNC]}</p>`;
   scr.innerHTML=h;bindHeader();
   if($('#drill'))$('#drill').onclick=()=>start('repeat');
+  scr.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.themeSet;save();statsPage();applyPrefs()});
+  scr.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{S.big=b.dataset.big==='true';save();applyPrefs();statsPage()});
+  scr.querySelectorAll('[data-cert]').forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
+}
+
+// ---------- levels ----------
+const LEVELS=['Not started','Level 1 · Getting going','Level 2 · Working knowledge','Level 3 · Confident','Level 4 · Mastered'];
+function sectionsList(){const out=[];let cur=null;UNITS.forEach(u=>{if(SECTIONS[u.id]){cur={name:SECTIONS[u.id],units:[]};out.push(cur)}if(cur)cur.units.push(u)});return out}
+function sectionLevel(sec){const n=sec.units.length,m=sec.units.filter(u=>doneOf(u.id)>=3).length,st=sec.units.filter(u=>doneOf(u.id)>0).length;
+  const lv=m===n?4:m>=Math.ceil(n*2/3)?3:m>=Math.ceil(n/3)?2:st?1:0;return{lv,m,n,st}}
+function levelsPanel(){
+  return `<section class="panel"><h2>Levels</h2><p class="empty">Each section levels up as you master its units (3/3). Level 4 means every unit in it is mastered.</p><div class="levels">${sectionsList().map(sec=>{const r=sectionLevel(sec);
+    return `<div class="lvrow"><div><b>${esc(sec.name)}</b><span class="mono">${LEVELS[r.lv]}</span></div><span class="tbar"><i style="width:${r.m/r.n*100}%;background:var(${r.lv>=4?'--accent':r.lv>=2?'--amber':'--muted'})"></i></span><span class="tp">${r.m}/${r.n}</span>${r.lv>=1?`<button class="btn ghost small" data-cert="${esc(sec.name)}">Summary</button>`:''}</div>`}).join('')}</div></section>`;
+}
+function openCert(name){
+  const sec=sectionsList().find(s=>s.name===name),r=sectionLevel(sec);
+  const rows=sec.units.map(u=>{const a=unitAcc(u),p=a.c+a.w?Math.round(a.c/(a.c+a.w)*100)+'%':'–';return{u,lv:Math.min(3,doneOf(u.id)),p,x:S.expert[u.id]||0}});
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const txt=`BMS Drill · ${name}\n${LEVELS[r.lv]} (${r.m} of ${r.n} units mastered) · ${date}\n\n`+rows.map(o=>`${o.lv>=3?'✓':o.lv?'·':' '} ${o.u.name}: ${o.lv>=3?'mastered':o.lv+'/3'}, accuracy ${o.p}${o.x?', expert ×'+o.x:''}`).join('\n');
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="mbox cert" role="dialog" aria-modal="true" aria-labelledby="ctitle"><div class="mono">BMS Drill · progress summary</div><h3 id="ctitle">${esc(name)}</h3>
+    <p class="clv">${LEVELS[r.lv]}</p><p class="empty">${r.m} of ${r.n} units mastered · ${date}</p>
+    <ol class="replist">${rows.map(o=>`<li><span class="mono">${o.lv>=3?'Mastered':o.lv+'/3'} · accuracy ${o.p}${o.x?' · expert ×'+o.x:''}</span>${esc(o.u.name)}</li>`).join('')}</ol>
+    <div class="two"><button class="btn ghost" id="ccopy">Copy as text</button><button class="btn primary" id="cclose">Close</button></div></div>`;
+  document.body.appendChild(m);$('#cclose').onclick=()=>m.remove();
+  $('#ccopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into an email or your review notes.')}catch(e){toast('Couldn\'t copy here. Take a screenshot instead.')}};
 }
 
 // ---------- glossary ----------
@@ -3219,7 +3618,14 @@ function glossPage(){
 }
 
 // ---------- lesson ----------
-const REV_MODES=['review','repeat','daily','mock'];
+const REV_MODES=['review','repeat','daily','mock','quick','marked'];
+function quickPool(){
+  const ok=['mcq','trend','num','tap'],due=shuffle(dueIds().map(id=>QMAP[id]).filter(q=>q&&ok.includes(q.t))).slice(0,2);
+  const fresh=shuffle(UNITS.filter((u,i)=>unlocked(i)&&!u.cases&&!u.scenarios).flatMap(u=>u.qs.filter(q=>ok.includes(q.t)&&!S.seen[q.id])));
+  const any=shuffle(UNITS.filter((u,i)=>unlocked(i)&&!u.cases&&!u.scenarios).flatMap(u=>u.qs.filter(q=>ok.includes(q.t))));
+  const out=[...due];for(const q of [...fresh,...any]){if(out.length>=3)break;if(!out.includes(q))out.push(q)}return out;
+}
+function bossCase(){const u=UMAP.boss;return u.cases[Math.floor((Date.now()-4*864e5)/6048e5)%u.cases.length]}
 function pick(qs,n){
   return qs.map(q=>{const s=S.seen[q.id];const p=(s?0:2)+(s?Math.max(0,s.w-s.c):0)+Math.random();return{q,p}})
     .sort((a,b)=>b.p-a.p).slice(0,n).map(o=>o.q);
@@ -3233,11 +3639,13 @@ function start(uid,opt){
   ac();opt=opt||{};
   const u=UMAP[uid];let qs,scenId=null;
   if(u){S.lastUnit=uid;saveLocal()}
-  if(u&&u.cases)return startCase(u);
+  if(u&&u.cases)return startCase(u,opt.cid);
   if(uid==='review')qs=shuffle(S.review.map(id=>QMAP[id]).filter(Boolean)).slice(0,8);
   else if(uid==='repeat')qs=repeats().slice(0,8).map(id=>QMAP[id]);
   else if(uid==='daily')qs=dueIds().slice(0,12).map(id=>QMAP[id]);
   else if(uid==='mock')qs=mockPool();
+  else if(uid==='quick')qs=quickPool();
+  else if(uid==='marked')qs=shuffle(S.marks.map(id=>QMAP[id]).filter(Boolean)).slice(0,10);
   else if(opt.notes)qs=[];
   else if(opt.expert)qs=pick(u.expert,6);
   else if(u.scenarios){const s=[...u.scenarios].sort((a,b)=>(S.scen[a.id]||0)-(S.scen[b.id]||0))[0];qs=s.steps;scenId=s.id}
@@ -3279,6 +3687,17 @@ function renderWalk(it){
   $('#quit').onclick=render;$('#flag').onclick=()=>openFlag(L.uid+'-note-'+it.k+'-s'+(it.ws+1),c.title+' · step '+(it.ws+1));
   $('#check').onclick=()=>{if(last){it.ws=0;next()}else{it.ws++;renderWalk(it)}};
   if(it.ws)$('#wback').onclick=()=>{it.ws--;renderWalk(it)};
+  addZoom();
+}
+function addZoom(){
+  scr.querySelectorAll('figure.fig').forEach(f=>{const svg=f.querySelector('svg');if(!svg||f.nextElementSibling&&f.nextElementSibling.classList.contains('zoombtn'))return;
+    f.insertAdjacentHTML('afterend','<button class="link zoombtn">⤢ Enlarge</button>');
+    f.nextElementSibling.onclick=()=>openZoom(f.querySelector('svg').outerHTML)});
+}
+function openZoom(svg){
+  const m=document.createElement('div');m.className='modal zoom';
+  m.innerHTML=`<div class="mbox wide" role="dialog" aria-modal="true" aria-label="Enlarged drawing"><div class="zoombox">${svg}</div><p class="hint">Scroll or drag to move around. Pinch to zoom further.</p><button class="btn primary wide" id="zclose">Close</button></div>`;
+  document.body.appendChild(m);$('#zclose').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};$('#zclose').focus();
 }
 function renderLearn(it){
   const c=it.q,n=L.queue.filter(x=>x.learn).length,k=L.queue.indexOf(it)+1;
@@ -3290,9 +3709,10 @@ function renderLearn(it){
 }
 const quitBar=extra=>`<div class="ltop"><button class="x" id="quit" aria-label="Quit">×</button><div class="prog"><i style="width:${L.i/L.queue.length*100}%"></i></div>${extra||''}</div>`;
 function tapSVG(q,done,sel){
+  const A=[].concat(q.ans),isSel=id=>Array.isArray(sel)?sel.includes(id):id===sel;
   return `<svg viewBox="${q.vb}" role="img" aria-label="${esc(q.q)}">${q.svg}${q.spots.map(s=>{
-    const st=done?(s.id===q.ans?' right':s.id===sel?' wrong':''):(s.id===sel?' on':'');
-    return `<rect class="spot${st}" data-s="${s.id}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="5" tabindex="${done?-1:0}" role="button" aria-label="${esc(s.label)}" aria-pressed="${s.id===sel}"/>`}).join('')}</svg>`;
+    const st=done?(A.includes(s.id)?' right':isSel(s.id)?' wrong':''):(isSel(s.id)?' on':'');
+    return `<rect class="spot${st}" data-s="${s.id}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="5" tabindex="${done?-1:0}" role="button" aria-label="${esc(s.label)}" aria-pressed="${isSel(s.id)}"/>`}).join('')}</svg>`;
 }
 function renderQ(){
   window.scrollTo(0,0);
@@ -3306,11 +3726,11 @@ function renderQ(){
   if(it.learn&&q.walk)return renderWalk(it);
   if(it.learn){
     scr.innerHTML=quitBar()+renderLearn(it)+`<div class="sheet" id="sheet"><div class="in"><button class="btn primary wide" id="check">${L.i===L.queue.length-1?'Done':'Got it'}</button></div></div>`;
-    $('#quit').onclick=render;$('#check').onclick=next;$('#flag').onclick=()=>openFlag(L.uid+'-note-'+it.k,q.title);return;
+    $('#quit').onclick=render;$('#check').onclick=next;$('#flag').onclick=()=>openFlag(L.uid+'-note-'+it.k,q.title);addZoom();return;
   }
   if((q.t==='mcq'||q.t==='trend')&&!it.opts)it.opts=shuffle(q.o.map((t,k)=>({t,ok:k===0})));
   if((q.t==='order'||q.t==='points')&&!it.pool)it.pool=shuffle(q.items.map((_,k)=>k));
-  const kick={order:'Put in order',trend:'Read the trend',points:'Sort the points',explain:'Explain it back',num:'Work it out',tap:'Tap the diagram'}[q.t]||'Pick one';
+  const kick={order:'Put in order',trend:'Read the trend',points:q.cats?(q.kick||'Sort them'):'Sort the points',explain:'Explain it back',num:'Work it out',tap:q.multi?'Find every problem':'Tap the diagram'}[q.t]||'Pick one';
   let body='';
   if(q.scen)body+=`<div class="brief"><div class="mono">Call-out · ${esc(q.scen.title)}</div><p>${esc(q.scen.brief)}</p></div>`;
   if(q.upd)body+=`<div class="upd"><span class="mono">Update</span><p>${esc(q.upd)}</p></div>`;
@@ -3321,13 +3741,15 @@ function renderQ(){
   else if(q.t==='points')body+='<div class="plist" id="pts"></div>';
   else if(q.t==='explain')body+=`<textarea id="ans" rows="5" placeholder="Type your answer in a sentence or two"></textarea><p class="hint">${SAMPLE?'Claude will mark your answer.':'You\'ll compare your answer with a model answer.'}</p>`;
   else if(q.t==='num')body+=`<div class="numrow"><input id="num" type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer${q.unit?' in '+esc(q.unit):''}">${q.unit?`<span class="unit">${esc(q.unit)}</span>`:''}</div><p class="hint">Type a number. Close enough counts.</p>`;
-  else if(q.t==='tap')body+=`<figure class="trend fig tapfig" id="tapfig">${tapSVG(q,false,null)}</figure><p class="hint">Tap a dashed box, then Check.</p>`;
+  else if(q.t==='tap')body+=`<figure class="trend fig tapfig" id="tapfig">${tapSVG(q,false,null)}</figure><p class="hint">${q.multi?'Tap every dashed box that applies, then Check.':'Tap a dashed box, then Check.'}</p>`;
   else body+=`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${'ABCD'[k]}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div>`;
-  body+=`<button class="link" id="flag">Report this question</button>`;
-  const tag=L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{review:'Review',repeat:'Drill',daily:'Daily'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
+  body+=`<div class="qlinks"><button class="link" id="flag">Report this question</button><button class="link" id="mark" aria-pressed="${S.marks.includes(q.id)}">${S.marks.includes(q.id)?'★ Saved':'☆ Save for later'}</button></div>`;
+  const tag=L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
   scr.innerHTML=quitBar(tag)+`<div>${body}</div><div class="sheet" id="sheet"><div class="in"><button class="btn primary wide" id="check" disabled>${L.mock?'Next':'Check'}</button></div></div>`;
   if(L.mock)tickMock();
   $('#quit').onclick=render;$('#check').onclick=check;$('#flag').onclick=()=>openFlag(q.id,q.q);
+  $('#mark').onclick=e=>{const on=!S.marks.includes(q.id);S.marks=on?[...S.marks,q.id]:S.marks.filter(x=>x!==q.id);save();e.target.textContent=on?'★ Saved':'☆ Save for later';e.target.setAttribute('aria-pressed',on);toast(on?'Saved. Find it on the Learn tab.':'Removed from saved.')};
+  addZoom();
   if(q.t==='order')drawOrder();
   else if(q.t==='points')drawPoints();
   else if(q.t==='explain'){const a=$('#ans');a.oninput=()=>{$('#check').disabled=a.value.trim().length<8}}
@@ -3339,7 +3761,9 @@ function renderQ(){
 function bindTap(){
   const q=L.queue[L.i].q;
   scr.querySelectorAll('.spot').forEach(r=>{
-    const pickIt=()=>{L.tap=r.dataset.s;$('#tapfig').innerHTML=tapSVG(q,false,L.tap);bindTap();$('#check').disabled=false;const n=scr.querySelector(`.spot[data-s="${L.tap}"]`);if(n)n.focus()};
+    const pickIt=()=>{const id=r.dataset.s;
+      if(q.multi){const a=Array.isArray(L.tap)?L.tap:[];L.tap=a.includes(id)?a.filter(x=>x!==id):[...a,id]}else L.tap=id;
+      $('#tapfig').innerHTML=tapSVG(q,false,L.tap);bindTap();$('#check').disabled=q.multi?!L.tap.length:false;const n=scr.querySelector(`.spot[data-s="${id}"]`);if(n)n.focus()};
     r.onclick=pickIt;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickIt()}};
   });
 }
@@ -3357,7 +3781,7 @@ function drawPoints(done){
   const it=L.queue[L.i],q=it.q;
   $('#pts').innerHTML=it.pool.map(k=>{const [name,ans]=q.items[k],sel=L.pts[k];
     const st=done?(sel===ans?' right':' wrong'):'';
-    return `<div class="prow${st}"><span class="pname">${esc(name)}${done&&sel!==ans?` <b class="mono fixit">${ans}</b>`:''}</span><div class="seg" role="group" aria-label="${esc(name)}">${TYPES.map(t=>`<button data-r="${k}" data-t="${t}" class="${sel===t?'on':''}" aria-pressed="${sel===t}" ${done?'disabled':''}>${t}</button>`).join('')}</div></div>`}).join('');
+    return `<div class="prow${st}"><span class="pname">${esc(name)}${done&&sel!==ans?` <b class="mono fixit">${ans}</b>`:''}</span><div class="seg" role="group" aria-label="${esc(name)}">${(q.cats||TYPES).map(t=>`<button data-r="${k}" data-t="${t}" class="${sel===t?'on':''}" aria-pressed="${sel===t}" ${done?'disabled':''}>${t}</button>`).join('')}</div></div>`}).join('');
   if(done)return;
   scr.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{L.pts[+b.dataset.r]=b.dataset.t;drawPoints()});
   $('#check').disabled=Object.keys(L.pts).length!==q.items.length;
@@ -3370,7 +3794,7 @@ function check(){
   else if(q.t==='points'){ok=q.items.every(([,a],k)=>L.pts[k]===a);if(show)drawPoints(true)}
   else if(q.t==='num'){const v=parseNum($('#num').value),tol=tolOf(q);ok=v!=null&&Math.abs(v-q.ans)<=tol+1e-9;chosen=`${v}${q.unit?' '+q.unit:''}`;$('#num').disabled=true;
     if(show)extra=`<p class="model"><span class="mono">Answer</span>${fmt(q.ans)}${q.unit?' '+esc(q.unit):''}${tol>0?` <span style="color:var(--muted)">(anything from ${fmt(q.ans-tol)} to ${fmt(q.ans+tol)} counts)</span>`:''}</p>`}
-  else if(q.t==='tap'){ok=L.tap===q.ans;const s=q.spots.find(s=>s.id===L.tap);chosen=s?s.label:'';if(show){$('#tapfig').innerHTML=tapSVG(q,true,L.tap);if(!ok)extra=`<p class="model"><span class="mono">Answer</span>${esc(answerText(q))}</p>`}}
+  else if(q.t==='tap'){const A=[].concat(q.ans),P=[].concat(L.tap||[]);ok=q.multi?(P.length===A.length&&A.every(x=>P.includes(x))):L.tap===q.ans;chosen=q.spots.filter(s=>P.includes(s.id)).map(s=>s.label).join(', ');if(show){$('#tapfig').innerHTML=tapSVG(q,true,L.tap);if(!ok)extra=`<p class="model"><span class="mono">Answer</span>${esc(answerText(q))}</p>`}}
   else{ok=it.opts[L.sel].ok;chosen=it.opts[L.sel].t;if(show)scr.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.k;b.disabled=true;b.classList.remove('sel');
     if(it.opts[k].ok)b.classList.add('right');else if(k===L.sel)b.classList.add('wrong')})}
   it.chosen=chosen;
@@ -3418,12 +3842,13 @@ function settle(ok,it,extra,title){
   const q=it.q;record(ok,it);save();sfx(ok?'good':'bad');
   const sh=$('#sheet');sh.className='sheet '+(ok?'good':'bad');
   sh.innerHTML=`<div class="in"><h3>${title||(ok?'Correct':'Not quite')}</h3><div class="sbody" id="sbody">${extra||''}${q.x?`<p>${esc(q.x)}</p>`:''}<div id="askbox"></div></div>
-    <div class="sheetacts">${SAMPLE?'<button class="btn ghost small" id="ask">Ask Claude about this</button>':''}<button class="btn ${ok?'primary':'danger'} wide" id="next">Continue</button></div></div>`;
+    <div class="sheetacts">${SAMPLE?(ok?'<button class="btn ghost small" id="ask">Ask Claude about this</button>':'<div class="askbtns"><button class="btn ghost small" id="why">Why was I wrong?</button><button class="btn ghost small" id="ask">Ask Claude</button></div>'):''}<button class="btn ${ok?'primary':'danger'} wide" id="next">Continue</button></div></div>`;
   const nb=$('#next');nb.onclick=next;nb.focus({preventScroll:true});
   if($('#ask'))$('#ask').onclick=()=>openAsk(it,ok);
+  if($('#why'))$('#why').onclick=()=>openAsk(it,ok,'Why is my answer wrong? What was the flaw in my thinking, and how do I tell the difference next time?');
 }
-function openAsk(it,ok){
-  $('#ask').remove();
+function openAsk(it,ok,preset){
+  const ab=scr.querySelector('.askbtns')||$('#ask');if(ab)ab.remove();
   const box=$('#askbox');
   box.innerHTML=`<div class="askrow"><input id="askq" type="text" autocomplete="off" placeholder="What doesn't make sense?" aria-label="Your question for Claude"><button class="btn primary small" id="asksend">Ask</button></div><div class="model" id="askout" hidden></div>`;
   const inp=$('#askq');inp.focus();
@@ -3445,6 +3870,7 @@ Answer in 2 to 5 short sentences of plain UK English, practical and site-focused
     $('#asksend').disabled=false;
   };
   $('#asksend').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};
+  if(preset){inp.value=preset;send()}
 }
 function next(){
   L.i++;
@@ -3466,12 +3892,14 @@ function finish(timeUp){
   save();sfx('done');
   const acc=L.firstTotal?Math.round(L.first/L.firstTotal*100):100;
   const nd=nextDue(),dueLeft=dueIds().length;
-  const head={review:'Alarms cleared',repeat:'Drill complete',daily:'Review done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
+  const head={review:'Alarms cleared',repeat:'Drill complete',daily:'Review done',quick:'Two minutes well spent',marked:'Saved set done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
   const sub=L.uid==='review'?(S.review.length?`${S.review.length} still on the alarm list.`:'Alarm list is clear.')
     :L.uid==='repeat'?'These keep coming back until you get them right more often than wrong.'
+    :L.uid==='quick'?'Mixed review and something new. Come back tomorrow for three more.'
+    :L.uid==='marked'?`${S.marks.length} saved. Remove ones you're confident on with ☆.`
     :L.uid==='daily'?(dueLeft?`${dueLeft} more due today.`:nd?`All caught up. Next ones due ${niceDate(nd)}.`:'All caught up.')
     :L.mistakes===0?'No mistakes. +5 bonus XP.':'You fixed every mistake. They\'ll come back in your daily review.';
-  const label={review:'Review',repeat:'Drill',daily:'Daily review'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
+  const label={review:'Review',repeat:'Drill',daily:'Daily review',quick:'2-minute drill',marked:'Saved for later'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
   scr.innerHTML=`<div class="result"><div class="mono" style="color:var(--muted)">${label}</div><h1>${head}</h1><p>${sub}</p>
    <div class="tiles"><div class="tile a"><div class="v">+${xp}</div><div class="k mono">XP</div></div>
    <div class="tile"><div class="v">${acc}%</div><div class="k mono">First try</div></div>
@@ -3496,8 +3924,8 @@ function mockResult(timeUp){
 }
 
 // ---------- branching call-outs ----------
-function startCase(u){
-  const c=[...u.cases].sort((a,b)=>((S.cases[a.id]||{}).n||0)-((S.cases[b.id]||{}).n||0))[0];
+function startCase(u,cid){
+  const c=cid?u.cases.find(x=>x.id===cid):[...u.cases].sort((a,b)=>((S.cases[a.id]||{}).n||0)-((S.cases[b.id]||{}).n||0))[0];
   L={uid:u.id,branch:true,c,node:c.start,mins:0,done:{},path:[],stack:[],ord:{}};
   renderCase();
 }
@@ -3540,8 +3968,53 @@ function finishCase(n){
   L=null;window.scrollTo(0,0);$('#home').onclick=render;
 }
 
+// ---------- pocket reference & site notebook ----------
+const REF=(()=>{
+  const pt=t=>{const A=3.9083e-3,B=-5.775e-7,C=-4.183e-12;return 1000*(1+A*t+B*t*t+(t<0?C*(t-100)*t*t*t:0))};
+  const ntc=(t,b)=>10000*Math.exp(b*(1/(t+273.15)-1/298.15));
+  const T=[-20,-10,0,10,15,20,25,30,40,50,60,80];
+  const ohm=v=>v>=10000?(v/1000).toFixed(1)+' kΩ':v>=1000?(v/1000).toFixed(2)+' kΩ':v.toFixed(0)+' Ω';
+  return [
+  {h:'Contact numbering',rows:[['13-14, 23-24','Normally open (ends in 3-4)'],['11-12, 21-22','Normally closed (ends in 1-2)'],['11-12-14','Changeover: 11 common, 12 NC, 14 NO'],['A1-A2','Relay or contactor coil'],['95-96','Overload NC: opens on trip'],['97-98','Overload NO: closes on trip'],['1-2, 3-4, 5-6','Contactor main (power) contacts'],['L1 L2 L3 N PE','Brown, black, grey, blue, green/yellow']]},
+  {h:'Device letters',rows:[['K / KM','Relay / contactor'],['F','Fuse, MCB, overload'],['Q','Isolator, main switch'],['S','Switch, button, HOA'],['H / P','Lamp, indicator'],['X','Terminal strip (X1:5 = strip X1, terminal 5)'],['M · U · T · B','Motor · VSD/converter · transformer · sensor']]},
+  {h:'Signals',rows:[['0–10 V','0 V could be real or a broken wire'],['2–10 V','Live zero: under 2 V is a fault'],['4–20 mA','Live zero: under about 3.8 mA is a fault'],['4–20 mA → %','(mA − 4) ÷ 16 × 100'],['2–10 V → %','(V − 2) ÷ 8 × 100'],['Volt-free','Controller supplies the voltage; contact only'],['24 V AC','G0 must be common with the controller 0 V']]},
+  {h:'Comms limits',rows:[['RS485 / MS/TP','Up to 1,200 m per segment, 32 unit loads, 120 Ω each end'],['MS/TP masters','MAC 0–127; keep Max Master just above the highest'],['MS/TP baud','9,600 to 115,200; 38,400 and 76,800 common'],['Modbus RTU','Addresses 1–247; baud and parity must match'],['Modbus TCP','Port 502'],['BACnet/IP','UDP port 47808 (0xBAC0)'],['M-Bus','2-wire, polarity free, powered by the master'],['Ethernet','100 m per copper run']]},
+  {h:'Modbus register types',rows:[['0x · coils','Read/write bits'],['1x · discrete inputs','Read-only bits'],['3x · input registers','Read-only 16-bit'],['4x · holding registers','Read/write 16-bit'],['32-bit values','Two registers: check the word order']]},
+  {h:'BACnet objects',rows:[['AI · AO · AV','Analog input, output, value'],['BI · BO · BV','Binary input, output, value'],['MSI · MSO · MSV','Multi-state input, output, value'],['Schedule · Calendar','Time schedules and holiday dates'],['Trend Log','Logged history'],['Notification Class','Who gets which alarms'],['Device','One per controller; instance must be unique site-wide'],['Priority array','16 levels; 1 highest, 8 manual operator, Relinquish Default if all empty']]},
+  {h:'Trend IQ modules (common)',rows:[['S','Sensor'],['I','Digital input'],['K','Knob (adjustable value)'],['W','Switch'],['D','Driver (output)'],['L','Loop (PID)'],['Z','Time zone'],['','Check IQSET for the full list on your controller']]},
+  {h:'PT1000',rows:T.map(t=>[t+' °C',ohm(pt(t))])},
+  {h:'10k NTC (β 3977)',rows:T.map(t=>[t+' °C',ohm(ntc(t,3977))])},
+  {h:'10k NTC (β 3435)',rows:T.map(t=>[t+' °C',ohm(ntc(t,3435))])},
+  {h:'Conversions',rows:[['1 bar','100 kPa · about 10.2 m head of water'],['1 m head','About 9.8 kPa'],['1 Pa','0.001 kPa · 0.01 mbar'],['l/s → m³/h','× 3.6'],['Water kW','flow (l/s) × 4.19 × ΔT'],['Air kW','flow (m³/s) × 1.2 × ΔT'],['°C → K difference','A 1 °C difference is a 1 K difference'],['1 kW','About 3,412 BTU/h']]},
+  {h:'Typical setpoints (check the spec)',rows:[['Office','21 °C heating, 23–24 °C cooling'],['LTHW flow','60–80 °C, lower on condensing systems'],['Chilled water','6/12 °C traditional, 10/16 °C or higher on newer plant'],['CO₂','800–1,000 ppm ventilation target'],['Frost stat','Usually 3–5 °C off the coil'],['Pressurisation','Cold fill about 1–1.5 bar on a typical low-rise system']]},
+  ]})();
+function toolRef(el){
+  el.innerHTML=`<h2 class="ttl">Pocket reference</h2><p class="tdesc">Quick look-ups for site. Values are typical: the drawings, spec and datasheets win.</p>
+    <label class="search"><span class="mono">Search</span><input id="rq" type="search" autocomplete="off" placeholder="e.g. 95, MS/TP, PT1000, bar"></label><div id="rlist"></div>`;
+  const draw=()=>{const q=$('#rq').value.trim().toLowerCase();
+    const out=REF.map(s=>{const hit=!q||s.h.toLowerCase().includes(q);const rows=hit?s.rows:s.rows.filter(([a,b])=>(a+' '+b).toLowerCase().includes(q));
+      return rows.length?`<section class="panel ref"><h2>${esc(s.h)}</h2><table>${rows.map(([a,b])=>`<tr><th class="mono">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</table></section>`:''}).join('');
+    $('#rlist').innerHTML=out||'<p class="empty">Nothing matches. Try a shorter word.</p>'};
+  $('#rq').oninput=draw;draw();
+}
+function toolBook(el){
+  const draw=()=>{
+    el.innerHTML=`<h2 class="ttl">Site notebook</h2><p class="tdesc">Write down anything you pick up on site: a fix, a quirk, something a senior showed you. Notes sync with your progress, so you can ask Claude in chat to turn them into questions.</p>
+     <label class="fld"><span class="mono">Site or topic (optional)</span><input id="bsite" type="text" autocomplete="off" placeholder="e.g. South Colonnade, AHU-3"></label>
+     <textarea id="btext" rows="4" placeholder="What did you learn?"></textarea>
+     <button class="btn primary" id="bsave" disabled>Save note</button>
+     <h2 class="sec">${S.book.length} note${S.book.length===1?'':'s'}</h2>
+     ${S.book.length?`<ol class="book">${S.book.slice().reverse().map(n=>`<li><div class="mono">${new Date(n.ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${n.site?' · '+esc(n.site):''}</div><p>${esc(n.t)}</p><button class="link" data-del="${n.ts}">Delete</button></li>`).join('')}</ol>`:'<p class="empty">No notes yet.</p>'}`;
+    const t=$('#btext');t.oninput=()=>{$('#bsave').disabled=!t.value.trim()};
+    $('#bsave').onclick=()=>{S.book.push({ts:Date.now(),site:$('#bsite').value.trim(),t:t.value.trim()});S.book=S.book.slice(-300);save();toast('Saved to your notebook.');draw()};
+    el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.confirm){S.book=S.book.filter(n=>String(n.ts)!==b.dataset.del);save();draw()}else{b.dataset.confirm=1;b.textContent='Tap again to delete'}});
+  };draw();
+}
+
 // ---------- tools ----------
 const TOOLS={
+ ref:{group:'On site',name:'Pocket reference',blurb:'Contact numbers, signal ranges, comms limits, sensor tables, BACnet objects and conversions.',render:toolRef},
+ book:{group:'On site',name:'Site notebook',blurb:'Jot down what you learn on site. Ask Claude to turn your notes into questions.',render:toolBook},
  pid:{group:'Simulators',name:'PID loop',blurb:'Drag the gain and integral and watch a supply air loop hunt, overshoot or settle.',render:toolPID},
  pa:{group:'Simulators',name:'BACnet priority array',blurb:'Write and release values at different priorities and see which one wins.',render:toolPA},
  tr:{group:'Simulators',name:'Trim and respond',blurb:'Six VAV boxes, one static pressure setpoint. Add a rogue zone and watch it.',render:toolTR},
@@ -3552,7 +4025,7 @@ const TOOLS={
 };
 function toolsPage(){
   if(TOOL&&TOOLS[TOOL]){scr.innerHTML=header()+`<button class="link back" id="tback">← All tools</button><div id="tool"></div>`;bindHeader();$('#tback').onclick=()=>{TOOL=null;render()};TOOLS[TOOL].render($('#tool'));return}
-  const groups=['Simulators','Calculators'];
+  const groups=['On site','Simulators','Calculators'];
   scr.innerHTML=header()+groups.map(g=>`<h2 class="sec">${g}</h2><div class="toolgrid">${Object.entries(TOOLS).filter(([,t])=>t.group===g).map(([k,t])=>`<button class="toolcard" data-tool="${k}"><b>${t.name}</b><span>${t.blurb}</span></button>`).join('')}</div>`).join('')
     +`<p class="note">Calculators use standard approximations. Check the manufacturer's data for anything critical.</p>`;
   bindHeader();
