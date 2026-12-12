@@ -380,6 +380,8 @@ html.big .trend text,html.big .fig text{font-size:11px}
   body.printing .mbox .three{display:none}
 }
 
+.locked-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.unit.locked .locked-acts .btn{opacity:1;pointer-events:auto}
 /* results */
 .result{display:grid;gap:18px;text-align:center;padding-top:40px}
 .result h1{font-size:44px;color:var(--accent)}
@@ -3371,6 +3373,88 @@ const GLOSS=[
 ["Wet bulb","The reading of a thermometer with a wet wick in moving air. Evaporation cools it below the dry bulb; the drier the air, the bigger the gap. The limit for cooling towers and adiabatic cooling.","AIR"],
 ];
 
+const LEARN_CORE={
+pid:[
+ {t:'learn',title:"P, I and D in plain terms",
+  body:["A control loop compares a measured value with its setpoint. The difference is the error, and the controller moves its output (a valve, damper or fan speed) to shrink it.",
+   "Proportional (P) moves the output in proportion to the error. On its own it always leaves a small offset, because with no error there'd be no output. Integral (I) adds up the error over time and slowly pushes until the offset is gone. Derivative (D) reacts to how fast the error is changing; it's rarely used in HVAC because it turns sensor noise into valve chatter."],
+  figLbl:'P-only vs PI after a setpoint change',
+  fig:`<svg viewBox="0 0 320 122" role="img" aria-label="PI control settles on setpoint; P-only settles with an offset below it"><line x1="30" y1="92" x2="305" y2="92" stroke="var(--line)"/><line x1="30" y1="30" x2="305" y2="30" stroke="var(--amber)" stroke-dasharray="5 4"/><text x="26" y="33" text-anchor="end" style="fill:var(--amber)">SP</text><path d="M30 86 Q60 12 90 46 T150 32 T210 30 H300" fill="none" stroke="var(--accent)" stroke-width="2.2"/><path d="M30 86 Q75 48 140 48 H300" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="34" y1="112" x2="52" y2="112" stroke="var(--accent)" stroke-width="2.2"/><text x="58" y="115" style="fill:var(--accent)">PI: settles on setpoint</text><line x1="186" y1="112" x2="204" y2="112" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3"/><text x="210" y="115">P only: offset</text></svg>`},
+ {t:'learn',title:"Tuning, action, deadband and windup",
+  pts:[["Too much gain","Hunting: a steady wave around setpoint. Widen the proportional band (less gain)."],["Too little gain","Sluggish: takes ages to reach setpoint."],["Integral too short","Overshoot and slow, rolling oscillation."],["Direct acting","Output rises as the value rises: cooling."],["Reverse acting","Output falls as the value rises: heating."],["Deadband","A gap between heating and cooling setpoints so they never fight."],["Windup","Integral keeps adding up while the output is stuck at 0% or 100%, or the plant is off. Then it overshoots. Fix: anti-windup (hold or reset the integral)."]],
+  body:["Prove the sensor and the valve before you touch any tuning. Most \"bad tuning\" is a hardware fault."]},
+],
+bac:[
+ {t:'learn',title:"The priority array",
+  body:["A commandable BACnet point, such as a fan's start command, has 16 priority slots. Each slot either holds a value or is empty (NULL). The lowest-numbered slot with a value wins.",
+   "If all 16 are empty, the point uses its Relinquish Default. To remove an override you write NULL to the same priority it was written at. Writing a new value at that priority isn't releasing it."],
+  figLbl:'Lowest number wins',
+  fig:`<svg viewBox="0 0 320 100" role="img" aria-label="Priority 1 life safety, priority 8 manual operator, priority 16 schedules, then relinquish default"><rect x="20" y="8" width="280" height="22" rx="4" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="30" y="23" style="fill:var(--bad);font-weight:600">1–2 · Life safety</text><rect x="20" y="36" width="280" height="22" rx="4" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="30" y="51" style="fill:var(--amber);font-weight:600">8 · Manual operator (beats schedules)</text><rect x="20" y="64" width="280" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="30" y="79" style="fill:var(--accent);font-weight:600">16 · Schedules and logic</text><text x="30" y="97">All empty → Relinquish Default</text></svg>`},
+ {t:'learn',title:"MS/TP, BACnet/IP and COV",
+  pts:[["MS/TP","RS485 daisy chain, 120 Ω at the two physical ends only. Masters use MAC 0–127, unique per trunk. Set Max Master just above the highest address."],["Device instance","Must be unique across the whole site, not just the trunk."],["BACnet/IP","UDP 47808. Who-Is broadcasts don't cross routers, so use BBMDs or foreign device registration."],["COV","Change of value: a device reports only when a value changes by more than the increment. Too small and it floods the network."]],
+  body:["Most BACnet faults are addressing, termination or a forgotten override."]},
+],
+fld:[
+ {t:'learn',title:"Sensors and what their faults look like",
+  pts:[["10k NTC","Resistance falls as temperature rises. Open circuit reads very cold (−40 °C); short circuit reads very hot (+150 °C)."],["PT1000","1000 Ω at 0 °C, rising about 3.85 Ω per K."],["4–20 mA","Current isn't affected by cable resistance, and 0 mA clearly means a broken loop (live zero)."],["0–10 V","Simple, but 0 V could be a real reading or a broken wire."]],
+  body:["When an input reads something impossible, think about the wiring before the sensor. A reading stuck at the very top or bottom of the range is almost always an open or short circuit."],
+  after:"Mount sensors where the air or water is well mixed, not right after a coil or in direct sun."},
+ {t:'learn',title:"Valves and actuators",
+  body:["A 2-port control valve needs enough authority to control well: aim for at least 0.5, meaning the valve takes at least half the pressure drop of its circuit. Too little and it does almost nothing until nearly shut.",
+   "Equal-percentage valves open gently at first. A water coil gives most of its heat at low flow, so the two together give a roughly straight-line response."],
+  figLbl:'Coil + equal-% valve ≈ straight line',
+  fig:`<svg viewBox="0 0 320 95" role="img" aria-label="A coil's curve and an equal-percentage valve's curve combine into a near-straight line"><line x1="35" y1="80" x2="290" y2="80" stroke="var(--line)"/><line x1="35" y1="15" x2="35" y2="80" stroke="var(--line)"/><path d="M35 80 Q65 20 290 15" fill="none" stroke="var(--bad)" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M35 80 Q255 75 290 15" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="35" y1="80" x2="290" y2="15" stroke="var(--accent)" stroke-width="2.4"/><text x="80" y="28" style="fill:var(--bad)">Coil output</text><text x="220" y="74">Equal-% valve</text><text x="160" y="40" style="fill:var(--accent);font-weight:600">Together</text></svg>`,
+  after:"Floating (3-point) actuators with no feedback drift out of step over time. Driving them fully closed now and then re-synchronises them."},
+],
+ahu:[
+ {t:'learn',title:"Start-up and frost protection",
+  body:["Order matters. Open the dampers and prove them, start the fans, prove airflow on the DP switches, and only then release the temperature control. Starting fans against closed dampers or controlling with no airflow causes trips and damage."],
+  pts:[["Frost stat","Just after the heating coil. If it trips: stop the fans, close the fresh air damper, heating valve to 100% and run the pump."],["Free cooling","When outside air is cooler than return air and cooling is needed, use more fresh air before the chiller."],["Optimum start","Works out the latest start time that still reaches setpoint by occupancy."]]},
+ {t:'learn',title:"VAVs, static pressure and CO₂",
+  pts:[["Pressure independent","The VAV measures its own airflow, so its flow holds steady when duct pressure changes."],["Trim and respond","Boxes that are nearly wide open send requests; the AHU raises static pressure. With no requests it trims down to save fan energy."],["CO₂ control","When CO₂ rises above setpoint, the box increases airflow towards its ventilation maximum."],["Proving","If a fan or pump's DP switch doesn't prove within its delay, stop it, raise an alarm and start the standby if there is one."]],
+  body:["The AHU serves the boxes; the boxes tell the AHU what they need."]},
+],
+flt:[
+ {t:'learn',title:"Read the trend first",
+  body:["Before changing anything, look at what the plant has been doing. Four shapes cover most faults.",
+   "If an output is pinned at 100% and the value still won't reach setpoint, the loop isn't the problem: something mechanical is short. A dead-flat line for hours isn't perfect control; the value has stopped updating."],
+  figLbl:'Four trend shapes to recognise',
+  fig:`<svg viewBox="0 0 320 75" role="img" aria-label="Pinned at 100%, flatline, sine wave hunting, and heating and cooling both open"><rect x="4" y="4" width="74" height="66" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="41" y="18" text-anchor="middle" style="fill:var(--ink);font-weight:600">100% pinned</text><path d="M12 58 L25 28 H70" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="41" y="64" text-anchor="middle">Plant short</text><rect x="84" y="4" width="74" height="66" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="121" y="18" text-anchor="middle" style="fill:var(--ink);font-weight:600">Flatline</text><line x1="92" y1="42" x2="150" y2="42" stroke="var(--amber)" stroke-width="2"/><text x="121" y="64" text-anchor="middle">Stale value</text><rect x="164" y="4" width="74" height="66" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="201" y="18" text-anchor="middle" style="fill:var(--ink);font-weight:600">Sine wave</text><path d="M172 42 Q180 22 188 42 T204 42 T220 42" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="201" y="64" text-anchor="middle">Hunting</text><rect x="244" y="4" width="72" height="66" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="280" y="18" text-anchor="middle" style="fill:var(--ink);font-weight:600">Both open</text><line x1="252" y1="36" x2="308" y2="36" stroke="var(--bad)" stroke-width="2"/><line x1="252" y1="46" x2="308" y2="46" stroke="var(--accent)" stroke-width="2"/><text x="280" y="64" text-anchor="middle">Fighting</text></svg>`},
+ {t:'learn',title:"Work from what's proven",
+  pts:[["Valve at 100%, no heat","Check the water side: flow temperature, pump, strainer, isolating valves, air in the coil."],["Damper at 100%, low airflow","Check the AHU's static pressure and the flow sensor's tubes."],["Comms drop at plant start","Interference: cable routing next to power, screen earthing, termination."],["Hunting after an actuator swap","Stroke time and direction settings on the new actuator."],["Sensor reads high","Check where it's mounted before adding an offset."]],
+  body:["Change one thing at a time, and trend it afterwards to prove the fix."]},
+],
+cx:[
+ {t:'learn',title:"The commissioning stages",
+  body:["Commissioning is built in layers. Each one depends on the one before being proven: dead testing the wiring, powering up controllers, point-to-point checks, functional and sequence testing, then witnessing and handover.",
+   "Never test a sequence on points that haven't been proven. If a sensor is on the wrong channel, the sequence test is meaningless."],
+  pts:[["Point-to-point","Each field device is on the right channel, reads or moves correctly, and is labelled right on the graphic."],["Trends","Show timing, delays, overshoot and sequence order that a live graphic misses."],["Tuning evidence","A trend after a setpoint step, settling cleanly."]]},
+ {t:'learn',title:"Handover and after",
+  body:["Hand over what you've proven: test sheets, trends, as-fitted drawings, points lists and backups.",
+   "Plant running out of hours almost always comes from schedules, holidays not being set, or overrides left in the priority array. Check those first."],
+  pts:[["Deadband","Wider deadbands save energy by keeping heating and cooling further apart, at the cost of a slightly wider comfort band."],["Backups","Keep a copy of every controller's final program off site."]]},
+],
+};
+const LEARN_CASES={
+ boss:[{t:'learn',title:"How to beat a boss fight",
+  body:["Boss fights are long call-outs where the obvious cause isn't the real one. Every check costs time on site, and you're scored on fixing it properly and on how long it took against par.",
+   "Work the same way every time: read the brief carefully, look at the evidence (alarms, trends, what changed) before touching anything, then follow what the evidence says, even if it leads to a different system."],
+  pts:[["Look first","Alarms, trends and recent changes cost minutes and save hours."],["Ask what changed","Fit-outs, power cuts and software changes cause most surprises."],["Don't bodge","Bridging, wedging or leaving plant in Hand always scores badly."],["Prove it","Watch the fix work, log it and tell the client."]]}],
+ site:[{t:'learn',title:"On-site fault finding",
+  body:["These cases follow a real call-out. You pick each check, and each one costs time on site, so the fastest route to a proven fix wins.",
+   "Checks that don't help still teach you something: read what you find, then go back to your options."],
+  pts:[["Trends before tools","They show what happened without leaving the desk."],["Follow the evidence","If the output is already at 100%, look at the plant, not the loop."],["Finish properly","Prove the fix on the trend, log it and update the client."]]}],
+ calls:[{t:'learn',title:"Call-outs, step by step",
+  body:["Each call-out is a fault that unfolds over several questions. Updates arrive as you go, like they would on a real job.",
+   "Answer each step with what you'd actually do next. The aim is a safe, proven fix, not the fastest guess."],
+  pts:[["Safety first","Isolate and prove dead before touching anything live."],["One change at a time","So you know what fixed it."],["Write it up","What was wrong, what you did, and proof it's working."]]}],
+ my:[{t:'learn',title:"Your own questions",
+  body:["This unit holds questions you write yourself, such as which trunk serves a floor, a site's setpoints or a plant room quirk.",
+   "Add or delete them in Tools → My questions. Write the right answer and up to three wrong ones; the app shuffles them for you."],
+  pts:[["Good ones","Facts you keep having to look up on a site, or a mistake you made once."],["Wrong answers","Make them believable, about the same length as the right one."]]}],
+};
+Object.entries({...LEARN_CORE,...LEARN_CASES}).forEach(([id,l])=>{const u=UNITS.find(x=>x.id===id);if(u&&!u.learn)u.learn=l});
+
 // ---------- data maps ----------
 const CORE=['pid','bac','fld','ahu','flt','cx'];
 const SECTIONS={pid:'Core skills',air:'Plant',sie:'Manufacturers',drw:'Practical',goat:'On the job'};
@@ -3751,8 +3835,9 @@ function drawPath(nx,scroll){
     const count=u.cases?`${u.cases.length} cases`:u.scenarios?`${u.scenarios.length} call-outs`:`${u.learn?u.learn.length+' notes · ':''}${u.qs.length} questions`;
     const go=(u.scenarios||u.cases)?(st.done?'Next case':'Start'):(st.done?'Practise':'Start');
     const exp=u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:'';
-    const btn=!open?`<span class="mono" style="color:var(--muted)">Finish unit ${prevIdx(i)+1} to unlock</span>`
-      :`<div class="acts">${u.learn&&st.done?`<button class="btn ghost small" data-notes="${u.id}">Notes</button>`:''}${exp}<button class="btn primary small" data-go="${u.id}">${go}</button></div>`;
+    const lrn=u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:'';
+    const btn=!open?`<div class="acts locked-acts"><span class="mono" style="color:var(--muted)">Finish unit ${prevIdx(i)+1} to unlock</span>${lrn}</div>`
+      :`<div class="acts">${lrn}${exp}<button class="btn primary small" data-go="${u.id}">${go}</button></div>`;
     const expHint=u.expert&&lv<3&&open?' · expert at 3/3':'';
     h+=`<article class="unit ${cls}${i===nx?' next':''}"${i===nx?' id="next"':''}><div class="node">${u.tag}</div><div class="card">
       <div class="mono" style="color:var(--muted)">${i===nx?'<span class="upnext">Up next</span> · ':''}Unit ${i+1} · ${count}${expHint}${!st.done&&open&&!CORE.includes(u.id)?' · <span style="color:var(--amber)">New</span>':''}</div>
@@ -3809,7 +3894,7 @@ function statsPage(){
      :'<p class="empty">If a question looks wrong, tap "Report this question" under it.</p>'}</section>
    ${levelsPanel()}
    <section class="panel"><h2>Backup</h2><p class="empty">Move your progress between the claude.ai version, the home-screen app and other devices.</p>
-    <div class="bkacts"><button class="btn ghost small" id="bkdl">Download backup</button><button class="btn ghost small" id="bkcp">Copy backup code</button><button class="btn primary small" id="bkin">Restore…</button></div></section>
+    <div class="bkacts">${window.claude?'':'<button class="btn ghost small" id="bkdl">Download backup</button>'}<button class="btn ghost small" id="bkcp">Copy backup code</button><button class="btn primary small" id="bkin">Restore…</button></div></section>
    <section class="panel"><h2>Settings</h2>
     <div class="setrow"><span>Theme</span><div class="seg" role="group" aria-label="Theme">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-set="${k}" class="${S.theme===k?'on':''}" aria-pressed="${S.theme===k}">${l}</button>`).join('')}</div></div>
     <div class="setrow"><span>Text size</span><div class="seg" role="group" aria-label="Text size">${[[false,'Normal'],[true,'Large']].map(([k,l])=>`<button data-big="${k}" class="${!!S.big===k?'on':''}" aria-pressed="${!!S.big===k}">${l}</button>`).join('')}</div></div>
@@ -3820,7 +3905,7 @@ function statsPage(){
   scr.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.themeSet;save();statsPage();applyPrefs()});
   scr.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{S.big=b.dataset.big==='true';save();applyPrefs();statsPage()});
   scr.querySelectorAll('[data-cert]').forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
-  $('#bkdl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`bms-drill-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded.')}catch(e){toast('Downloads aren\'t available here. Use Copy backup code.')}};
+  if($('#bkdl'))$('#bkdl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`bms-drill-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded.')}catch(e){toast('Downloads aren\'t available here. Use Copy backup code.')}};
   $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup code copied. Paste it into Restore on the other device.')}catch(e){toast('Couldn\'t copy here. Use Download backup.')}};
   $('#bkin').onclick=openRestore;
 }
@@ -3895,7 +3980,7 @@ function start(uid,opt){
   ac();opt=opt||{};syncCustom();
   const u=UMAP[uid];let qs,scenId=null;
   if(u){S.lastUnit=uid;saveLocal()}
-  if(u&&u.cases)return startCase(u,opt.cid);
+  if(u&&u.cases&&!opt.notes)return startCase(u,opt.cid);
   if(uid==='review')qs=shuffle(S.review.map(id=>QMAP[id]).filter(Boolean)).slice(0,8);
   else if(uid==='repeat')qs=repeats().slice(0,8).map(id=>QMAP[id]);
   else if(uid==='daily')qs=dueIds().slice(0,12).map(id=>QMAP[id]);
