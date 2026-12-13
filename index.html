@@ -410,8 +410,48 @@ html.big .trend text,html.big .fig text{font-size:11px}
 .p2p .seg button.p-fail{background:var(--bad);border-color:var(--bad);color:#fff}
 .p2p .seg button.p-na{background:var(--muted);border-color:var(--muted);color:var(--surface)}
 .p2p input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:7px 10px}
+#fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
+.xp-float{position:fixed;z-index:95;pointer-events:none;font-family:var(--f-display);font-size:24px;font-weight:700;color:var(--accent);text-shadow:0 2px 8px rgba(0,0,0,.2);transform:translate(-50%,-30px);white-space:nowrap}
+.xp-float.gold{color:var(--amber);font-size:26px}
+@media (prefers-reduced-motion:no-preference){
+ .xp-float{animation:floatUp .95s cubic-bezier(.16,1,.3,1) forwards}
+ .shake{animation:shakeX .36s ease-in-out}
+ .pop{animation:popIn .28s cubic-bezier(.2,1.3,.4,1)}
+ .glow{animation:chestGlow 1.6s ease-in-out infinite}
+}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px) scale(.75)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-62px) scale(.95)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(6px)}74%{transform:translateX(-4px)}}
+@keyframes popIn{0%{transform:scale(.82)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes chestGlow{0%,100%{box-shadow:0 0 0 0 rgba(240,164,58,.55)}50%{box-shadow:0 0 0 8px rgba(240,164,58,0)}}
+.prog i{transition:width .4s,background .3s,box-shadow .3s}
+.prog.c-gold i{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.prog.c-fire i{background:#e8622c;box-shadow:0 0 12px #e8622c}
+.combo{font-family:var(--f-mono);font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent);white-space:nowrap;display:inline-block}
+.combo.gold{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+.combo.fire{background:var(--bad-soft);color:#e8622c;border-color:#e8622c}
+#cpill:empty{display:none}
+.timer.low{color:var(--bad)}
+.rank{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px;display:grid;gap:6px}
+.rank .mono{color:var(--muted);font-size:11px}
+.rank-b{font-family:var(--f-mono);font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.meter.thin{height:8px}
+.meter.amber i{background:var(--amber)}
+.quests{margin-bottom:22px}
+.quests h2{font-size:22px}
+.qrow{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.qinfo{flex:1;min-width:0;display:grid;gap:5px}
+.qinfo b{font-size:14px}
+.qinfo .mono,.qxp{color:var(--muted);font-size:11px}
+.qbadge{font-family:var(--f-mono);font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.btn.gold{background:var(--amber-soft);color:var(--amber);border:2px solid var(--amber)}
+.dcard.light{border-color:var(--amber);background:linear-gradient(135deg,var(--amber-soft),var(--surface))}
+.dcard.light h3{color:var(--amber)}
+.combo-line{font-family:var(--f-mono);font-size:12px;color:var(--amber);margin:0}
+.rank .meter i{background:var(--accent)}
+.qinfo .meter:not(.amber) i{background:var(--accent)}
 .result.out h1{color:var(--bad)}
 .result p{margin:0;color:var(--muted)}
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tile{border:2px solid var(--line);border-radius:12px;padding:12px 6px;background:var(--surface)}
 .tile .v{font-family:var(--f-display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -3999,7 +4039,7 @@ const SFX={
   done(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.24,'triangle',.16));tone(1319,.46,.6,'triangle',.14);tone(659,.46,.6,'sine',.08);tone(784,.46,.6,'sine',.08)},
   tick(){tone(660,0,.06,'triangle',.08)}
 };
-function sfx(n){if(S.sound!==false)try{SFX[n]()}catch(e){}}
+function sfx(n,a){if(S.sound!==false)try{SFX[n](a)}catch(e){}}
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
@@ -4082,9 +4122,11 @@ function home(){
   const due=dueIds(),nd=nextDue(),anySeen=Object.keys(S.seen).length>0;
   const best=S.mock.length?Math.max(...S.mock.map(m=>Math.round(m.s/m.n*100))):null;
   const bc=bossCase(),bcr=S.cases[bc.id];
-  let h=header()+`<section class="goal"><div class="goal-row"><h2>${S.dayXp>=GOAL?'Daily goal hit':'Daily goal'}</h2><span class="num">${S.dayXp} / ${GOAL} XP</span></div>
-   <div class="meter"><i style="width:${pct}%"></i></div></section>
+  let h=header()+rankStrip()+`<div id="tops">${goalHTML()+questsHTML()}</div>
    <div class="dash">
+    <section class="dcard light"><div class="mono">Lightning round</div><h3>60 seconds</h3>
+     <p>As many as you can, against the clock. Combos multiply your XP.${S.lightBest?' Best: '+S.lightBest+' right.':''}</p>
+     <button class="btn gold small" id="light">Play</button></section>
     <section class="dcard"><div class="mono">Daily review</div><h3>${due.length?due.length+' due':anySeen?'All caught up':'Nothing yet'}</h3>
      <p>${due.length?'Questions come back just before you\'d forget them.':anySeen?(nd?'Next ones due '+niceDate(nd)+'.':'Keep doing lessons.'):'Questions you answer come back here when they\'re due.'}</p>
      ${due.length?`<button class="btn primary small" data-go="daily">Review ${Math.min(due.length,12)}</button>`:''}</section>
@@ -4110,6 +4152,7 @@ function home(){
   scr.innerHTML=h;bindHeader();
   scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
   $('#boss').onclick=()=>start('boss',{cid:bc.id});
+  $('#light').onclick=()=>start('lightning');bindQuests();
   scr.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{FILT.sec=b.dataset.sec;scr.querySelectorAll('[data-sec]').forEach(x=>{const on=x.dataset.sec===FILT.sec;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nx,false)});
   $('#usearch').oninput=e=>{FILT.q=e.target.value;drawPath(nx,false)};
   drawPath(nx,true);
@@ -4272,6 +4315,7 @@ function mockPool(){
 }
 function start(uid,opt){
   ac();opt=opt||{};syncCustom();
+  if(uid==='lightning')return startLightning();
   const u=UMAP[uid];let qs,scenId=null;
   if(u){S.lastUnit=uid;saveLocal()}
   if(u&&u.cases&&!opt.notes)return opt.pick?pickCase(u):startCase(u,opt.cid);
@@ -4344,7 +4388,7 @@ function renderLearn(it){
     ${c.body.slice(0,2).map(p=>`<p>${esc(p)}</p>`).join('')}${fig}${c.body.slice(2).map(p=>`<p>${esc(p)}</p>`).join('')}${pts}${c.after?`<p>${esc(c.after)}</p>`:''}
     <button class="link" id="flag">Report this note</button></div>`;
 }
-const quitBar=extra=>`<div class="ltop"><button class="x" id="quit" aria-label="Quit">×</button><div class="prog"><i style="width:${L.i/L.queue.length*100}%"></i></div>${extra||''}</div>`;
+const quitBar=extra=>`<div class="ltop"><button class="x" id="quit" aria-label="Quit">×</button><div class="prog${L.combo>=5?' c-fire':L.combo>=3?' c-gold':''}"><i style="width:${L.lightning?Math.min(100,100-(L.deadline-Date.now())/(LIGHT_S*10)):L.i/L.queue.length*100}%"></i></div><span id="cpill">${comboPill()}</span>${extra||''}</div>`;
 function tapSVG(q,done,sel){
   const A=[].concat(q.ans),isSel=id=>Array.isArray(sel)?sel.includes(id):id===sel;
   return `<svg viewBox="${q.vb}" role="img" aria-label="${esc(q.q)}">${q.svg}${q.spots.map(s=>{
@@ -4381,9 +4425,10 @@ function renderQ(){
   else if(q.t==='tap')body+=`<figure class="trend fig tapfig" id="tapfig">${tapSVG(q,false,null)}</figure><p class="hint">${q.multi?'Tap every dashed box that applies, then Check.':'Tap a dashed box, then Check.'}</p>`;
   else body+=`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${'ABCD'[k]}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div>`;
   body+=`<div class="qlinks"><button class="link" id="flag">Report this question</button><button class="link" id="mark" aria-pressed="${S.marks.includes(q.id)}">${S.marks.includes(q.id)?'★ Saved':'☆ Save for later'}</button></div>`;
-  const tag=L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
+  const tag=L.lightning?`<span class="mono timer" id="ltimer">${Math.max(0,Math.ceil((L.deadline-Date.now())/1000))}s</span>`:L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
   scr.innerHTML=quitBar(tag)+`<div>${body}</div><div class="sheet" id="sheet"><div class="in"><button class="btn primary wide" id="check" disabled>${L.mock?'Next':'Check'}</button></div></div>`;
   if(L.mock)tickMock();
+  if(L.lightning)tickLight();
   $('#quit').onclick=render;$('#check').onclick=check;$('#flag').onclick=()=>openFlag(q.id,q.q);
   $('#mark').onclick=e=>{const on=!S.marks.includes(q.id);S.marks=on?[...S.marks,q.id]:S.marks.filter(x=>x!==q.id);save();e.target.textContent=on?'★ Saved':'☆ Save for later';e.target.setAttribute('aria-pressed',on);toast(on?'Saved. Find it on the Learn tab.':'Removed from saved.')};
   addZoom();
@@ -4471,19 +4516,20 @@ async function checkExplain(it){
 function record(ok,it){
   const q=it.q,s=S.seen[q.id]||(S.seen[q.id]={c:0,w:0});
   if(ok){s.c++;if(!it.retry)L.first++;if(L.uid==='review'||L.uid==='repeat')S.review=S.review.filter(id=>id!==q.id)}
-  else{s.w++;L.mistakes++;if(!S.review.includes(q.id))S.review.push(q.id);if(!L.mock&&!L.redo.includes(q))L.redo.push(q)}
+  else{s.w++;L.mistakes++;if(!S.review.includes(q.id))S.review.push(q.id);if(!L.mock&&!L.lightning&&!L.redo.includes(q))L.redo.push(q)}
   if(!it.retry)srsUpdate(q,ok);
   logDay(ok?'c':'w',1);
 }
 function settleMock(ok,it){record(ok,it);L.results.push({q:it.q,ok,chosen:it.chosen});save();sfx('tick');next()}
 function settle(ok,it,extra,title){
-  const q=it.q;record(ok,it);save();sfx(ok?'good':'bad');
+  const q=it.q;if(L.lightning)L.firstTotal++;record(ok,it);comboHit(ok,it);save();sfx(ok?'good':'bad',L.combo||1);
   const sh=$('#sheet');sh.className='sheet '+(ok?'good':'bad');
   sh.innerHTML=`<div class="in"><h3>${title||(ok?'Correct':'Not quite')}</h3><div class="sbody" id="sbody">${extra||''}${q.x?`<p>${esc(q.x)}</p>`:''}<div id="askbox"></div></div>
     <div class="sheetacts">${SAMPLE?(ok?'<button class="btn ghost small" id="ask">Ask Claude about this</button>':'<div class="askbtns"><button class="btn ghost small" id="why">Why was I wrong?</button><button class="btn ghost small" id="ask">Ask Claude</button></div>'):''}<button class="btn ${ok?'primary':'danger'} wide" id="next">Continue</button></div></div>`;
   const nb=$('#next');nb.onclick=next;nb.focus({preventScroll:true});
   if($('#ask'))$('#ask').onclick=()=>openAsk(it,ok);
   if($('#why'))$('#why').onclick=()=>openAsk(it,ok,'Why is my answer wrong? What was the flaw in my thinking, and how do I tell the difference next time?');
+  if(L.lightning&&ok){const me=L,ix=L.i;setTimeout(()=>{if(L===me&&L.i===ix&&!document.querySelector('.modal'))next()},700)}
 }
 function openAsk(it,ok,preset){
   const ab=scr.querySelector('.askbtns')||$('#ask');if(ab)ab.remove();
@@ -4517,17 +4563,20 @@ function next(){
   if(L.i>=L.queue.length)finish();else renderQ();
 }
 function bumpStreak(){const t=today();if(S.lastDay===t)return;S.streak=S.lastDay===yday()?S.streak+1:1;S.lastDay=t}
-function award(xp){if(S.day!==today()){S.day=today();S.dayXp=0}S.xp+=xp;S.dayXp+=xp;logDay('xp',xp);bumpStreak()}
+function award(xp){const r0=rankOf(S.xp).i;if(S.day!==today()){S.day=today();S.dayXp=0}S.xp+=xp;S.dayXp+=xp;logDay('xp',xp);bumpStreak();
+  const r1=rankOf(S.xp);if(r1.i>r0)setTimeout(()=>{sfx('levelUp');FX.confetti();toast('Rank up: you\'re now '+r1.name+'.')},450)}
 function finish(timeUp){
   if(L.timer){clearInterval(L.timer);L.timer=null}
   if(L.notes)return render();
+  quests().lessons++;
   if(L.mock)return mockResult(timeUp);
+  if(L.lightning)return lightResult();
   const rev=REV_MODES.includes(L.uid);
-  const xp=rev?5+L.first*2:10+L.first*2+(L.mistakes===0?5:0)+(L.expert?5:0);
+  const xp=(rev?5+L.first*2:10+L.first*2+(L.mistakes===0?5:0)+(L.expert?5:0))+(L.cbXP||0);
   award(xp);
   if(L.expert)S.expert[L.uid]=(S.expert[L.uid]||0)+1;
   else if(!rev){const u=S.units[L.uid]||(S.units[L.uid]={done:0});u.done++;if(L.scenId)S.scen[L.scenId]=(S.scen[L.scenId]||0)+1}
-  save();sfx('done');
+  save();sfx('done',L.mistakes===0);FX.confetti();
   const acc=L.firstTotal?Math.round(L.first/L.firstTotal*100):100;
   const nd=nextDue(),dueLeft=dueIds().length;
   const head={review:'Alarms cleared',repeat:'Drill complete',daily:'Review done',quick:'Two minutes well spent',marked:'Saved set done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
@@ -4539,11 +4588,12 @@ function finish(timeUp){
     :L.mistakes===0?'No mistakes. +5 bonus XP.':'You fixed every mistake. They\'ll come back in your daily review.';
   const label={review:'Review',repeat:'Drill',daily:'Daily review',quick:'2-minute drill',marked:'Saved for later'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
   scr.innerHTML=`<div class="result"><div class="mono" style="color:var(--muted)">${label}</div><h1>${head}</h1><p>${sub}</p>
-   <div class="tiles"><div class="tile a"><div class="v">+${xp}</div><div class="k mono">XP</div></div>
+   ${(L.maxCombo||0)>=3?`<p class="combo-line">Best combo ${L.maxCombo}×${L.cbXP?' · +'+L.cbXP+' combo XP':''}</p>`:''}
+   <div class="tiles"><div class="tile a"><div class="v" id="xproll">+0</div><div class="k mono">XP</div></div>
    <div class="tile"><div class="v">${acc}%</div><div class="k mono">First try</div></div>
    <div class="tile b"><div class="v">${S.streak}</div><div class="k mono">Day streak</div></div></div>
    <button class="btn primary wide" id="home">Continue</button></div>`;
-  L=null;$('#home').onclick=render;
+  rollXP(xp);L=null;$('#home').onclick=render;
 }
 function mockResult(timeUp){
   const res=L.results,n=L.queue.length,score=res.filter(r=>r.ok).length,secs=Math.round((Date.now()-L.t0)/1000);
@@ -4595,7 +4645,7 @@ function finishCase(n){
   const rank={poor:0,ok:1,best:2};if(rec.best==null||rank[g]>rank[rec.best])rec.best=g;
   if(g==='best'&&(rec.mins==null||L.mins<rec.mins))rec.mins=L.mins;
   const u=S.units[L.uid]||(S.units[L.uid]={done:0});u.done++;
-  award(xp);save();sfx(g==='poor'?'bad':'done');
+  quests().lessons++;award(xp);save();sfx(g==='poor'?'bad':'done',g==='best');if(g==='best')FX.confetti();
   const head={best:'Fixed and proven',ok:'Fixed, but not proven',poor:'Not the right call'}[g];
   const time=g==='best'?(L.mins<=c.par?`Done in ${L.mins} min, on or under par (${c.par}).`:`Done in ${L.mins} min against a par of ${c.par}. The detours cost you.`):`${L.mins} min on site.`;
   scr.innerHTML=`<div class="result${g==='poor'?' out':''}"><div class="mono" style="color:var(--muted)">Case · ${esc(c.title)}</div><h1>${head}</h1><p>${time}</p>
@@ -5119,6 +5169,118 @@ Object.assign(TOOLS,{
  mbl:{group:'Simulators',name:'Modbus register lab',blurb:'Fix offsets, signed values, scaling and word order until the BMS matches the meter.',render:toolModLab},
 });
 TOOLS.res.name='Sensor resistance';TOOLS.res.blurb='PT, Ni1000 and NTC: temperature to ohms, and what a wrong curve shows.';TOOLS.res.render=toolRes;
+
+// ===== Dopamine layer: combos, sounds, effects, quests, lightning round, ranks =====
+const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98];
+Object.assign(SFX,{
+  good(c){const f=PENTA[Math.min(PENTA.length-1,Math.max(0,(c||1)-1))];tone(f,0,.24,'sine',.16);tone(f,0,.18,'triangle',.09);tone(f*1.5,.015,.2,'sine',.05)},
+  bad(){tone(196,0,.14,'sine',.11,175);tone(155,.11,.2,'triangle',.09,138)},
+  comboUp(){[783.99,987.77,1174.66,1567.98].forEach((f,i)=>tone(f,i*.055,.22,'triangle',.11))},
+  chest(){[523.25,659.25,783.99,1046.5,1318.5,1567.98].forEach((f,i)=>{tone(f,i*.06,.28,'triangle',.12);tone(f*2,i*.06+.01,.18,'sine',.04)})},
+  done(perfect){[[261.63,329.63,392],[293.66,392,493.88],[349.23,440,523.25],[261.63,329.63,392,493.88,587.33]].forEach((ch,i)=>ch.forEach(f=>tone(f,i*.17,i===3?.72:.22,'triangle',i===3?.08:.07)));
+    (perfect?[523.25,659.25,783.99,987.77,1046.5,1318.5,1567.98]:[523.25,659.25,783.99,1046.5]).forEach((f,i)=>tone(f,.5+i*.055,.34,'sine',.09))},
+  levelUp(){[392,523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{tone(f,i*.08,.32,'triangle',.12);tone(f/2,i*.08,.32,'sine',.07)})},
+  tick(s){tone(540+Math.min(20,s||0)*28,0,.045,'triangle',.06)}
+});
+const FX=(()=>{
+  let cv=null,cx=null,parts=[],raf=null;
+  const reduced=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const size=()=>{if(cv){cv.width=innerWidth;cv.height=innerHeight}};
+  const init=()=>{if(!cv){cv=document.getElementById('fx-canvas');if(!cv)return false;cx=cv.getContext('2d');size();addEventListener('resize',size)}return true};
+  function loop(){cx.clearRect(0,0,cv.width,cv.height);
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.rot+=p.vr;p.life-=p.decay;
+      if(p.life<=0){parts.splice(i,1);continue}
+      cx.save();cx.globalAlpha=Math.min(1,p.life);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;
+      if(p.rect)cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.65);else{cx.beginPath();cx.arc(0,0,p.s/2,0,7);cx.fill()}cx.restore()}
+    raf=parts.length?requestAnimationFrame(loop):null}
+  const spawn=l=>{if(reduced()||!init())return;parts.push(...l);if(!raf)raf=requestAnimationFrame(loop)};
+  const R=Math.random,pickc=a=>a[Math.floor(R()*a.length)];
+  return {
+    sparks(x,y,gold){const c=gold?['#f0a43a','#ffd166','#34c29b','#ffffff']:['#34c29b','#0a7a62','#f0a43a','#a3f7d8'];
+      spawn(Array.from({length:gold?26:18},()=>{const a=R()*Math.PI*2,sp=2.5+R()*5.5;return{x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,g:.18,s:5+R()*5,rot:R()*6,vr:(R()-.5)*.3,life:1,decay:.028+R()*.015,c:pickc(c),rect:R()>.4}}))},
+    confetti(){if(!init())return;const c=['#34c29b','#0a7a62','#f0a43a','#ffd166','#ffffff','#ff7a45'];
+      spawn(Array.from({length:90},()=>({x:cv.width*(.15+R()*.7),y:cv.height*.85,vx:(R()-.5)*9,vy:-9-R()*9,g:.24,s:7+R()*6,rot:R()*6,vr:(R()-.5)*.25,life:1.25,decay:.009+R()*.006,c:pickc(c),rect:true})))},
+    floatText(t,x,y,gold){const el=document.createElement('div');el.className='xp-float'+(gold?' gold':'');el.textContent=t;el.setAttribute('aria-hidden','true');
+      el.style.left=(x||innerWidth/2)+'px';el.style.top=(y||innerHeight*.65)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1000)},
+    vibe(p){if(S.sound===false)return;try{navigator.vibrate&&navigator.vibrate(p||15)}catch(e){}}
+  };
+})();
+const shake=el=>{if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+
+// ---------- ranks ----------
+const RANKS=[{min:0,name:'Apprentice'},{min:250,name:'Controls Technician'},{min:750,name:'Commissioning Engineer'},{min:2000,name:'Lead BMS Engineer'},{min:5000,name:'Principal Engineer'}];
+function rankOf(xp){let i=0;RANKS.forEach((r,k)=>{if(xp>=r.min)i=k});const cur=RANKS[i],nx=RANKS[i+1]||null;
+  return {i,name:cur.name,nx,pct:nx?Math.min(100,(xp-cur.min)/(nx.min-cur.min)*100):100}}
+const rankStrip=()=>{const r=rankOf(S.xp);return `<section class="rank" id="rank"><div class="goal-row"><span class="rank-b">★ ${esc(r.name)}</span><span class="mono">${r.nx?`${r.nx.min-S.xp} XP to ${esc(r.nx.name)}`:'Top rank'}</span></div><div class="meter thin"><i style="width:${r.pct}%"></i></div></section>`};
+
+// ---------- combos ----------
+const comboMult=c=>c>=8?3:c>=5?2:c>=3?1.5:1;
+const comboPill=()=>{const c=L&&L.combo||0;if(c<2)return '';const m=comboMult(c);return `<span class="combo ${c>=8?'fire':c>=3?'gold':''}">${c}× combo${m>1?' · '+m+'× XP':''}</span>`};
+function comboHit(ok,it){
+  if(!L||L.mock)return;
+  const b=$('#check'),r=b?b.getBoundingClientRect():{left:innerWidth/2,width:0,top:innerHeight*.7},x=r.left+r.width/2,y=r.top;
+  if(ok){
+    L.combo=(L.combo||0)+1;L.maxCombo=Math.max(L.maxCombo||0,L.combo);
+    const qs=quests();if(L.combo>qs.maxCombo)qs.maxCombo=L.combo;
+    const m=comboMult(L.combo),bonus=it.retry?0:Math.round(2*m)-2,gain=it.retry?0:2+bonus;L.cbXP=(L.cbXP||0)+bonus;
+    const hot=L.combo>=3;FX.sparks(x,y,hot);FX.floatText(gain?`+${gain} XP${hot?' · '+L.combo+'×':''}`:'Fixed',x,y,hot);FX.vibe(hot?[15,25,20]:15);
+    if(L.combo===3||L.combo===5||L.combo===8)setTimeout(()=>sfx('comboUp'),140);
+  }else{L.combo=0;shake(scr.querySelector('.qtext'));FX.vibe(40)}
+  const p=scr.querySelector('.ltop .prog');if(p)p.className='prog'+(L.combo>=5?' c-fire':L.combo>=3?' c-gold':'');
+  const cp=$('#cpill');if(cp){cp.innerHTML=comboPill();cp.firstChild&&cp.firstChild.classList&&cp.firstChild.classList.add('pop')}
+}
+
+// ---------- daily quests ----------
+function quests(){if(!S.quests||S.quests.day!==today())S.quests={day:today(),lessons:0,maxCombo:0,claimed:{}};return S.quests}
+const QDEF=()=>{const q=quests();return [
+  {id:'q1',title:'Finish a lesson or review',cur:q.lessons,max:1,xp:10},
+  {id:'q2',title:'Hit a 5× combo',cur:q.maxCombo,max:5,xp:10},
+  {id:'q3',title:'Answer 15 questions',cur:(()=>{const e=S.log[today()]||{};return (e.c||0)+(e.w||0)})(),max:15,xp:15}]};
+function questsHTML(){const q=quests();
+  return `<section class="panel quests"><div class="goal-row"><h2>Daily quests</h2><span class="mono" style="color:var(--muted)">New ones tomorrow</span></div>
+  ${QDEF().map(d=>{const done=d.cur>=d.max,cl=!!q.claimed[d.id],pct=Math.min(100,d.cur/d.max*100);
+    return `<div class="qrow"><div class="qinfo"><div class="goal-row"><b>${d.title}</b><span class="mono">${Math.min(d.cur,d.max)}/${d.max}</span></div><div class="meter thin ${done?'':'amber'}"><i style="width:${pct}%"></i></div></div>
+    ${cl?'<span class="qbadge">Claimed</span>':done?`<button class="btn gold small glow" data-claim="${d.id}">Claim +${d.xp}</button>`:`<span class="mono qxp">+${d.xp} XP</span>`}</div>`}).join('')}</section>`}
+function goalHTML(){const pct=Math.min(100,S.dayXp/GOAL*100);
+  return `<section class="goal"><div class="goal-row"><h2>${S.dayXp>=GOAL?'Daily goal hit':'Daily goal'}</h2><span class="num">${S.dayXp} / ${GOAL} XP</span></div><div class="meter"><i style="width:${pct}%"></i></div></section>`}
+function bindQuests(){
+  scr.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{
+    const d=QDEF().find(x=>x.id===b.dataset.claim);if(!d||quests().claimed[d.id])return;
+    quests().claimed[d.id]=true;const r=b.getBoundingClientRect();
+    sfx('chest');FX.sparks(r.left+r.width/2,r.top,true);FX.floatText(`+${d.xp} XP`,r.left+r.width/2,r.top,true);FX.vibe([20,40,30]);
+    award(d.xp);save();
+    $('#tops').innerHTML=goalHTML()+questsHTML();bindQuests();
+    const rk=$('#rank');if(rk)rk.outerHTML=rankStrip();
+    const sx=scr.querySelector('.s-xp');if(sx)sx.outerHTML=stat('s-xp','bolt',S.xp,'XP');
+  });
+}
+
+// ---------- 60-second lightning round ----------
+const LIGHT_S=60;
+function startLightning(){
+  const ok=['mcq','trend','num','tap'];
+  const qs=shuffle(UNITS.filter((u,i)=>unlocked(i)&&!u.cases&&!u.scenarios).flatMap(u=>u.qs.filter(q=>ok.includes(q.t)&&!q.multi))).slice(0,60);
+  if(!qs.length)return render();
+  L={uid:'lightning',lightning:true,queue:qs.map(q=>({q,retry:false})),i:0,first:0,firstTotal:0,mistakes:0,sel:null,order:[],pts:{},tap:null,redo:[],round:1,results:[],t0:Date.now(),combo:0,maxCombo:0,cbXP:0,deadline:Date.now()+LIGHT_S*1000};
+  L.timer=setInterval(tickLight,250);renderQ();
+}
+function tickLight(){if(!L||!L.lightning)return;const left=L.deadline-Date.now();
+  if(left<=0){clearInterval(L.timer);L.timer=null;return finish(true)}
+  const el=$('#ltimer');if(el){el.textContent=Math.ceil(left/1000)+'s';el.classList.toggle('low',left<10000)}
+  const p=scr.querySelector('.ltop .prog i');if(p)p.style.width=(100-left/(LIGHT_S*10))+'%'}
+function lightResult(){
+  const xp=L.first*2+(L.cbXP||0),best=S.lightBest||0,nb=L.first>best;
+  if(nb)S.lightBest=L.first;award(xp);quests().lessons++;save();
+  const acc=L.firstTotal?Math.round(L.first/L.firstTotal*100):0;
+  sfx('done',nb&&L.first>0);if(L.first>0)FX.confetti();
+  scr.innerHTML=`<div class="result"><div class="mono" style="color:var(--muted)">Lightning round · ${LIGHT_S} seconds</div><h1>${nb&&L.first>0?'New best!':'Time up'}</h1>
+   <p>${L.first} right out of ${L.firstTotal} (${acc}%). ${nb&&L.first>0?'Your best yet.':best?`Your best is ${best}.`:''} Anything you missed has gone on your alarm list.</p>
+   <div class="tiles"><div class="tile a"><div class="v" id="xproll">+0</div><div class="k mono">XP</div></div><div class="tile"><div class="v">${L.first}</div><div class="k mono">Correct</div></div><div class="tile b"><div class="v">${L.maxCombo||0}×</div><div class="k mono">Best combo</div></div></div>
+   <button class="btn primary wide" id="home">Continue</button></div>`;
+  rollXP(xp);L=null;$('#home').onclick=render;
+}
+function rollXP(xp){const el=$('#xproll');if(!el)return;let cur=0,k=0;const step=Math.max(1,Math.ceil(xp/18));
+  const t=setInterval(()=>{cur=Math.min(xp,cur+step);const e=$('#xproll');if(!e){clearInterval(t);return}e.textContent='+'+cur;sfx('tick',k++);if(cur>=xp)clearInterval(t)},45)}
 
 render();
 initSync();
