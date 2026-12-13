@@ -449,6 +449,17 @@ html.big .trend text,html.big .fig text{font-size:11px}
 .combo-line{font-family:var(--f-mono);font-size:12px;color:var(--amber);margin:0}
 .rank .meter i{background:var(--accent)}
 .qinfo .meter:not(.amber) i{background:var(--accent)}
+.routes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.routes .mono{color:var(--muted);font-size:11px;margin-right:2px}
+.rchip{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:600}
+.rchip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+details.route{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--surface)}
+details.route summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;cursor:pointer;list-style:none}
+details.route summary::-webkit-details-marker{display:none}
+details.route summary .tbar{grid-column:1/-1}
+details.route .rname{font-weight:700}
+details.route summary .mono{color:var(--muted);font-size:11px}
+details.route[open] summary{margin-bottom:10px}
 .result.out h1{color:var(--bad)}
 .result p{margin:0;color:var(--muted)}
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
@@ -3792,6 +3803,121 @@ Object.assign(EXPERT,CX_EXPERT);
 (()=>{const b=UNITS.find(x=>x.id==='boss');if(b)CX_CASES.forEach(c=>{if(!b.cases.some(x=>x.id===c.id))b.cases.push(c)})})();
 CX_GLOSS.forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
 
+// ===== Dual pathway merge: new units + extras =====
+const PW_UNITS={
+arch:{after:'seq',u:{id:'arch',tag:'ARCH',name:'BMS architecture & design',blurb:'From the control philosophy to a points schedule, controller layout, naming and spare capacity.',
+ learn:[
+ {t:'learn',title:"From brief to points schedule",
+  body:["Design starts with the control philosophy (or functional description), the plant schematics and the fire and cause-and-effect strategy. From those you build the points schedule: every point with its tag, description, signal type, range, units, alarm limits, trend settings and who supplies it.",
+   "A BMS has layers: field devices, plant controllers (outstations), the network, and the supervisor or head end, plus gateways to other systems. Control loops, interlocks and safeties belong in the plant controller, so the plant keeps running if the head end or network goes down.",
+   "Keep each plant's I/O and logic on its own controller where you can. A sequence split across controllers depends on the network, so you have to define what each side does when it loses the other."]},
+ {t:'learn',title:"Naming, spare capacity and resilience",
+  body:["Agree the point naming convention before anyone engineers anything, for example Building_Plant_Point like B1_AHU01_SAT. Trends, alarms, graphics and integrations all use the names, so changing them later is slow and error-prone.",
+   "Specs usually ask for spare I/O and panel space, often 10–20%, so late changes and future additions don't need a new controller.",
+   "Think about failure up front: controller power (UPS or essential supply where it matters), 24 V transformers sized with margin and fused in groups, time sync, and backups of every controller and the head end."]},
+ ],
+ qs:[
+ {t:'mcq',q:"The head end PC fails overnight. In a well-designed BMS, what happens to the plant?",
+  o:["It keeps running on its own controllers","Everything stops until the PC comes back","All plant drops into Hand automatically","The controllers reset to factory defaults"],
+  x:"The head end is for viewing, alarms, trends and changes. Control lives in the plant controllers."},
+ {t:'mcq',q:"Where should an AHU's frost protection sequence live?",
+  o:["In the AHU's own controller","In the head end, so it can be seen","In a cloud analytics platform","In the Modbus gateway for that floor"],
+  x:"Safeties must work with the network and head end down, so they go in the controller wired to the plant."},
+ {t:'mcq',q:"Which document turns the control philosophy into I/O you can count and price?",
+  o:["The points schedule","The O&M manual","The graphics style guide","The fire strategy report"],
+  x:"The points schedule lists every input and output, so it drives controller selection, panel design and engineering."},
+ {t:'mcq',q:"A points schedule line just says \"Supply air temp – AI\". What do you still need before you can engineer it?",
+  o:["Range, units, alarm limits and trends","The colour it should show on the graphic","The cable drum length needed for the run","The panel builder's company and address"],
+  x:"Without range, units, limits and trend settings the point can be wired but not set up or tested properly."},
+ {t:'mcq',q:"Why agree the point naming convention before engineering starts?",
+  o:["Trends, alarms and graphics all use the names","It makes the BACnet network run faster","Names can't be changed once controllers are live","It's a legal requirement under BS 7671"],
+  x:"Renaming later means re-pointing trends, alarms, graphics and integrations, and something always gets missed."},
+ {t:'num',q:"The spec asks for 20% spare I/O. An AHU needs 40 points. How many I/O should you provide at least?",ans:48,tol:0,unit:'points',
+  x:"40 × 1.2 = 48."},
+ {t:'mcq',q:"A chiller plant's sequence is split across two controllers that share data over BACnet/IP. What must the design define?",
+  o:["What each one does if it loses the other","Which controller has the newest firmware loaded","A faster, lower IP address for the main one","Which of them appears first on the graphic"],
+  x:"Shared data across the network can disappear. Each side needs a defined, safe behaviour when it goes stale."},
+ {t:'order',q:"Put these design steps in order.",
+  items:["Read the control philosophy and schematics","Write the points schedule","Choose controllers and I/O, with spare","Design the network and integrations","Engineer the strategy and sequences"],
+  x:"Each step depends on the one before: you can't size controllers without knowing the points."},
+ ]}},
+intg:{after:'arch',u:{id:'intg',tag:'INTG',name:'Systems integration',blurb:'Gateways, mapping and scaling, comms loss, time sync and proving a point end to end.',
+ learn:[
+ {t:'learn',title:"Prove the whole data path",
+  body:["An integrated point passes through several stages: the source device, a gateway or driver, the BMS controller, then the head end's graphic, trend and alarm. At each stage the mapping (register or object), data type, scaling and units can go wrong.",
+   "A device showing online, or a gateway answering, doesn't prove the point is right. Check the value at the source and at each stage until it matches on the graphic and the trend.",
+   "Watch for scaling applied twice (once in the gateway and again in the BMS), and for commands that need feedback to prove they actually happened."]},
+ {t:'learn',title:"Interfaces, comms loss and time",
+  body:["Keep an integration schedule (interface register): each point's source, protocol, address or object, data type, units, update rate, read or write, and who owns each end.",
+   "Decide what happens when comms fail. A point that freezes on its last value looks live but isn't, so it should flag as offline and raise an alarm, and the plant should go to a defined state.",
+   "Sync every system's clock to the same time source (NTP) with the right time zone. Otherwise alarms and events from different systems don't line up, and fault-finding across them gets hard."]},
+ ],
+ qs:[
+ {t:'mcq',q:"A chiller's leaving water temperature is right on its own display but wrong on the BMS graphic. What's your next step?",
+  o:["Check mapping and scaling at each stage","Replace the chiller's leaving water sensor","Raise the baud rate on the comms network","Redraw the graphic and relink the point"],
+  x:"The source is right, so the fault is in the path. Work through it stage by stage."},
+ {t:'mcq',q:"A Modbus room temperature shows 2.15 °C on the BMS. The device reads 21.5 °C and its register holds 215. What's the likely fault?",
+  o:["The ×0.1 scaling is applied twice","The register is signed, not unsigned","The word order is swapped round","The sensor is wired to the wrong input"],
+  x:"215 × 0.1 = 21.5. Another ×0.1 in the BMS gives 2.15. Scale in one place only."},
+ {t:'mcq',q:"A gateway lost comms three hours ago, but the BMS still shows the last value as if it were live. What's the design problem?",
+  o:["There's no comms-loss alarm or stale flag","The gateway's IP address is set too high","The trend logs are set to record too often","The graphic refreshes far too slowly"],
+  x:"Frozen values hide failures. Integrated points need a comms status that alarms and marks values as stale."},
+ {t:'mcq',q:"The BMS and the fire panel log the same event seven minutes apart. What do you check?",
+  o:["Clock sync and time zone on both","The fire panel's detection loop resistance","The BMS controller's spare I/O count","The BACnet device instance numbers used"],
+  x:"Different clocks make events impossible to correlate. Sync both to the same time source."},
+ {t:'mcq',q:"What's the strongest acceptance test for an integrated point?",
+  o:["End to end, including comms loss","The device shows as online on the head end","The gateway replies to a ping from a laptop","A network scan finds the device and its points"],
+  x:"Being online proves comms, not function. Prove the value, the command, its feedback and what happens when comms drop."},
+ {t:'mcq',q:"The BMS writes a VRF setpoint to a gateway every 10 seconds, whether or not it has changed. What risk does that create?",
+  o:["Some devices' memory wears out with writes","The VRF compressors short-cycle every 10 seconds","The BMS quickly runs out of licensed points","Nothing: more writes means tighter control"],
+  x:"Many devices save written values to non-volatile memory with a limited number of writes. Write on change instead."},
+ {t:'mcq',q:"What belongs in an integration schedule (interface register)?",
+  o:["Each point's source, mapping and owner","Only the gateways' model and serial numbers","The colours and symbols used on each graphic","A list of who to call on site when it fails"],
+  x:"It's the reference for engineering, testing and later fault-finding across systems."},
+ {t:'order',q:"Put the steps for proving an integrated point in order.",
+  items:["Read the value at the source device","Check it at the gateway or driver","Check it in the BMS controller","Check it on the graphic and trend","Pull the comms and check the alarm"],
+  x:"Follow the data path in order, then prove the failure behaviour last."},
+ ]}},
+};
+const PW_EXPERT={
+arch:[{t:'mcq',q:"A design puts every AHU's control loop in one central controller in the plant room, with all I/O on remote I/O modules over the network. What's the main weakness?",o:["One failure can stop every AHU at once","Remote I/O modules can't read temperature sensors","It uses too few BACnet device instances overall","Central controllers aren't able to run PID loops"],x:"Concentrating control creates a single point of failure. Spread it so one fault takes out one plant item."}],
+intg:[{t:'mcq',q:"The BMS writes an enable to a chiller through a gateway. The gateway shows the command arriving, but the chiller ignores it. What do you check first?",o:["The chiller's local/remote selector","The BMS graphic's link to the chiller point","The BACnet priority used by the schedule","The gateway's own clock and time zone"],x:"Most plant ignores remote commands unless it's set to remote. The command reaching the gateway only proves the comms."}],
+};
+const PW_EXTRA={
+nrg:[
+ {t:'mcq',q:"A savings report changed the schedules and the setpoints in the same week. What's wrong with the evidence?",
+  o:["You can't tell which change saved what","Schedules never really affect energy use","Setpoints can't be changed during winter","Energy meters can't be trended on a BMS"],
+  x:"Change one thing at a time against a baseline, so each saving can be shown."},
+ {t:'mcq',q:"How do you prove a supply temperature reset works?",
+  o:["Trend its input, target and plant response","Check the graphic shows the reset value","Measure the outside sensor's resistance once","Trust the controller's default sequence"],
+  x:"The trend shows the calculation and whether the plant actually followed it across real conditions."},
+],
+wit:[
+ {t:'mcq',q:"A test fails, is fixed and passes on retest. What should the test record show?",
+  o:["The failure, the fix and the retest","Only the final pass, to keep it tidy","Nothing until every test has passed","The pass, with the failure told verbally"],
+  x:"The full history is the evidence. Deleting the failure hides what was found and how it was fixed."},
+ {t:'mcq',q:"Summer cooling can't be tested before a winter handover. How should it be handled?",
+  o:["An open item with an owner and date","Mark it passed now and test it next summer","Remove it from the commissioning plan","Leave a note about it on the graphics page"],
+  x:"Seasonal tests stay open, with someone named to do them, a date and how they'll pass."},
+],
+};
+// which route each unit belongs to: cx = commissioning engineer, sr = senior controls, both = shared
+const UNIT_TRACK={flt:'cx',cx:'cx',pre:'cx',tab:'cx',dam:'cx',ist:'cx',wit:'cx',sip:'cx',calls:'cx',site:'cx',
+ mod:'sr',net:'sr',log:'sr',sie:'sr',n4:'sr',trd:'sr',ebo:'sr',gfx:'sr',nrg:'sr',seq:'sr',arch:'sr',intg:'sr'};
+const TRACKS={both:'Both',cx:'Commissioning',sr:'Senior controls'};
+const trackOf=u=>UNIT_TRACK[u.id]||'both';
+const inTrack=u=>!S.track||S.track==='both'||trackOf(u)==='both'||trackOf(u)===S.track;
+Object.values(PW_UNITS).forEach(({after,u})=>{if(UNITS.some(x=>x.id===u.id))return;const i=UNITS.findIndex(x=>x.id===after);UNITS.splice(i<0?UNITS.length:i+1,0,u)});
+Object.assign(EXPERT,PW_EXPERT);
+Object.entries(PW_EXTRA).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
+[["Points schedule","List of every input and output with its signal type, range, units, alarms, trends and who supplies it.","ARCH"],
+ ["Control philosophy","Plain-language description of how the plant should be controlled. The starting point for the points schedule and sequences.","ARCH"],
+ ["Head end","The supervisor PC or server: graphics, alarms, trends and changes. Control should keep running without it.","ARCH"],
+ ["Integration schedule","Interface register: each integrated point's source, mapping, data type, units, update rate and owner.","INTG"],
+ ["Stale value","An integrated point frozen on its last value after comms loss. Should be flagged and alarmed.","INTG"],
+ ["NTP","Network Time Protocol: keeps every system's clock in step so events line up.","INTG"]
+].forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
+
 const EXTRA_QS2={
 rly:[
  {t:'mcq',q:"You're replacing an old 8-pin octal plug-in relay. Can you assume terminal 14 is the NO contact?",o:["No: octal relays number pins 1–8; check the diagram on the case","Yes: every relay uses 11, 12 and 14","Yes, as long as the coil is 24 V AC","No: octal relays have no NO contacts at all"],x:"11-12-14 numbering is for DIN and IEC relays. Octal and 11-pin relays use sequential pins."},
@@ -3977,7 +4103,7 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
-const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,fbChecks:{},p2p:{},custom:[
+const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,fbChecks:{},p2p:{},track:'both',custom:[
  {id:'s1',q:'PX applies a 3 K deadband split evenly around a 22 °C master setpoint. Where do heating and cooling start?',a:'Heating below 20.5 °C, cooling above 23.5 °C',wrong:['Heating below 19 °C, cooling above 25 °C','Heating below 22 °C, cooling above 25 °C','Heating below 21 °C, cooling above 23 °C'],x:'Half of the 3 K deadband each side: 22 ± 1.5 K.'},
  {id:'s2',q:'Several CO₂ sensors feed one zone VAV. Which way of combining them protects the worst room?',a:'Use the highest reading',wrong:['Average all of the sensors','Use the lowest reading','Use the first sensor only'],x:'Averaging hides one packed meeting room among empty desks.'}],ts:0});
 let S=def();
@@ -4114,7 +4240,7 @@ function render(){if(L&&L.timer)clearInterval(L.timer);L=null;window.scrollTo(0,
 // ---------- home ----------
 // next lesson: the earliest open unit that hasn't had all 3 lessons done (3/3)
 function nextIdx(){
-  for(let i=0;i<UNITS.length;i++)if(unlocked(i)&&doneOf(UNITS[i].id)<3)return i;
+  for(let i=0;i<UNITS.length;i++)if(unlocked(i)&&inTrack(UNITS[i])&&doneOf(UNITS[i].id)<3)return i;
   return -1;
 }
 function home(){
@@ -4146,7 +4272,7 @@ function home(){
    <p>Questions you got wrong. Review them to clear the alarms.</p></div>
    <button class="btn danger small" data-go="review">Review</button></section>`;
   const nx=nextIdx();
-  h+=`<div class="filters"><div class="chips" role="group" aria-label="Show section">${['All',...Object.values(SECTIONS)].map(c=>`<button class="chipf${FILT.sec===c?' on':''}" data-sec="${c}" aria-pressed="${FILT.sec===c}">${c}</button>`).join('')}</div>
+  h+=`<div class="filters"><div class="routes" role="group" aria-label="Your route"><span class="mono">Route</span>${Object.entries(TRACKS).map(([k,l])=>`<button class="rchip${(S.track||'both')===k?' on':''}" data-route="${k}" aria-pressed="${(S.track||'both')===k}">${l}</button>`).join('')}</div><div class="chips" role="group" aria-label="Show section">${['All',...Object.values(SECTIONS)].map(c=>`<button class="chipf${FILT.sec===c?' on':''}" data-sec="${c}" aria-pressed="${FILT.sec===c}">${c}</button>`).join('')}</div>
    <label class="search"><span class="mono">Find a unit</span><input id="usearch" type="search" autocomplete="off" placeholder="e.g. Modbus, VSD, Trend, chiller" value="${esc(FILT.q)}"></label></div><div id="pathwrap"></div>`;
   h+=`<p class="note" id="sync">${SYNCTXT[SYNC]}</p>`;
   scr.innerHTML=h;bindHeader();
@@ -4155,6 +4281,7 @@ function home(){
   $('#light').onclick=()=>start('lightning');bindQuests();
   scr.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{FILT.sec=b.dataset.sec;scr.querySelectorAll('[data-sec]').forEach(x=>{const on=x.dataset.sec===FILT.sec;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nx,false)});
   $('#usearch').oninput=e=>{FILT.q=e.target.value;drawPath(nx,false)};
+  scr.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{S.track=b.dataset.route;save();scr.querySelectorAll('[data-route]').forEach(x=>{const on=x.dataset.route===S.track;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nextIdx(),false)});
   drawPath(nx,true);
 }
 function drawPath(nx,scroll){
@@ -4163,6 +4290,7 @@ function drawPath(nx,scroll){
   UNITS.forEach((u,i)=>{
     if(SECTIONS[u.id]){sec=SECTIONS[u.id];pending=`<h2 class="sec">${sec}</h2>`}
     if(FILT.sec!=='All'&&sec!==FILT.sec)return;
+    if(!inTrack(u))return;
     if(q&&!(u.name+' '+u.blurb+' '+u.tag).toLowerCase().includes(q))return;
     if(pending){h+=pending;pending=''}
     shown++;
@@ -4222,6 +4350,7 @@ function statsPage(){
     <div class="boxes">${box.map((n,k)=>`<div><span class="mono">${['New','1d','3d','1w','2w','1m','2m'][k]}</span><b>${n}</b></div>`).join('')}</div></section>
    <section class="panel"><h2>Topics, weakest first</h2>${topics.length?`<div class="topics">${topics.map(t=>`<div class="trow"><span class="mono">${t.u.tag}</span><span class="tname">${esc(t.u.name)}</span><span class="tbar"><i style="width:${t.p}%;background:var(${t.p<60?'--bad':t.p<80?'--amber':'--accent'})"></i></span><span class="tp">${t.p}%</span></div>`).join('')}</div>`
      :'<p class="empty">Answer a few questions and your weak spots will show here.</p>'}</section>
+   ${routePanel()}
    <section class="panel"><div class="goal-row"><h2>Missed more than once</h2>${rep.length?`<button class="btn danger small" id="drill">Drill these</button>`:''}</div>
    ${rep.length?`<ol class="replist">${rep.slice(0,8).map(id=>{const q=QMAP[id],s=S.seen[id];return `<li><span class="mono">${UMAP[q.unit].tag} · missed ${s.w}×</span>${esc(q.q)}</li>`}).join('')}</ol>`
      :'<p class="empty">Nothing yet. Questions you get wrong twice or more land here.</p>'}</section>
@@ -5281,6 +5410,16 @@ function lightResult(){
 }
 function rollXP(xp){const el=$('#xproll');if(!el)return;let cur=0,k=0;const step=Math.max(1,Math.ceil(xp/18));
   const t=setInterval(()=>{cur=Math.min(xp,cur+step);const e=$('#xproll');if(!e){clearInterval(t);return}e.textContent='+'+cur;sfx('tick',k++);if(cur>=xp)clearInterval(t)},45)}
+
+
+function routePanel(){
+  const grp=[['cx','Commissioning engineer'],['sr','Senior controls'],['both','Shared foundations']].map(([k,l])=>{
+    const rows=UNITS.filter(u=>trackOf(u)===k&&u.qs&&u.qs.length&&u.id!=='my').map(u=>{const a=unitAcc(u),n=a.c+a.w;return{u,n,c:a.c,p:n?Math.round(a.c/n*100):null}});
+    const done=rows.filter(r=>r.n),tn=done.reduce((a,r)=>a+r.n,0),tc=done.reduce((a,r)=>a+r.c,0),tp=tn?Math.round(tc/tn*100):null;
+    return `<details class="route"><summary><span class="rname">${l}</span><span class="mono">${done.length}/${rows.length} assessed${tp!=null?' · '+tp+'%':''}</span><span class="tbar"><i style="width:${tp||0}%;background:var(${tp==null?'--line':tp<60?'--bad':tp<80?'--amber':'--accent'})"></i></span></summary>
+     <div class="topics">${rows.map(r=>`<div class="trow"><span class="mono">${r.u.tag}</span><span class="tname">${esc(r.u.name)}</span><span class="tbar"><i style="width:${r.p||0}%;background:var(${r.p==null?'--line':r.p<60?'--bad':r.p<80?'--amber':'--accent'})"></i></span><span class="mono">${r.p==null?'–':r.p+'%'}</span></div>`).join('')}</div></details>`}).join('');
+  return `<section class="panel"><h2>By route</h2><p class="empty">Your accuracy on each route's units. Units you haven't tried show as not assessed, not as wrong. Tap a route to see its units.</p>${grp}</section>`;
+}
 
 render();
 initSync();
