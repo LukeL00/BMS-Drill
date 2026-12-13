@@ -385,6 +385,31 @@ html.big .trend text,html.big .fig text{font-size:11px}
 /* results */
 .result{display:grid;gap:18px;text-align:center;padding-top:40px}
 .result h1{font-size:44px;color:var(--accent)}
+.dmm{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#14201b;color:#9ff5c6;border-radius:14px;padding:12px 14px;margin:10px 0;font-family:var(--f-mono)}
+.dmm .mono{color:#9ff5c6;opacity:.8;font-size:11px}
+.dmm-v{font-size:34px;font-weight:700;letter-spacing:.03em;line-height:1.1}
+.dmm-v small{font-size:14px;opacity:.8}
+.dmm-r{text-align:right;font-size:11px;display:grid}
+.dmm-r b{font-size:20px}
+.dmm-stat{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.dmm-stat .pill{font-family:var(--f-mono);font-size:12px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted)}
+.dmm-stat .pill.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.dmm-stat .pill.off{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.ctrls.row .seg{flex-wrap:wrap}
+.dmmfig .tp{cursor:pointer}
+.dmmfig .tp:focus{outline:none}
+.dmmfig .tp:focus circle+circle,.dmmfig .tp:hover circle+circle{stroke:var(--accent);stroke-width:2.5}
+.mbt{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;table-layout:fixed}
+.mbt th,.mbt td{border:1px solid var(--line);padding:5px 2px;text-align:center}
+.mbt small{color:var(--muted);font-size:10px}
+.out.big div.mbok{border-color:var(--accent);background:var(--accent-soft)}
+.out.big div.mbbad{border-color:var(--bad);background:var(--bad-soft)}
+.p2p p{margin:0 0 8px}
+.p2p .seg{margin-bottom:8px}
+.p2p .seg button.p-pass{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.p2p .seg button.p-fail{background:var(--bad);border-color:var(--bad);color:#fff}
+.p2p .seg button.p-na{background:var(--muted);border-color:var(--muted);color:var(--surface)}
+.p2p input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:7px 10px}
 .result.out h1{color:var(--bad)}
 .result p{margin:0;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -3459,6 +3484,274 @@ Object.entries({...LEARN_CORE,...LEARN_CASES}).forEach(([id,l])=>{const u=UNITS.
 const CORE=['pid','bac','fld','ahu','flt','cx'];
 const SECTIONS={pid:'Core skills',air:'Plant',sie:'Manufacturers',drw:'Practical',goat:'On the job'};
 Object.entries(EXTRA_QS).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
+// ===== Commissioning Edition merge: new units, boss fights, glossary =====
+const CX_UNITS={
+log:{after:'net',u:{id:'log',tag:'LOG',name:'Reading control logic',blurb:'Function blocks and wire sheets: AND/OR/NOT, latches, timers, hysteresis and high-select.',
+ learn:[
+ {t:'learn',title:"Gates, latches and timers",
+  body:["Half of commissioning is debugging software logic. Read a block diagram left to right, the way the signal flows. AND needs every input true. OR needs any input true. NOT flips its input, and is often drawn as a small circle on an input.",
+   "An SR (set-reset) latch turns on when Set goes true and stays on after Set drops, until Reset goes true. It's how alarms and trips hold until someone resets them.",
+   "An on-delay timer (TON) only turns on once its input has stayed true for the whole delay: think airflow proving. An off-delay timer (TOF) stays on for a time after its input drops: think pump run-on."],
+  figLbl:'Fan-fail logic',figKey:'circle on an input = NOT',
+  fig:`<svg viewBox="0 0 320 104" role="img" aria-label="Fan command AND not airflow into a 30 second on-delay then a latch"><defs><marker id="lgam" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="var(--ink)"/></marker></defs>
+   <rect x="6" y="14" width="62" height="22" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="37" y="29" text-anchor="middle">Fan cmd</text>
+   <rect x="6" y="46" width="62" height="22" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="37" y="61" text-anchor="middle">Air DP</text>
+   <rect x="92" y="22" width="48" height="38" rx="4" fill="var(--surface)" stroke="var(--ink)"/><text x="116" y="45" text-anchor="middle" style="fill:var(--ink);font-weight:700">AND</text>
+   <circle cx="88" cy="52" r="4" fill="var(--surface)" stroke="var(--bad)" stroke-width="1.5"/>
+   <rect x="164" y="22" width="56" height="38" rx="4" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="192" y="38" text-anchor="middle" style="fill:var(--amber);font-weight:700">TON</text><text x="192" y="52" text-anchor="middle">30 s</text>
+   <rect x="244" y="18" width="70" height="46" rx="4" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="279" y="36" text-anchor="middle" style="fill:var(--bad);font-weight:700">SR latch</text><text x="279" y="52" text-anchor="middle">Fan fail</text>
+   <path d="M68 25H92M68 57H84M140 41H164M220 41H244" stroke="var(--ink)" stroke-width="1.4" fill="none" marker-end="url(#lgam)"/>
+   <text x="160" y="94" text-anchor="middle">Fan commanded on, no airflow for 30 s: alarm latches.</text></svg>`,
+  after:"When logic doesn't do what you expect, put the block diagram live (online view) and watch each block's inputs and output change. Find the first block whose output is wrong."},
+ {t:'learn',title:"Hysteresis, selects and ramps",
+  body:["Hysteresis puts a gap between the on and off points so plant doesn't short-cycle: for example, enable heating below 14 °C and disable it above 16 °C. Inside that 2 K band, the output keeps whatever state it was last in.",
+   "A high-select (MAX) block passes the biggest of its inputs, for example a VAV taking the greater of its cooling demand and its CO₂ demand. A low-select (MIN) passes the smallest, often used for limits.",
+   "A ramp limiter caps how fast a value can change, like a setpoint after a reset or a fan speed after start-up."]},
+ ],
+ qs:[
+ {t:'mcq',q:"In the fan-fail logic (fan command AND NOT airflow → 30 s on-delay → latch), the fan is commanded on and airflow is missing for 10 s, then airflow proves. What does the latch do?",
+  o:["Stays off: the on-delay restarted before 30 s","Turns on straight away when the fan starts","Turns on after 30 s, whatever the airflow does","Turns on, then clears itself when air proves"],
+  x:"An on-delay only switches on if its input stays true for the whole delay. Airflow proving at 10 s drops the AND output, so the timer resets."},
+ {t:'mcq',q:"A frost alarm uses an SR latch, but nothing is wired to its Reset input. What happens after the frost condition clears?",
+  o:["The alarm stays latched until the logic is fixed","It resets itself as soon as the temperature rises","The latch can never set in the first place","The fan restarts at its minimum speed"],
+  x:"A latch needs a reset: a button, a head-end command or a logic condition. Without one it holds forever, or until a restart clears it."},
+ {t:'mcq',q:"A VAV's cooling demand is 35% and its CO₂ demand is 70%. Both feed a high-select (MAX) block. What comes out?",
+  o:["70%","35%","52.5%","105%"],
+  x:"High-select passes the largest input, so ventilation for air quality wins here."},
+ {t:'mcq',q:"Which block keeps a chilled water pump running for 5 minutes after the chiller enable drops?",
+  o:["Off-delay timer (TOF)","On-delay timer (TON)","NOT gate on the enable","Low-select (MIN) block"],
+  x:"An off-delay holds its output on for the set time after its input goes false."},
+ {t:'mcq',q:"A heating enable uses hysteresis: on below 14 °C, off above 16 °C. Outside air has risen from 12 °C to 15 °C. Is heating enabled?",
+  o:["Yes: it stays on until it goes above 16 °C","No: 15 °C is above the 14 °C switch-on point","It depends on the time schedule only","It toggles on and off every scan"],
+  x:"Inside the band the output keeps its last state. It was on at 12 °C, so it stays on until 16 °C."},
+ {t:'mcq',q:"A boiler enable has no hysteresis: on below 15 °C, off above 15 °C. What will you see on a mild day around 15 °C?",
+  o:["The boilers short-cycle on and off","The boilers stay off for the whole day","The boilers lock out on a flame fault","Nothing: the BMS filters it out anyway"],
+  x:"With one switching point, sensor noise flips the output repeatedly. A differential stops it."},
+ {t:'mcq',q:"An AND block has inputs 'Occupied' (true), 'Not frost' (true) and 'Fire healthy' (false). What is its output?",
+  o:["False","True","It holds its last state","It depends on the scan time"],
+  x:"AND needs every input true. One false input makes the output false."},
+ {t:'order',q:"You're debugging logic that won't enable a pump. Put these steps in order.",
+  items:["Read the sequence to see what should enable it","Put the logic live and find the output block","Work back through the inputs to the first wrong one","Check that input against the real field device","Fix it, then retest the full sequence"],
+  x:"Work backwards from the output to the first block whose output is wrong, and prove the real device before changing logic."},
+ {t:'mcq',q:"Why do airflow proving alarms normally use an on-delay rather than alarming instantly?",
+  o:["The DP takes a few seconds to build after start","On-delays use less controller memory than latches","Instant alarms aren't allowed under BACnet","It stops the fan starting too quickly"],
+  x:"A fan takes time to spin up and build pressure. Without the delay, every start would alarm."},
+ {t:'mcq',q:"A ramp limiter set to 1% per second sits between a fan speed PID and the VSD. The PID jumps from 20% to 80%. What does the VSD get?",
+  o:["A ramp up taking about 60 seconds","80% straight away, as the PID asks","20%, held until the PID settles down","An average of the two, about 50%"],
+  x:"The limiter caps the change at 1% each second, so 60% of change takes about a minute."},
+ ]}},
+pre:{after:'log',u:{id:'pre',tag:'PRE',name:'Pre-commissioning & 24 V',blurb:'Safe isolation, insulation tests and 24 V AC transformer phasing.',
+ learn:[
+ {t:'learn',title:"Safe isolation and insulation testing",
+  body:["Before working on anything: isolate, lock off and tag it. Then prove dead with prove–test–prove: check your tester on a known live source, test the circuit dead on every conductor, then check the tester again. Use a tester and leads that meet GS38.",
+   "Check both sides of relays. A relay's coil may be 24 V while its contacts carry a separate 230 V supply that your isolator doesn't kill.",
+   "Insulation resistance testing (\"meggering\") puts 500 V DC on the cables. Disconnect controllers, VSDs, active sensors and comms trunks first, or the test voltage can destroy them."]},
+ {t:'learn',title:"24 V AC transformer phasing",
+  body:["When two 24 V AC transformers share a common 0 V (G0), for example a panel transformer and a separate field transformer for actuators, they must be in phase.",
+   "Check before connecting anything: link the two G0s and measure between the two 24 V (G) terminals. About 0 V means in phase. About 48 V means they're out of phase, and any device that connects the two will see a short circuit that blows fuses or damages boards.",
+   "To fix it, isolate one transformer and swap its secondary leads, then measure again."],
+  figLbl:'Measuring between the two G terminals',
+  fig:`<svg viewBox="0 0 320 104" role="img" aria-label="In phase reads about 0 volts, out of phase reads about 48 volts"><rect x="8" y="10" width="146" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="81" y="28" text-anchor="middle" style="fill:var(--accent);font-weight:700">In phase</text><text x="81" y="46" text-anchor="middle">G0s linked</text><text x="81" y="62" text-anchor="middle">T1 G to T2 G</text><text x="81" y="82" text-anchor="middle" style="fill:var(--accent);font-weight:700">about 0 V AC</text>
+   <rect x="166" y="10" width="146" height="84" rx="6" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="239" y="28" text-anchor="middle" style="fill:var(--bad);font-weight:700">Out of phase</text><text x="239" y="46" text-anchor="middle">G0s linked</text><text x="239" y="62" text-anchor="middle">T1 G to T2 G</text><text x="239" y="82" text-anchor="middle" style="fill:var(--bad);font-weight:700">about 48 V AC</text></svg>`},
+ ],
+ qs:[
+ {t:'mcq',q:"Two 24 V AC transformers have their G0 terminals linked. You measure 48 V AC between T1's G and T2's G. What does it mean?",
+  o:["Out of phase: swap one's secondary leads","They're correctly in phase and safe to connect","One of the two transformers has failed open","That's normal on any panel fed from three-phase"],
+  x:"In-phase transformers with a common G0 read about 0 V between their G terminals."},
+ {t:'mcq',q:"An electrician is about to insulation test the field cables wired into your new BMS panel. What must happen first?",
+  o:["Disconnect controllers, VSDs and active sensors","Leave the controllers connected to test them too","Switch every controller output into Hand first","Only disconnect the 230 V cables, not the rest"],
+  x:"500 V DC will destroy low-voltage electronics and active sensors."},
+ {t:'order',q:"Put the safe isolation steps in order.",
+  items:["Identify the circuit and get the permit","Isolate, lock off and tag the isolator","Prove the tester on a known live source","Test the circuit dead on every conductor","Prove the tester again on the live source"],
+  x:"Prove–test–prove makes sure the tester didn't fail during the test."},
+ {t:'mcq',q:"Why do you prove your voltage tester again after testing a circuit dead?",
+  o:["To be sure the tester didn't fail during the test","Because GS38 says to test twice for the paperwork","To discharge the tester's internal battery safely","To check the circuit hasn't been switched back on"],
+  x:"A tester that failed mid-test would show 'dead' on a live circuit. Re-proving catches that."},
+ {t:'mcq',q:"A relay's 24 V coil supply is isolated and proved dead. Can you now work on its contacts?",
+  o:["Not yet: the contacts may carry a separate 230 V","Yes: isolating the coil makes the whole relay safe","Yes, as long as the relay is a DIN-rail type","Only once the relay's status LED has gone out"],
+  x:"Contacts often switch a different supply. Prove them dead separately."},
+ {t:'mcq',q:"A 24 V fuse blows every time you connect a 0–10 V actuator powered from a second transformer. Most likely cause?",
+  o:["The two transformers are wired out of phase","The 0–10 V signal wires are swapped over at the valve","The valve is jammed fully open against its stop","The controller has the wrong BACnet device instance"],
+  x:"A shared G0 with out-of-phase supplies creates a short through the actuator's internal reference."},
+ {t:'mcq',q:"You remove the G0 link between two transformers to stop the fuse blowing. What problem might you create?",
+  o:["The 0–10 V signal loses its reference","The actuator now runs on 48 V and overheats fast","The panel transformer will lose its earth bond","Nothing: G0 links are optional on 24 V AC kit"],
+  x:"An analogue signal is measured against G0. Without a common reference it floats, and the valve hunts or ignores you. Fix the phasing instead."},
+ {t:'mcq',q:"Before powering up a new panel for the first time, which check comes first?",
+  o:["Dead test the wiring against the drawings","Download the strategy to all the controllers","Stroke every valve from the head end graphics","Set up the trend logs ready for handover"],
+  x:"Continuity, polarity and insulation checks on dead wiring catch mistakes before they damage anything."},
+ ]}},
+tab:{after:'pmp',u:{id:'tab',tag:'TAB',name:'Hydronics & balancing',blurb:'PICVs, valve authority, VAV K-factors and working with the balancing engineer.',
+ learn:[
+ {t:'learn',title:"PICVs and valve authority",
+  body:["A normal 2-port valve controls well only if it takes a good share of the circuit's pressure drop: its authority. Aim for at least 0.5.",
+   "A PICV (pressure independent control valve) combines a differential pressure regulator, a flow limiter and a control valve. It holds flow for a given position whatever the system pressure does, as long as it has its minimum differential pressure.",
+   "Commissioning a PICV: set its flow limit to the design flow, make sure the index (worst-placed) valve gets at least its minimum DP from the valve's datasheet, and check the actuator strokes the valve fully."]},
+ {t:'learn',title:"Working with the balancing engineer",
+  body:["The testing and balancing (TAB) engineer measures real flows. If the BMS airflow on a VAV disagrees with their hood or traverse, don't add a fixed offset. Check the tubing and zero, then adjust the box's K-factor (flow coefficient) so the whole flow curve matches.",
+   "In the UK, CIBSE Commissioning Code M covers commissioning management. BSRIA guides cover the practical side: BG 2 for water systems and BG 49 for air systems."]},
+ ],
+ qs:[
+ {t:'mcq',q:"The balancing engineer's hood reads 240 l/s on a VAV and the BMS reads 195 l/s. What's the best fix?",
+  o:["Check tubing and zero, then fix the K-factor","Add a fixed +45 l/s offset in the BMS software","Raise the AHU's duct static pressure setpoint","Swap the room temperature sensor for a new one"],
+  x:"A fixed offset is only right at one flow. The K-factor corrects the whole curve."},
+ {t:'mcq',q:"What must you prove at the index PICV to know it's regulating properly?",
+  o:["It gets at least its minimum DP","Its valve authority is somewhere close to 0.1","The pump is running at full speed all the time","The return water temperature is down at 6 °C"],
+  x:"Below its minimum DP a PICV can't hold its set flow."},
+ {t:'mcq',q:"Which UK document covers commissioning management?",
+  o:["CIBSE Commissioning Code M","HSE guidance HSG274","BS EN 378 (refrigerating systems)","BS 7671 (the wiring regulations)"],
+  x:"Code M is commissioning management. HSG274 is Legionella, BS EN 378 refrigeration safety and BS 7671 wiring."},
+ {t:'num',q:"A 2-port valve drops 18 kPa and the rest of its circuit drops 12 kPa. What is its valve authority?",ans:0.6,tol:0.02,unit:'',
+  x:"18 ÷ (18 + 12) = 0.6, which is good."},
+ {t:'mcq',q:"A PICV's flow limit is set to design, but the coil is starved at full load. The pump is at full speed. What do you check first?",
+  o:["The DP available across the PICV","The PICV's actuator 0–10 V scaling","The room setpoint on that zone","The chiller's leaving temperature"],
+  x:"If the valve doesn't get its minimum DP it can't deliver design flow. Measure across it with the test points."},
+ {t:'mcq',q:"Why does a standard 2-port valve with very low authority control badly?",
+  o:["It does little until it's nearly shut","It always ends up running fully open","It can't be fitted with a modulating actuator","It makes the pump run against a closed head"],
+  x:"With most of the pressure drop elsewhere, the valve barely changes flow over most of its stroke, then cuts it off sharply near closed."},
+ {t:'mcq',q:"A VAV reads correctly at maximum flow but 20% high at minimum flow. What do you suspect?",
+  o:["The transducer zero or tubing","The K-factor, so double it to compensate","The room sensor is sitting in direct sun","Nothing: VAVs are always about 20% out"],
+  x:"A K-factor error scales the whole curve. An error that matters most at low flow points to the zero or a leaking tube."},
+ {t:'mcq',q:"Which BSRIA guide covers commissioning water systems?",
+  o:["BG 2","BG 49","BG 6","Code M"],
+  x:"BG 2 covers water systems; BG 49 covers air systems."},
+ ]}},
+ist:{after:'wit',u:{id:'ist',tag:'IST',name:'IST & seasonal commissioning',blurb:'Black building tests, staggered restarts on the generator, and coming back each season.',
+ learn:[
+ {t:'learn',title:"Integrated systems testing",
+  body:["Integrated systems testing (IST) proves that the separate systems work together when something fails: BMS, LV switchgear, generator, UPS, fire alarm, smoke control and the mechanical plant.",
+   "In a black building test the mains is cut. The UPS should keep the BMS controllers and head end alive, fire cause-and-effect must keep working, and when the generator picks up, plant should restart in a staggered sequence so the motors' starting currents don't overload it.",
+   "Pumps before chillers: a chiller won't start without proven flow, so the restart order matters as much as the delays. Trends are your evidence, so make sure they're logging before the test starts."]},
+ {t:'learn',title:"Seasonal commissioning",
+  body:["You can't prove summer cooling in January or winter heating in July. Seasonal commissioning means coming back in peak summer and winter, under real occupancy, to tune weather compensation, free cooling, deadbands and setpoints.",
+   "It's part of Soft Landings-style aftercare: staying involved after handover until the building runs the way it was designed to."]},
+ ],
+ qs:[
+ {t:'mcq',q:"During a black building test, the generator trips on overload as soon as it picks up the load. Likely BMS cause?",
+  o:["All the big motors restarted at the same moment","The UPS batteries were fully charged beforehand","The trends were logging too often for the head end","The heating deadband was set too wide"],
+  x:"Staggered restart delays spread the motors' starting currents so the generator isn't hit all at once."},
+ {t:'order',q:"Put a typical black building test in order.",
+  items:["Check the UPS and that trends are logging","Simulate mains failure at the LV incomer","Check generator start, changeover and life safety","Check the staggered restart of essential plant","Restore mains and review the trends"],
+  x:"Trends give the witness the timings as evidence."},
+ {t:'mcq',q:"Why come back for seasonal commissioning after a winter handover?",
+  o:["Cooling needs proving under real summer loads","Sensors have to be swapped out after six months","BACnet licences need renewing at the start of each season","To switch off the weather compensation for summer"],
+  x:"Real seasonal loads show up control and sizing problems that a winter test can't."},
+ {t:'mcq',q:"On generator, a chiller shows 'No flow' even though the BMS has enabled it. What do you check first?",
+  o:["That the CHW pump is on generator and starts first","The chiller's leaving water setpoint on the BMS","The fire alarm panel's reset status and its relays","The chiller's Modbus cable and its termination"],
+  x:"No flow, no chiller. Check the pump has essential power and starts, and proves flow, before the chiller is enabled."},
+ {t:'mcq',q:"What keeps the BMS controllers and head end running during the gap before the generator picks up?",
+  o:["The UPS","The generator's own battery","The controllers' clock battery","The fire alarm panel"],
+  x:"The UPS bridges the gap, so the BMS can log the event and manage the restart."},
+ {t:'mcq',q:"During IST the fire alarm activates while on generator. What should the BMS do?",
+  o:["Follow the fire cause-and-effect, just as on mains","Ignore it until the mains power supply returns","Restart all the plant to clear the smoke quickly","Wait for an operator at the head end to confirm it"],
+  x:"Life safety doesn't stop because the power source changed. The fire strategy must work on generator."},
+ {t:'mcq',q:"What evidence does the witness engineer usually want from an IST?",
+  o:["Trends with timings of each step","A verbal 'it all worked'","A screenshot of the graphics at the end","The controllers' serial numbers"],
+  x:"Trends show exactly when each system responded, which proves the sequence and the delays."},
+ ]}},
+};
+const CX_EXPERT={
+log:[{t:'mcq',q:"A hysteresis block turns on above 24 °C and off below 22 °C. The room cooled from 25 °C and now reads 23 °C. What is the output?",o:["On, until it drops below 22 °C","Off, because 23 °C is below 24 °C","50%, halfway through the band","Flickering on and off every scan"],x:"Inside the band the block remembers its last state. It was on at 25 °C."}],
+pre:[{t:'mcq',q:"A new actuator works on its own transformer, but fuses blow as soon as its G0 is linked to the panel's G0. What is the fix?",o:["Swap one transformer's secondary leads","Remove the G0 link and leave the two separate","Fit a larger fuse on the panel's transformer","Power the actuator from 230 V instead of 24 V"],x:"Make the transformers in phase (about 0 V between the G terminals with G0s linked). Removing the link leaves the signal with no reference."}],
+tab:[{t:'num',q:"A PICV needs 20 kPa minimum. The index circuit's DP sensor reads 26 kPa, and 4 kPa is lost in pipework between the sensor and the valve. How many kPa does the valve have spare?",ans:2,tol:0,unit:'kPa',x:"26 − 4 = 22 kPa at the valve, so 2 kPa above its minimum. Not much margin."}],
+ist:[{t:'mcq',q:"On generator, the pump restart delay is 180 s and the chiller's is 10 s. What happens?",o:["The chiller trips on no flow first","Both start together and the generator trips out","The pump never starts once the chiller is running","Nothing: the chiller always waits for the pump"],x:"The chiller is enabled 170 s before the pump. Pumps first, and interlock the chiller on proven flow."}],
+};
+const CX_CASES=[
+ {id:'x9',title:'Witness test at 11: AHU-1 won\'t hold static',par:55,
+  brief:"09:00. The client's witness test is at 11:00. AHU-1's supply fan is at 100% speed, but duct static sits at 85 Pa against a 250 Pa setpoint.",
+  start:'n0',
+  nodes:{
+   n0:{text:"Where do you start?",choices:[
+    {l:"Check trends: fan command, VSD Hz, dampers and static",to:'tr',t:5},
+    {l:"Increase the static pressure loop's gain",to:'i_pid',t:5},
+    {l:"Replace the duct static pressure sensor",to:'i_tx',t:35},
+    {l:"Lower the static setpoint for the witness",to:'e_poor',t:2}]},
+   i_pid:{back:true,read:"The fan is already at 100%. More gain can't push the output past 100%."},
+   i_tx:{back:true,read:"The new sensor also reads 85 Pa, and your manometer agrees. 35 minutes gone."},
+   tr:{read:"The BMS is sending 10 V (100%), the VSD shows 50 Hz and the dampers are fully open. Airflow at the grilles feels weak.",text:"The fan is at 50 Hz but static is only 85 Pa. What next?",choices:[
+    {l:"Check the fan's rotation and look for a closed fire damper",to:'rot',t:15},
+    {l:"Raise the VSD's maximum frequency to 60 Hz",to:'i_hz',t:10},
+    {l:"Clean the filters",to:'i_flt',t:20}]},
+   i_hz:{back:true,read:"The motor's nameplate is 50 Hz, and the fan builds barely any more pressure. Something else is wrong."},
+   i_flt:{back:true,read:"The filters are new and their DP is low. That's not it."},
+   rot:{read:"Through the inspection hatch, the impeller is spinning backwards. Two motor phases were swapped when the VSD output cable was terminated.",text:"How do you fix it?",choices:[
+    {l:"Isolate and lock off, prove dead, swap two motor phases at the VSD output, retest",to:'fix',t:20},
+    {l:"Swap two phases live to save time",to:'e_poor',t:5},
+    {l:"Change the motor direction parameter in the VSD",to:'fix2',t:10}]},
+   fix2:{read:"The fan now spins forwards. It works, but the wiring no longer matches the drawings and the next engineer may get caught out.",text:"Final step before 11:00?",choices:[
+    {l:"Step-test the static setpoint and trend it",to:'e_ok',t:10},
+    {l:"Pack up: it hits 250 Pa now",to:'e_ok',t:0}]},
+   fix:{read:"The fan spins forwards. Static reaches 250 Pa at 68% speed.",text:"Final step before 11:00?",choices:[
+    {l:"Step-test the static setpoint, trend it, and check the airflow switch proves",to:'e_best',t:10},
+    {l:"Pack up: it hits 250 Pa now",to:'e_ok',t:0}]},
+   e_best:{end:'best',read:"The witness test passes at 11:00, with a trend proving stable static control."},
+   e_ok:{end:'ok',read:"It's fixed, but without a step-test trend (and with the wiring left as it was) you couldn't fully prove it to the witness."},
+   e_poor:{end:'poor',read:"Unsafe or dishonest. Never work live, and never fudge a setpoint to get through a witness test."}
+  }},
+ {id:'x10',title:'24 V fuse blows on a new actuator',par:45,
+  brief:"Commissioning AHU-2. Every time you connect the new 0–10 V heating valve actuator (powered from its own 24 V AC transformer, T2) to the panel (transformer T1), the 24 V fuse blows.",
+  start:'n0',
+  nodes:{
+   n0:{text:"First step?",choices:[
+    {l:"Disconnect the actuator, link the G0s and measure between T1 G and T2 G",to:'ph',t:10},
+    {l:"Fit a bigger fuse so it stops blowing",to:'e_poor',t:5},
+    {l:"Replace the controller's output board",to:'i_ao',t:40},
+    {l:"Swap the actuator for a new one",to:'i_act',t:30}]},
+   i_ao:{back:true,read:"The new board blows the fuse in exactly the same way. It isn't the controller."},
+   i_act:{back:true,read:"The new actuator blows the fuse too."},
+   ph:{read:"Your meter reads 48.2 V AC between T1 G and T2 G. The two transformers are out of phase.",text:"What's the fix?",choices:[
+    {l:"Isolate T2, swap its secondary leads, check for about 0 V between the G terminals",to:'fix',t:15},
+    {l:"Remove the G0 link so the two never meet",to:'i_float',t:10}]},
+   i_float:{back:true,read:"With no shared reference the 0–10 V signal floats, and the valve hunts wildly."},
+   fix:{read:"T1 G to T2 G now reads 0.1 V AC. The actuator connects without blowing the fuse.",text:"How do you finish?",choices:[
+    {l:"Stroke the valve 0–50–100%, check feedback, and mark up the drawings",to:'e_best',t:15},
+    {l:"Leave it powered and move on to the next AHU",to:'e_ok',t:0}]},
+   e_best:{end:'best',read:"Phasing fixed safely, valve stroked and proven, and the as-fitted drawings updated."},
+   e_ok:{end:'ok',read:"The fuse has stopped blowing, but the valve wasn't stroked and the drawings weren't updated."},
+   e_poor:{end:'poor',read:"A bigger fuse on a short circuit melted the actuator wiring and damaged the board."}
+  }},
+ {id:'x11',title:'Black building test: chiller won\'t start',par:55,
+  brief:"Sunday IST. Mains has been cut and the generator is online. The BMS shows Chiller 1 enabled, but it's locked out on 'No flow' while the data hall warms up.",
+  start:'n0',
+  nodes:{
+   n0:{text:"Where do you look first?",choices:[
+    {l:"Trends and status for the CHW pump, flow proving and essential power",to:'pmp',t:5},
+    {l:"Bridge the chiller's flow switch to force it on",to:'e_poor',t:2},
+    {l:"Reset the chiller three times",to:'i_rst',t:10},
+    {l:"Check the chiller's Modbus comms",to:'i_mb',t:15}]},
+   i_rst:{back:true,read:"Still 'No flow'. Repeatedly resetting a flow safety won't fix anything."},
+   i_mb:{back:true,read:"Comms are fine: the chiller is reporting 'No flow' clearly."},
+   pmp:{read:"The CHW pump has power, but its restart delay is set to 180 s and the chiller's to 10 s. The chiller was enabled long before the pump started.",text:"How do you fix the sequence?",choices:[
+    {l:"Pump first (15 s), chiller enabled only on proven flow",to:'fix',t:20},
+    {l:"Set every restart delay to 0 s",to:'e_poor',t:5}]},
+   fix:{read:"The pump starts at 15 s, flow proves at 22 s and the chiller enables at 25 s and loads up.",text:"How do you close out?",choices:[
+    {l:"Rerun the changeover test, capture trends and sign the IST sheet",to:'e_best',t:25},
+    {l:"Note the logic change on paper without retesting",to:'e_ok',t:0}]},
+   e_best:{end:'best',read:"The retest passes, with the staggered restart and flow interlock proven on the trends."},
+   e_ok:{end:'ok',read:"The logic looks right, but IST needs a witnessed retest before it's signed."},
+   e_poor:{end:'poor',read:"Bridging the flow switch risks freezing the evaporator, and zero stagger trips the generator."}
+  }},
+];
+const CX_GLOSS=[
+ ["SR latch","Set-reset block: turns on with Set and holds until Reset. Used for alarms and trips that need resetting.","LOG"],
+ ["TON / TOF","On-delay timer (input must stay true for the delay) and off-delay timer (output holds on after the input drops).","LOG"],
+ ["High-select","A MAX block: passes the largest input, e.g. the greater of cooling and CO₂ demand.","LOG"],
+ ["Ramp limiter","Caps how fast a value can change, e.g. a fan speed after start-up.","LOG"],
+ ["24 V phasing","Two 24 V AC transformers sharing G0 must be in phase: about 0 V between their G terminals. 48 V means out of phase.","PRE"],
+ ["Prove–test–prove","Safe isolation: prove the tester live, test the circuit dead, prove the tester again.","PRE"],
+ ["Insulation resistance test","\"Meggering\": 500 V DC on cables to check insulation. Disconnect electronics first.","PRE"],
+ ["K-factor","A VAV's flow coefficient. Adjust it to match the balancing engineer's measured airflow.","TAB"],
+ ["Index circuit","The worst-placed circuit, with the least pressure available. Prove it gets enough.","TAB"],
+ ["CIBSE Code M","UK guide to commissioning management.","TAB"],
+ ["BSRIA BG 2","BSRIA guide to commissioning water systems. BG 49 covers air systems.","TAB"],
+ ["IST","Integrated systems testing: proving BMS, power, fire and plant work together under failure.","IST"],
+ ["Black building test","IST with the mains cut: proves UPS, generator changeover, fire C&E and the staggered restart.","IST"],
+ ["Seasonal commissioning","Coming back in peak summer and winter to tune plant under real loads.","IST"],
+];
+Object.values(CX_UNITS).forEach(({after,u})=>{if(UNITS.some(x=>x.id===u.id))return;const i=UNITS.findIndex(x=>x.id===after);UNITS.splice(i<0?UNITS.length:i+1,0,u)});
+Object.assign(EXPERT,CX_EXPERT);
+(()=>{const b=UNITS.find(x=>x.id==='boss');if(b)CX_CASES.forEach(c=>{if(!b.cases.some(x=>x.id===c.id))b.cases.push(c)})})();
+CX_GLOSS.forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
+
 const EXTRA_QS2={
 rly:[
  {t:'mcq',q:"You're replacing an old 8-pin octal plug-in relay. Can you assume terminal 14 is the NO contact?",o:["No: octal relays number pins 1–8; check the diagram on the case","Yes: every relay uses 11, 12 and 14","Yes, as long as the coil is 24 V AC","No: octal relays have no NO contacts at all"],x:"11-12-14 numbering is for DIN and IEC relays. Octal and 11-pin relays use sequential pins."},
@@ -3644,7 +3937,7 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
-const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,fbChecks:{},custom:[
+const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:{},seen:{},review:[],log:{},scen:{},srs:{},flags:[],expert:{},mock:[],cases:{},marks:[],book:[],theme:'auto',big:false,fbChecks:{},p2p:{},custom:[
  {id:'s1',q:'PX applies a 3 K deadband split evenly around a 22 °C master setpoint. Where do heating and cooling start?',a:'Heating below 20.5 °C, cooling above 23.5 °C',wrong:['Heating below 19 °C, cooling above 25 °C','Heating below 22 °C, cooling above 25 °C','Heating below 21 °C, cooling above 23 °C'],x:'Half of the 3 K deadband each side: 22 ± 1.5 K.'},
  {id:'s2',q:'Several CO₂ sensors feed one zone VAV. Which way of combining them protects the worst room?',a:'Use the highest reading',wrong:['Average all of the sensors','Use the lowest reading','Use the first sensor only'],x:'Averaging hides one packed meeting room among empty desks.'}],ts:0});
 let S=def();
@@ -3835,7 +4128,7 @@ function drawPath(nx,scroll){
     const count=u.cases?`${u.cases.length} cases`:u.scenarios?`${u.scenarios.length} call-outs`:`${u.learn?u.learn.length+' notes · ':''}${u.qs.length} questions`;
     const go=(u.scenarios||u.cases)?(st.done?'Next case':'Start'):(st.done?'Practise':'Start');
     const exp=u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:'';
-    const lrn=u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:'';
+    const lrn=(u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:'')+(u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:'');
     const btn=!open?`<div class="acts locked-acts"><span class="mono" style="color:var(--muted)">Finish unit ${prevIdx(i)+1} to unlock</span>${lrn}</div>`
       :`<div class="acts">${lrn}${exp}<button class="btn primary small" data-go="${u.id}">${go}</button></div>`;
     const expHint=u.expert&&lv<3&&open?' · expert at 3/3':'';
@@ -3850,6 +4143,7 @@ function drawPath(nx,scroll){
   const pw=$('#pathwrap');pw.innerHTML=h;
   pw.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
   pw.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
+  pw.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>start(b.dataset.pick,{pick:true}));
   pw.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
   const nel=document.getElementById('next');
   if(scroll&&!filtering&&nel)requestAnimationFrame(()=>nel.scrollIntoView({block:'center',behavior:'auto'}));
@@ -3906,7 +4200,7 @@ function statsPage(){
   scr.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{S.big=b.dataset.big==='true';save();applyPrefs();statsPage()});
   scr.querySelectorAll('[data-cert]').forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   if($('#bkdl'))$('#bkdl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`bms-drill-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded.')}catch(e){toast('Downloads aren\'t available here. Use Copy backup code.')}};
-  $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup code copied. Paste it into Restore on the other device.')}catch(e){toast('Couldn\'t copy here. Use Download backup.')}};
+  $('#bkcp').onclick=()=>copyText(JSON.stringify(S),$('#bkcp').parentNode,'Backup code copied. Paste it into Restore on the other device.');
   $('#bkin').onclick=openRestore;
 }
 
@@ -3931,7 +4225,7 @@ function openCert(name){
     <div class="three"><button class="btn ghost" id="ccopy">Copy</button><button class="btn ghost" id="cprint">Print / PDF</button><button class="btn primary" id="cclose">Close</button></div></div>`;
   document.body.appendChild(m);$('#cclose').onclick=()=>m.remove();
   $('#cprint').onclick=()=>{document.body.classList.add('printing');try{window.print()}catch(e){toast('Printing isn\'t available here. Use Copy instead.')}setTimeout(()=>document.body.classList.remove('printing'),500)};
-  $('#ccopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into an email or your review notes.')}catch(e){toast('Couldn\'t copy here. Take a screenshot instead.')}};
+  $('#ccopy').onclick=()=>copyText(txt,$('#ccopy').parentNode,'Copied. Paste it into an email or your review notes.');
 }
 
 function openRestore(){
@@ -3980,7 +4274,7 @@ function start(uid,opt){
   ac();opt=opt||{};syncCustom();
   const u=UMAP[uid];let qs,scenId=null;
   if(u){S.lastUnit=uid;saveLocal()}
-  if(u&&u.cases&&!opt.notes)return startCase(u,opt.cid);
+  if(u&&u.cases&&!opt.notes)return opt.pick?pickCase(u):startCase(u,opt.cid);
   if(uid==='review')qs=shuffle(S.review.map(id=>QMAP[id]).filter(Boolean)).slice(0,8);
   else if(uid==='repeat')qs=repeats().slice(0,8).map(id=>QMAP[id]);
   else if(uid==='daily')qs=dueIds().slice(0,12).map(id=>QMAP[id]);
@@ -4611,6 +4905,221 @@ function toolKW(el){
     else{o.innerHTML=k==null||!q?'Enter heat and flow.':`<div><span class="mono">Delta T</span><b>${fmt(k/(mf*q))} K</b></div>`}};
   scr.querySelectorAll('#tool input,#tool select').forEach(x=>{x.oninput=draw;x.onchange=draw});draw();
 }
+// ===== Commissioning Edition merge: tools =====
+// Copy that works inside the claude.ai frame: execCommand first, then the async API, then a box to copy by hand.
+function copyText(text,host,okMsg){
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+  if(ok){toast(okMsg||'Copied.');return}
+  const manual=()=>{if(host){host.innerHTML=`<label class="fld"><span class="mono">Copy this by hand</span><textarea rows="6" readonly>${esc(text)}</textarea></label>`;const t=host.querySelector('textarea');t.focus();t.select()}toast('Select the text and copy it.')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast(okMsg||'Copied.'),manual);else manual();
+}
+
+// ---------- multimeter fault-finding simulator ----------
+const DMM_FAULTS=[
+ {id:'f3',label:'Control MCB F3 tripped',how:"Nothing on the sheet has a voltage: even L to N reads 0 V. The supply is lost before the L rail, at F3 on sheet 3."},
+ {id:'fa',label:'Fire alarm contact X1:5–X1:6 open',how:"230 V across X1:5 and X1:6 means the contact is open. Hand doesn't run the fan either, because the contact is above the HOA switch."},
+ {id:'ol',label:'Overload F2 95–96 tripped',how:"230 V at X1:6 but 0 V at the S1 common, so the voltage is lost across F2 95–96. The trip input on the BMS would also be showing."},
+ {id:'k10coil',label:'K10 relay coil open circuit',how:"24 V arrives at X2:1–X2:2 but K10 never pulls in, and the fan runs in Hand. The coil is open."},
+ {id:'k10cont',label:'K10 13–14 contact failed open',how:"K10 pulls in, and the fan runs in Hand, but there's 230 V across S1-24 to KM1 A1 in Auto. The contact isn't closing."},
+ {id:'km1',label:'KM1 contactor coil open circuit',how:"230 V across KM1 A1 and A2 but the contactor doesn't pull in, in Hand or Auto. The coil is open."},
+];
+// test points on DRW_CTRL, each tied to an electrical node
+const DMM_TPS=[
+ {id:'L',x:30,y:30,n:'L',lbl:'L rail'},
+ {id:'X1:5',x:50,y:42,n:'L',lbl:'X1:5'},
+ {id:'X1:6',x:50,y:82,n:'A',lbl:'X1:6'},
+ {id:'S1-C',x:50,y:124,n:'B',lbl:'S1 common (F2 96)'},
+ {id:'S1-14',x:50,y:160,n:'C',lbl:'S1-14 (Hand)'},
+ {id:'S1-24',x:100,y:160,n:'D',lbl:'S1-24 (Auto)'},
+ {id:'K10-14',x:100,y:208,n:'C',lbl:'K10-14'},
+ {id:'A1',x:50,y:228,n:'C',lbl:'KM1 A1'},
+ {id:'A2',x:50,y:256,n:'N',lbl:'KM1 A2'},
+ {id:'N',x:30,y:290,n:'N',lbl:'N rail'},
+ {id:'X2:1',x:210,y:64,n:'P24',lbl:'X2:1 (DO1)'},
+ {id:'X2:2',x:210,y:195,n:'G0',lbl:'X2:2 (G0)'},
+];
+function dmmSolve(st){
+  const f=st.fault,k10In=st.do1&&f!=='k10coil',k10C=k10In&&f!=='k10cont';
+  // closed contacts join nodes; loads (coils) pass a voltage through when no current flows
+  const sw=[['L','A',f!=='fa'],['A','B',f!=='ol'],['B','C',st.hoa==='Hand'],['B','D',st.hoa==='Auto'],['D','C',k10C]];
+  const par={};const find=x=>{while(par[x]&&par[x]!==x)x=par[x];return x};const join=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[a]=b};
+  ['L','A','B','C','D','N'].forEach(x=>par[x]=x);sw.forEach(([a,b,c])=>{if(c)join(a,b)});
+  const v={};const set=(n,val)=>{Object.keys(par).forEach(x=>{if(find(x)===find(n)&&v[x]==null)v[x]=val})};
+  if(f!=='f3')set('L',230);set('N',0);
+  if(f!=='km1'){if(v.C==null&&v.N!=null)set('C',v.N)}
+  const run=f!=='km1'&&v.C===230;
+  v.P24=st.do1?24:0;v.G0=0;
+  return {v,run,k10In};
+}
+function dmmRead(st){
+  const s=dmmSolve(st),a=DMM_TPS.find(t=>t.id===st.red),b=DMM_TPS.find(t=>t.id===st.blk);
+  const lv=n=>n==='P24'||n==='G0';
+  if(lv(a.n)!==lv(b.n))return {...s,txt:'– – –',note:'Those points are on different circuits (24 V and 230 V). Put both probes on the same circuit.'};
+  const va=s.v[a.n],vb=s.v[b.n];
+  if(va==null||vb==null)return {...s,txt:'0.0',note:'One probe is on a point that isn\'t connected to L or N right now (it\'s floating). A sensitive meter may show a small ghost voltage.'};
+  return {...s,txt:Math.abs(va-vb).toFixed(1),note:''};
+}
+function toolDMM(el){
+  const pickF=()=>DMM_FAULTS[Math.floor(Math.random()*DMM_FAULTS.length)].id;
+  const st={fault:pickF(),hoa:'Auto',do1:true,red:'A1',blk:'N',probe:'red',moves:0,done:false};
+  const draw=()=>{
+    const r=dmmRead(st);
+    const tps=DMM_TPS.map(t=>{const isR=st.red===t.id,isB=st.blk===t.id;
+      return `<g class="tp" data-tp="${t.id}" role="button" tabindex="0" aria-label="Test point ${esc(t.lbl)}"><circle cx="${t.x}" cy="${t.y}" r="13" fill="transparent"/><circle cx="${t.x}" cy="${t.y}" r="${isR||isB?6.5:4.5}" fill="${isR?'var(--bad)':isB?'var(--ink)':'var(--amber)'}" stroke="var(--surface)" stroke-width="1.5"/></g>`}).join('');
+    const lbl=id=>esc(DMM_TPS.find(t=>t.id===id).lbl);
+    el.innerHTML=`<h2 class="ttl">Multimeter fault finding</h2><p class="tdesc">The BMS is calling AHU-1's supply fan to run (DO1 on, switch in Auto), but it isn't running. One fault is hidden in the circuit. Move the red and black probes, try Hand and Auto, and find it with as few readings as you can.</p>
+     <div class="dmm"><div class="dmm-l"><span class="mono">Red ${lbl(st.red)} · Black ${lbl(st.blk)}</span><div class="dmm-v">${r.txt} <small>V AC</small></div></div><div class="dmm-r mono">Readings<b>${st.moves}</b></div></div>
+     ${r.note?`<p class="tdesc">${r.note}</p>`:''}
+     <div class="dmm-stat"><span class="pill ${r.run?'ok':'off'}">Fan ${r.run?'running':'stopped'}</span><span class="pill ${r.k10In?'ok':'off'}">K10 ${r.k10In?'pulled in':'not pulled in'}</span></div>
+     <div class="ctrls row">
+      <div class="fld"><span class="mono">S1 Hand-Off-Auto</span><div class="seg">${['Hand','Off','Auto'].map(m=>`<button data-hoa="${m}" class="${st.hoa===m?'on':''}">${m}</button>`).join('')}</div></div>
+      <div class="fld"><span class="mono">BMS DO1</span><div class="seg"><button data-do="1" class="${st.do1?'on':''}">On</button><button data-do="0" class="${st.do1?'':'on'}">Off</button></div></div>
+      <div class="fld"><span class="mono">Tap a dot to move</span><div class="seg"><button data-pr="red" class="${st.probe==='red'?'on':''}">Red probe</button><button data-pr="blk" class="${st.probe==='blk'?'on':''}">Black probe</button></div></div>
+     </div>
+     <figure class="fig dmmfig"><div class="lbl"><b>Sheet 4 · tap the amber test points</b><button class="link" id="dz">Zoom</button></div><svg viewBox="${DRW_CTRL_VB}">${DRW_CTRL}${tps}</svg></figure>
+     <label class="fld"><span class="mono">Your diagnosis</span><select id="dg">${DMM_FAULTS.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select></label>
+     <div class="acts"><button class="btn primary" id="dchk">Check diagnosis</button><button class="btn ghost" id="dnew">New fault</button></div>
+     <div id="dres"></div>`;
+    el.querySelectorAll('[data-hoa]').forEach(b=>b.onclick=()=>{st.hoa=b.dataset.hoa;sfx('tick');draw()});
+    el.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{st.do1=b.dataset.do==='1';sfx('tick');draw()});
+    el.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{st.probe=b.dataset.pr;draw()});
+    el.querySelectorAll('[data-tp]').forEach(g=>{const go=()=>{const k=st.probe==='red'?'red':'blk';if(st[k]!==g.dataset.tp){st[k]=g.dataset.tp;st.moves++;sfx('tick')}st.probe=st.probe==='red'?'blk':'red';draw()};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+    $('#dz').onclick=()=>openZoom(el.querySelector('.dmmfig svg').outerHTML);
+    $('#dnew').onclick=()=>{st.fault=pickF();st.moves=0;st.hoa='Auto';st.do1=true;st.red='A1';st.blk='N';st.probe='red';draw();toast('New fault hidden.')};
+    $('#dchk').onclick=()=>{const g=$('#dg').value,ok=g===st.fault,real=DMM_FAULTS.find(x=>x.id===st.fault);sfx(ok?'good':'bad');
+      $('#dres').innerHTML=ok?`<section class="panel"><p class="verdict v-good">Right: ${esc(real.label)}, in ${st.moves} reading${st.moves===1?'':'s'}.</p><p>${esc(real.how)}</p></section>`
+        :`<section class="panel"><p class="verdict v-bad">Not that one. Keep probing.</p><p>Follow 230 V from L down to KM1 A1, a point at a time, with the black probe on N. Where the voltage disappears, the fault is just above. Then try Hand to see if the fault is in the BMS (Auto) path.</p></section>`};
+  };draw();
+}
+
+// ---------- Modbus register lab ----------
+const MB_PRESETS=[
+ {n:'Room temperature',lcd:21.5,u:'°C',map:'Register 40004 · unsigned 16-bit · tenths of a °C',regs:[0,1,230,215,0,0],why:"40004 is offset 3 in a zero-based driver, and the raw 215 needs ×0.1."},
+ {n:'Outside air, below zero',lcd:-2.5,u:'°C',map:'Register 40002 · signed 16-bit · tenths of a °C',regs:[1,65511,0,0,0,0],why:"Read as unsigned, 65511 looks like 6551.1 °C. As signed 16-bit it's −25, and ×0.1 gives −2.5 °C."},
+ {n:'Voltage L1–N',lcd:240.1,u:'V',map:'Register 40003 · unsigned 16-bit · tenths of a volt',regs:[0,0,2401,2405,2399,0],why:"40003 is offset 2. Offset 3 gives 240.5 V, which is L2: close enough to fool you if you don't check against the meter's display."},
+ {n:'Total energy (32-bit)',lcd:100000,u:'kWh',map:'Registers 40001–40002 · unsigned 32-bit · kWh · low word first',regs:[34464,1,0,0,0,0],why:"Low word first means the second register is the high word: 1 × 65,536 + 34,464 = 100,000 kWh."},
+ {n:'Active power (float)',lcd:12.5,u:'kW',map:'Registers 40005–40006 · 32-bit float · kW · word order not stated',regs:[0,0,0,0,0,16712],why:"The meter sends the low word first. With the words the other way round the float decodes as almost zero. When the map doesn't say, try both."},
+];
+function mbDecode(r,o,t,w,s){
+  const a=r[o],b=r[o+1];
+  if(a==null)return null;
+  if(t==='u16')return a*s;
+  if(t==='s16')return (a>32767?a-65536:a)*s;
+  if(b==null)return null;
+  const hi=w==='hi'?a:b,lo=w==='hi'?b:a;
+  if(t==='u32')return (hi*65536+lo)*s;
+  const dv=new DataView(new ArrayBuffer(4));dv.setUint16(0,hi);dv.setUint16(2,lo);return dv.getFloat32(0)*s;
+}
+const mbFmt=v=>v==null?'No register there':!isFinite(v)?'Not a number':Math.abs(v)>=1e7?v.toExponential(3):Math.abs(v)>0&&Math.abs(v)<1e-3?v.toExponential(2):String(+v.toFixed(3));
+function toolModLab(el){
+  let p=0;const st={o:0,t:'u16',w:'hi',s:1};
+  const draw=()=>{const P=MB_PRESETS[p],v=mbDecode(P.regs,st.o,st.t,st.w,st.s),ok=v!=null&&Math.abs(v-P.lcd)<=Math.max(0.05,Math.abs(P.lcd)*1e-4),is32=st.t==='u32'||st.t==='f32';
+    el.innerHTML=`<h2 class="ttl">Modbus register lab</h2><p class="tdesc">The BMS is reading the wrong value from a meter. Change the driver settings until the BMS matches the meter's own display. Your driver uses zero-based offsets (40001 is offset 0).</p>
+     <label class="fld"><span class="mono">Problem</span><select id="mbp">${MB_PRESETS.map((x,i)=>`<option value="${i}" ${i===p?'selected':''}>${i+1}. ${esc(x.n)}</option>`).join('')}</select></label>
+     <section class="panel"><div class="mono">Register map says</div><p><b>${esc(P.map)}</b></p>
+      <table class="mbt"><tr>${P.regs.map((_,i)=>`<th class="mono">${40001+i}<br><small>offset ${i}</small></th>`).join('')}</tr><tr>${P.regs.map(x=>`<td class="mono">${x}<br><small>0x${x.toString(16).toUpperCase().padStart(4,'0')}</small></td>`).join('')}</tr></table></section>
+     <div class="out big"><div><span class="mono">Meter display</span><b>${mbFmt(P.lcd)} ${P.u}</b></div><div class="${ok?'mbok':'mbbad'}"><span class="mono">BMS reads</span><b>${mbFmt(v)}${v!=null&&isFinite(v)?' '+P.u:''}</b></div></div>
+     <div class="ctrls row">
+      <label class="fld"><span class="mono">Offset</span><select id="mbo">${P.regs.map((_,i)=>`<option value="${i}" ${i===st.o?'selected':''}>${i}</option>`).join('')}</select></label>
+      <label class="fld"><span class="mono">Data type</span><select id="mbt">${[['u16','Unsigned 16-bit'],['s16','Signed 16-bit'],['u32','Unsigned 32-bit'],['f32','32-bit float']].map(([k,l])=>`<option value="${k}" ${k===st.t?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label class="fld"><span class="mono">Word order</span><select id="mbw" ${is32?'':'disabled'}><option value="hi" ${st.w==='hi'?'selected':''}>High word first</option><option value="lo" ${st.w==='lo'?'selected':''}>Low word first</option></select></label>
+      <label class="fld"><span class="mono">Scale</span><select id="mbs">${[1,0.1,0.01,10].map(x=>`<option value="${x}" ${x===st.s?'selected':''}>× ${x}</option>`).join('')}</select></label>
+     </div>
+     ${ok?`<section class="panel"><p class="verdict v-good">Matched.</p><p>${esc(P.why)}</p>${p<MB_PRESETS.length-1?'<button class="btn primary" id="mbn">Next problem</button>':''}</section>`:`<p class="verdict v-warn">Doesn't match the meter yet.</p>`}`;
+    $('#mbp').onchange=e=>{p=+e.target.value;Object.assign(st,{o:0,t:'u16',w:'hi',s:1});draw()};
+    $('#mbo').onchange=e=>{st.o=+e.target.value;draw()};$('#mbt').onchange=e=>{st.t=e.target.value;draw()};
+    $('#mbw').onchange=e=>{st.w=e.target.value;draw()};$('#mbs').onchange=e=>{st.s=+e.target.value;draw()};
+    if(ok)sfx('good');if($('#mbn'))$('#mbn').onclick=()=>{p++;Object.assign(st,{o:0,t:'u16',w:'hi',s:1});draw()};
+  };draw();
+}
+
+// ---------- sensor resistance + wrong-curve checker (replaces the old toolRes) ----------
+const niDIN=t=>1000*(1+5.485e-3*t+6.65e-6*t*t+2.805e-11*t**4-2e-17*t**6);
+const niLG=t=>1000*(1+4.427e-3*t+5.172e-6*t*t+5.585e-9*t**3);
+const SENSORS={
+ pt1000:{n:'PT1000',r:t=>ptR(t,1000),t:R=>ptT(R,1000)},
+ pt100:{n:'PT100',r:t=>ptR(t,100),t:R=>ptT(R,100)},
+ ni:{n:'Ni1000 (DIN, TK6180)',r:niDIN},
+ nilg:{n:'LG-Ni1000 (TK5000)',r:niLG},
+ n3977:{n:'10k NTC, β 3977',r:t=>ntcR(t,3977),t:R=>ntcT(R,3977)},
+ n3435:{n:'10k NTC, β 3435',r:t=>ntcR(t,3435),t:R=>ntcT(R,3435)},
+};
+// invert any curve by bisection over the range a BMS input would normally show
+function sensT(k,R){const s=SENSORS[k];if(s.t){const t=s.t(R);return isFinite(t)&&t>=-50&&t<=150?t:null}
+  let lo=-50,hi=150;const f=t=>s.r(t)-R;if(f(lo)>0||f(hi)<0)return null;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(m)>0)hi=m;else lo=m}return (lo+hi)/2}
+function toolRes(el){
+  const opts=sel=>Object.entries(SENSORS).map(([k,s])=>`<option value="${k}" ${k===sel?'selected':''}>${s.n}</option>`).join('');
+  el.innerHTML=`<h2 class="ttl">Sensor resistance</h2>
+   <div class="ctrls row"><label class="fld"><span class="mono">Sensor</span><select id="rst">${opts('pt1000')}</select></label></div>
+   <div class="calc">${field('rsT','Temperature °C','21')}<div class="out" id="rso1"></div></div>
+   <div class="calc">${field('rsR','Resistance Ω','1082')}<div class="out" id="rso2"></div></div>
+   <h2 class="sec">Wrong curve checker</h2>
+   <p class="tdesc">What the BMS shows when the input is set up for a different sensor from the one fitted. A very common commissioning fault.</p>
+   <div class="ctrls row"><label class="fld"><span class="mono">Sensor fitted</span><select id="mma">${opts('n3977')}</select></label><label class="fld"><span class="mono">Input set up as</span><select id="mmb">${opts('n3435')}</select></label>${field('mmT','Real temperature °C','21')}</div>
+   <div class="out big" id="mmo"></div>
+   <p class="tdesc">PT sensors use the IEC 60751 curve; nickel sensors use their standard formulas. NTC curves vary between manufacturers, so the β figures are approximations: check the sensor's own table. The BMS range here is taken as −50 to 150 °C. Open circuit reads very cold on an NTC and very hot on a PT or Ni; a short does the opposite.</p>`;
+  const draw=()=>{const s=$('#rst').value,t=numv('rsT'),R=numv('rsR');
+    $('#rso1').innerHTML=t==null?'Enter a temperature.':`<b>${fmt(SENSORS[s].r(t))} Ω</b>`;
+    const tt=R==null||R<=0?undefined:sensT(s,R);
+    $('#rso2').innerHTML=tt===undefined?'Enter a resistance.':tt==null?'Off the scale: the BMS would show a sensor fault.':`<b>${fmt(tt)} °C</b>`;
+    const a=$('#mma').value,b=$('#mmb').value,mt=numv('mmT'),o=$('#mmo');
+    if(mt==null){o.textContent='Enter the real temperature.';return}
+    const Rf=SENSORS[a].r(mt),shown=sensT(b,Rf);
+    o.innerHTML=`<div><span class="mono">Sensor gives</span><b>${fmt(Rf)} Ω</b></div><div><span class="mono">BMS shows</span><b>${shown==null?'Fault':fmt(shown)+' °C'}</b></div><div><span class="mono">Error</span><b>${shown==null?'Off scale':(shown-mt>=0?'+':'')+fmt(shown-mt)+' K'}</b></div>`};
+  scr.querySelectorAll('#tool input,#tool select').forEach(x=>{x.oninput=draw;x.onchange=draw});draw();
+}
+
+// ---------- plant commissioning sheets with snag list ----------
+const P2P_SHEETS={
+ 'AHU':['Fire alarm interlock stops the fans in Hand and Auto','Dampers open and end switches prove before fans start','Frost stat: fans stop, fresh air shuts, heating valve 100%','Airflow DP switch proves within its delay','Heating and cooling valves stroked 0–50–100% and checked','Supply air sensor checked against a reference'],
+ 'LTHW boilers':['Low pressure interlock holds the boilers off','Duty/standby pump changeover proven on a fault','Weather compensation curve checked at two points','Return below 55 °C at normal load (condensing)','Frost protection sequence tested'],
+ 'Chiller':['CHW pump starts and flow proves before chiller enable','Pump run-on proven after chiller disable','Setpoint command and feedback match','Common fault input tested at the head end'],
+ 'VAV box':['Damper stroked 0–100% and direction checked','Transducer zeroed and K-factor matched to the balancer','Minimum and maximum airflow checked','CO₂ demand raises airflow through the high-select'],
+ 'FCU':['Heating and cooling valves stroked, no overlap in the deadband','Fan speeds checked: low, medium, high and auto','Condensate pump or high level alarm tested','Room sensor and local setpoint checked'],
+ 'Booster set':['Break tank low level stops the pumps (dry run)','High level / overflow alarm reaches the BMS','Duty/assist staging proven on a pressure drop','Vessel pre-charge checked, isolated and drained'],
+ 'Pressurisation unit':['System pressure signal scaled against the gauge','Low pressure volt-free interlock to the boilers proven','High pressure and pump fault inputs checked','Break tank low water alarm tested'],
+};
+function toolP2P(el){
+  let cur=Object.keys(P2P_SHEETS)[0];
+  const draw=()=>{S.p2p=S.p2p||{};const items=P2P_SHEETS[cur],sv=S.p2p[cur]||{};
+    const cnt=k=>items.filter((_,i)=>(sv[i]||{}).st===k).length;
+    el.innerHTML=`<h2 class="ttl">Commissioning sheets</h2><p class="tdesc">Mark each check Pass, Fail or N/A, add a note, then copy the snag list into an email or report. Sheets are saved until you clear them.</p>
+     <label class="fld"><span class="mono">Plant</span><select id="psel">${Object.keys(P2P_SHEETS).map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+     <p class="mono" style="color:var(--muted)">${cnt('Pass')} pass · ${cnt('Fail')} fail · ${cnt('N/A')} N/A · ${items.length-cnt('Pass')-cnt('Fail')-cnt('N/A')} to do</p>
+     ${items.map((t,i)=>{const r=sv[i]||{};return `<section class="panel p2p"><p>${esc(t)}</p><div class="seg">${['Pass','Fail','N/A'].map(s=>`<button data-i="${i}" data-s="${s}" class="${r.st===s?'on p-'+(s==='N/A'?'na':s.toLowerCase()):''}" aria-pressed="${r.st===s}">${s}</button>`).join('')}</div>
+      <input data-note="${i}" type="text" autocomplete="off" placeholder="Snag or witness note" value="${esc(r.note||'')}"></section>`}).join('')}
+     <div class="acts"><button class="btn primary" id="pcopy">Copy snag list</button><button class="btn ghost" id="pclr">Clear sheet</button></div><div id="pfb"></div>`;
+    const rec=i=>{S.p2p[cur]=S.p2p[cur]||{};return S.p2p[cur][i]||(S.p2p[cur][i]={st:'',note:''})};
+    $('#psel').onchange=e=>{cur=e.target.value;draw()};
+    el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const r=rec(b.dataset.i);r.st=r.st===b.dataset.s?'':b.dataset.s;save();draw()});
+    el.querySelectorAll('[data-note]').forEach(x=>{x.oninput=()=>{rec(x.dataset.note).note=x.value};x.onchange=()=>save()});
+    $('#pclr').onclick=b=>{const t=b.currentTarget;if(t.dataset.confirm){delete S.p2p[cur];save();draw();toast('Sheet cleared.')}else{t.dataset.confirm=1;t.textContent='Tap again to clear'}};
+    $('#pcopy').onclick=()=>{save();const sv2=S.p2p[cur]||{};
+      const sn=items.map((t,i)=>({t,...(sv2[i]||{})})).filter(x=>x.st==='Fail'||(x.note||'').trim());
+      const d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+      const txt=`Snag list: ${cur} (${d})\n`+(sn.length?sn.map((x,k)=>`${k+1}. [${x.st||'Note'}] ${x.t}${x.note?' – '+x.note.trim():''}`).join('\n'):'No fails or notes recorded.');
+      copyText(txt,$('#pfb'),'Snag list copied.')};
+  };draw();
+}
+
+// ---------- boss fight picker ----------
+function pickCase(u){
+  window.scrollTo(0,0);
+  const g={best:'Fixed and proven',ok:'Fixed, not proven',poor:'Wrong call'};
+  scr.innerHTML=`<div class="ltop"><button class="x" id="quit" aria-label="Back">×</button><h2 style="flex:1;margin:0">Choose a boss fight</h2></div>
+   <div class="opts">${u.cases.map(c=>{const r=S.cases[c.id];return `<button class="opt" data-cid="${c.id}"><kbd>${c.par} min</kbd><span><b>${esc(c.title)}</b><br><small style="color:var(--muted)">${r?esc(g[r.best]||'')+(r.mins!=null?' · best '+r.mins+' min':''):'Not played yet'}</small></span></button>`}).join('')}</div>`;
+  $('#quit').onclick=render;
+  scr.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>startCase(u,b.dataset.cid));
+}
+
+Object.assign(TOOLS,{
+ p2p:{group:'On site',name:'Commissioning sheets',blurb:'Pass, Fail or N/A for seven plant types, with notes and a snag list to copy.',render:toolP2P},
+ dmm:{group:'Simulators',name:'Multimeter fault finding',blurb:'Probe the AHU-1 fan circuit with a meter and find the hidden fault.',render:toolDMM},
+ mbl:{group:'Simulators',name:'Modbus register lab',blurb:'Fix offsets, signed values, scaling and word order until the BMS matches the meter.',render:toolModLab},
+});
+TOOLS.res.name='Sensor resistance';TOOLS.res.blurb='PT, Ni1000 and NTC: temperature to ohms, and what a wrong curve shows.';TOOLS.res.render=toolRes;
+
 render();
 initSync();
 </script>
