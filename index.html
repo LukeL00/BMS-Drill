@@ -3918,6 +3918,160 @@ Object.entries(PW_EXTRA).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if
  ["NTP","Network Time Protocol: keeps every system's clock in step so events line up.","INTG"]
 ].forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
 
+// ===== Panel power & wiring units (more of the 24 V style questions, with fuller explanations) =====
+const PNL_UNITS={
+pwr:{after:'pre',u:{id:'pwr',tag:'PWR',name:'Panel power: 230 V, 24 V & 0 V',blurb:'How a BMS panel is fed, sizing and fusing 24 V transformers, G and G0, and voltage drop.',
+ learn:[
+ {t:'learn',title:"How a BMS panel is powered",
+  body:["The incoming 230 V supply goes through the panel's main isolator, then MCBs that split it into circuits: controls, transformer primaries, motor starter coils and so on.",
+   "A step-down transformer turns 230 V AC into 24 V AC for controllers, actuators and some sensors. Its two secondary terminals are usually labelled G (the 24 V side) and G0 (the 0 V, or common, side). Each transformer's secondary should have its own fuse.",
+   "Some kit needs 24 V DC instead, so many panels also have a DC power supply unit (PSU), often for transmitters and some controllers. Always check whether a device wants AC or DC before you power it."],
+  figLbl:'Typical panel power layout',
+  fig:`<svg viewBox="0 0 320 150" role="img" aria-label="230 V supply through isolator and MCB to a transformer, then a fuse, then G and G0 rails to controller and actuators"><defs><marker id="pwa" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="var(--ink)"/></marker></defs>
+   <rect x="4" y="20" width="52" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="30" y="39" text-anchor="middle">230 V</text>
+   <rect x="70" y="20" width="58" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="99" y="33" text-anchor="middle">Isolator</text><text x="99" y="45" text-anchor="middle">+ MCB</text>
+   <rect x="142" y="14" width="74" height="42" rx="4" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="179" y="32" text-anchor="middle" style="fill:var(--amber);font-weight:700">Transformer</text><text x="179" y="46" text-anchor="middle">230 → 24 V</text>
+   <rect x="230" y="20" width="46" height="30" rx="4" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="253" y="39" text-anchor="middle" style="fill:var(--bad);font-weight:700">Fuse</text>
+   <path d="M56 35H70M128 35H142M216 35H230" stroke="var(--ink)" stroke-width="1.4" fill="none" marker-end="url(#pwa)"/>
+   <path d="M276 35H300V82H30" stroke="var(--accent)" stroke-width="2" fill="none"/><text x="22" y="86" text-anchor="end" style="fill:var(--accent);font-weight:700">G</text>
+   <path d="M179 56V68H312V122H30" stroke="var(--ink)" stroke-width="2" fill="none" stroke-dasharray="5 3"/><text x="24" y="126" text-anchor="end" style="font-weight:700">G0</text>
+   <path d="M100 82V92M100 112V122M206 82V92M206 112V122" stroke="var(--ink)" stroke-width="1.4"/>
+   <rect x="66" y="92" width="68" height="20" rx="3" fill="var(--surface)" stroke="var(--ink)"/><text x="100" y="106" text-anchor="middle">Controller</text>
+   <rect x="172" y="92" width="68" height="20" rx="3" fill="var(--surface)" stroke="var(--ink)"/><text x="206" y="106" text-anchor="middle">Actuators</text>
+   <text x="160" y="144" text-anchor="middle">Both share one fused G and G0.</text></svg>`},
+ {t:'learn',title:"Sizing and fusing a 24 V transformer",
+  body:["Transformers are rated in VA. Add up the VA of everything on the secondary: controllers, actuators (use their sizing figure from the datasheet, not just the running figure) and relays. Then add a margin, often around 25%.",
+   "Fuse the secondary. A short on the 24 V side only draws a small current on the 230 V side, because the transformer steps the current down as well as the voltage. The primary MCB may never trip, so the transformer just overheats. A secondary fuse protects the transformer and the 24 V cables.",
+   "Small transformers read high with little load: 26–28 V AC off-load is normal. Measure under load, at the far device, to know what it's really getting."]},
+ {t:'learn',title:"G, G0 and why polarity matters on AC",
+  body:["You'd think AC has no polarity, but on BMS kit it does. Most 24 V AC controllers and actuators use G0 as the reference for their 0–10 V signals, and many rectify the AC internally against G0.",
+   "So G0 must be common between a controller and the actuators it drives, and G and G0 must never be swapped on one device. Swapped, the actuator's internal rectifier and the controller's output end up shorting the 24 V through the signal wiring. Fuses blow, outputs die, or the valve misbehaves.",
+   "Most panels bond the 0 V side to earth at one point only (check the drawings and manufacturer's guidance). A second earth point creates an earth loop, which can put noise or offsets on analogue signals."]},
+ ],
+ qs:[
+ {t:'mcq',q:"You measure a new panel's 24 V AC transformer with nothing connected yet and get 27.3 V AC. What does it mean?",
+  o:["Normal: small transformers read high off-load","The transformer has the wrong primary tapping","The transformer is about to fail and should go","The meter must be set to DC, not AC"],
+  x:"Small control transformers have poor regulation: with no load their output sits a few volts above the rating, then drops toward 24 V as load is added. Measure again once the controllers and actuators are connected. A wrong tapping usually gives a much bigger error (around 12 V or 48 V), and a meter on DC would read about 0 V on an AC supply."},
+ {t:'mcq',q:"An actuator is wired with G and G0 swapped. It shares G0 with the controller's 0–10 V output. What's likely to happen?",
+  o:["A short through the signal path","Nothing: AC has no polarity, so it still works","The actuator simply runs in the reverse direction","The valve just strokes a bit slower than normal"],
+  x:"The controller's output is referenced to G0. If the actuator has G where G0 should be, its internal reference sits at 24 V AC relative to the controller, and current flows through the signal wiring and the actuator's rectifier. Fuses blow or the analogue output is damaged. Direction of travel is set by a switch or the wiring of the signal, not by swapping supply polarity."},
+ {t:'mcq',q:"A 24 V secondary is shorted by a crushed cable. The transformer's 230 V primary is on a 6 A MCB. Why might the MCB never trip?",
+  o:["The primary current stays small, so it never trips","MCBs only trip on earth faults, not short circuits","24 V can't cause enough current to matter","The MCB trips instantly on any fault, so it will"],
+  x:"A transformer steps current down by the same ratio it steps voltage down (about 10:1 here). Even a few amps of fault current on the 24 V side is well under 1 A on the primary, which a 6 A MCB will never notice. The transformer overheats instead. That's why each secondary needs its own fuse, sized for the 24 V circuit."},
+ {t:'num',q:"A transformer feeds a controller (20 VA) and 8 actuators at 5 VA each. Allowing a 25% margin, what's the minimum VA rating?",ans:75,tol:0,unit:'VA',
+  x:"20 + 8 × 5 = 60 VA of load. 60 × 1.25 = 75 VA, so you'd fit the next standard size up, often 100 VA. Use each actuator's sizing VA from its datasheet: it's higher than its running power because it allows for the motor starting."},
+ {t:'mcq',q:"At the panel you read 24.5 V AC. At the furthest actuator, with all the valves driving, you read 19 V AC. What's the problem?",
+  o:["Too much voltage drop: cable size, length or load","The actuator is broken and needs replacing","Normal: actuators work fine on any voltage","The panel meter is wrong and the actuator is right"],
+  x:"5.5 V is lost in the cable when the load is highest. Actuators usually need within about ±20% of 24 V, so 19 V is right on the edge, and they may stall or misreport. Fix it with a bigger cable, a shorter run, splitting the load across cables, or a local transformer near the actuators. Always measure under load: with nothing driving, the far end looks fine."},
+ {t:'mcq',q:"A pressure transmitter's datasheet says 24 V DC supply. Someone has powered it from the panel's 24 V AC. What will you see?",
+  o:["Wrong readings, or a damaged transmitter","A perfect reading: AC and DC are interchangeable","A reading of exactly half the real pressure","The BMS input shows as 'not configured'"],
+  x:"A DC-only transmitter needs a steady supply. On AC its electronics see the polarity reversing 50 times a second, so at best the output is noisy and at worst it's destroyed. Some devices accept 24 V AC or DC (marked 24 V AC/DC), but you have to check the datasheet."},
+ {t:'mcq',q:"The 24 V fuse only blows when all the damper actuators drive at the same moment, for example after a fire alarm reset. Most likely cause?",
+  o:["The transformer or fuse is undersized for the load","One damper actuator is wired with G and G0 swapped","The fire alarm interface relay has failed","The dampers are too big for the duct"],
+  x:"With everything driving at once, the actuators draw their full starting current together. If the transformer and fuse were sized for normal running, the fuse goes. A G/G0 swap would blow the fuse every time that actuator was connected, not just under full load. Size for the worst case, or split the actuators across transformers."},
+ {t:'mcq',q:"The 0 V side of the 24 V supply is bonded to earth at the panel, and an installer bonds it to earth again at a field outstation. What's the risk?",
+  o:["An earth loop, with noise on signals","The 24 V supply doubles up to 48 V","The fuse will never blow on a real fault","Nothing: more earth bonds are always safer"],
+  x:"Two earth points let current flow along the 0 V conductor between them, driven by small voltage differences in the earth system. That current causes a voltage drop on G0, which shifts every analogue signal measured against it. Bond at one point, as the drawings and the manufacturer specify."},
+ {t:'mcq',q:"Your multimeter is set to V DC and you measure the 24 V AC transformer output. What will it show?",
+  o:["About 0 V, or a small jumping value","24 V, as the meter auto-detects","34 V, the peak of the AC wave","48 V, both halves of the wave added"],
+  x:"A DC range averages the voltage. A pure AC wave averages to zero, so you see about 0 V and might wrongly decide the supply is dead. Always check you're on the AC range (V~) before trusting a 'dead' reading. Peak voltage (about 34 V for 24 V AC) is only shown by a meter with a peak-hold function."},
+ {t:'mcq',q:"On a standard Belimo 24 V actuator cable, the wires are numbered 1, 2, 3 and 5. Which is the 0–10 V control signal (Y)?",
+  o:["Wire 3","Wire 1","Wire 2","Wire 5"],
+  x:"Belimo's standard: 1 is ⊥ (G0, common), 2 is ~ (G, 24 V), 3 is Y (the control signal in) and 5 is U (the position feedback out). The colours are usually black, red, white and orange. Other makes number their terminals differently, so check the label or datasheet."},
+ {t:'order',q:"Put the steps for powering up a new BMS panel for the first time in order.",
+  items:["Complete the dead tests against the drawings","Check the incoming supply L–N, L–E and N–E","Close the main isolator","Close the MCBs one at a time, measuring each","Check each 24 V secondary before connecting controllers"],
+  x:"Working one circuit at a time means a fault shows up on the circuit you just switched, not somewhere you can't see. Checking the 24 V secondaries (voltage, and phasing where transformers share G0) before the controllers go on protects the most expensive parts."},
+ {t:'mcq',q:"Two actuators on the same valve set are each powered from a different transformer. The G0s are linked and you read 0.2 V AC between the two G terminals. What can you say?",
+  o:["They're in phase, so it's safe","They're out of phase and must be swapped","One of the transformers has no output at all","The G0 link must be removed straight away"],
+  x:"About 0 V between the G terminals, with the G0s linked, means both transformers are swinging up and down together: in phase. About 48 V would mean out of phase. About 24 V would suggest one transformer isn't giving any output, so you'd check its supply and fuse."},
+ ]}},
+pwf:{after:'pwr',u:{id:'pwf',tag:'PWF',name:'Panel wiring fault finding',blurb:'Meter technique, 0–10 V and 4–20 mA signals, inputs, outputs and interposing relays.',
+ learn:[
+ {t:'learn',title:"Reading a meter like an engineer",
+  body:["Across a closed, healthy contact you read about 0 V: there's nothing to drop the voltage across. Across an open contact in a live circuit you read the full supply, because one side is still connected to L and the other side reaches N through the load.",
+   "So follow the voltage. With your black probe on N or G0, work along the circuit from the supply. Where the voltage disappears, the fault is between the last good reading and that point.",
+   "Resistance and continuity tests are only for dead, isolated circuits. On a live circuit you get a meaningless reading and can damage the meter. A healthy coil reads somewhere between tens and a few hundred ohms. OL (open circuit) means the coil is broken. Close to 0 Ω means it's shorted."]},
+ {t:'learn',title:"Analogue signals: 0–10 V and 4–20 mA",
+  body:["Measure a 0–10 V signal between the signal wire and G0, at both ends. If the controller is sending it and the device isn't getting it, the fault is in between: a broken core, a loose terminal or the wrong terminal.",
+   "4–20 mA is a current loop. 4 mA means the bottom of the range, 20 mA the top. 0 mA means the loop is broken. Many controllers read the current as a voltage across a resistor: 4–20 mA through 250 Ω gives 1–5 V.",
+   "A 2-wire transmitter is powered by its own loop. Wire it backwards and no current flows, so it reads 0 mA. The BMS then shows a value below the bottom of the range."],
+  figLbl:'4–20 mA to engineering units',
+  fig:`<svg viewBox="0 0 320 112" role="img" aria-label="0 mA is a broken loop, 4 mA is the bottom of the range, 12 mA mid range, 20 mA the top"><line x1="20" y1="44" x2="300" y2="44" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+   <line x1="76" y1="44" x2="300" y2="44" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+   <g text-anchor="middle"><circle cx="20" cy="44" r="7" fill="var(--bad)"/><text x="20" y="24" style="fill:var(--bad);font-weight:700">0 mA</text><text x="20" y="72">Broken</text><text x="20" y="86">loop</text>
+   <circle cx="76" cy="44" r="7" fill="var(--accent)"/><text x="76" y="24" style="fill:var(--accent);font-weight:700">4 mA</text><text x="76" y="72">0%</text><text x="76" y="86">1 V</text>
+   <circle cx="188" cy="44" r="7" fill="var(--accent)"/><text x="188" y="24" style="fill:var(--accent);font-weight:700">12 mA</text><text x="188" y="72">50%</text><text x="188" y="86">3 V</text>
+   <circle cx="300" cy="44" r="7" fill="var(--accent)"/><text x="296" y="24" style="fill:var(--accent);font-weight:700">20 mA</text><text x="292" y="72">100%</text><text x="292" y="86">5 V</text></g><text x="160" y="106" text-anchor="middle">Volts are across a 250 Ω input resistor.</text></svg>`},
+ {t:'learn',title:"Inputs, outputs and interposing relays",
+  body:["Most BMS digital inputs expect a volt-free contact: the controller supplies a small wetting voltage and simply looks for the contact closing. Never connect an outside voltage, like a 230 V run signal, straight onto one.",
+   "Digital outputs are usually small relays or triacs with a low rating. To switch a contactor coil, a big load or a different voltage, they drive an interposing relay, and that relay's contact switches the load.",
+   "The same idea isolates systems from each other: a fire alarm or a plant's run status reaches the BMS through a volt-free relay contact, so nothing from one system can get into another."]},
+ ],
+ qs:[
+ {t:'mcq',q:"The controller's AO reads 7.2 V. At the actuator, between terminals 3 (Y) and 1 (G0), you also read 7.2 V, and 24 V AC is there too. The valve isn't moving. Where's the fault?",
+  o:["The actuator itself, or its linkage","The cable between the controller and actuator","The controller's analogue output card","The strategy: the PID loop is set up wrong"],
+  x:"Signal and power both arrive at the actuator, so everything up to its terminals is proven. What's left is the actuator (motor, electronics, a manual override left engaged) or the mechanics (a slipped linkage or a seized valve). Check whether the feedback (wire 5) follows, and whether the spindle actually moves."},
+ {t:'mcq',q:"The AO reads 7.2 V at the controller but 0 V between terminals 3 and 1 at the actuator. What do you suspect?",
+  o:["A broken core or loose terminal","The actuator's motor has burnt out","The controller's output card has failed","The actuator needs re-addressing on the bus"],
+  x:"The signal leaves the controller but never arrives, so it's lost in the wiring: a loose or wrong terminal, a broken core, or a junction box in between. Check continuity of that core with the circuit dead. A failed output card would read wrong at the controller too, and the motor can't affect a voltage arriving on its terminals."},
+ {t:'mcq',q:"A healthy contactor is energised and the motor is running. What do you read across one of its closed main contacts?",
+  o:["About 0 V","230 V","400 V","It depends on the motor's load"],
+  x:"A closed contact is effectively a piece of wire, so there's next to no voltage across it. If you read the full supply across a contact that should be closed, it's open or burnt, even if the contactor looks pulled in."},
+ {t:'mcq',q:"With the circuit isolated, you measure a 230 V contactor's coil between A1 and A2 and the meter shows OL. What does that mean?",
+  o:["The coil is open circuit","The coil is healthy and ready to use again","The coil is shorted and will blow the MCB","You need to re-energise it to read it properly"],
+  x:"OL means overload, or out of range: the meter sees no path at all. A healthy coil reads somewhere from tens to a few hundred ohms, and close to 0 Ω would be a short. Never measure resistance on a live circuit: the reading is meaningless and you can damage the meter."},
+ {t:'mcq',q:"A 4–20 mA pressure transmitter scaled 0–10 bar shows −2.5 bar on the BMS. What's going on?",
+  o:["The loop is broken: it's reading 0 mA","The pressure in the pipe really is a vacuum","The scaling should be set to 0–12.5 bar","The transmitter just needs re-zeroing"],
+  x:"With 4 mA as 0 bar and 20 mA as 10 bar, each mA is 0.625 bar. 0 mA is 4 mA below the bottom: −4 × 0.625 = −2.5 bar. So the loop has no current at all: a broken wire, a blown loop fuse, no supply, or a 2-wire transmitter wired backwards. A good BMS input flags anything below about 3.8 mA as a sensor fault."},
+ {t:'num',q:"A 4–20 mA signal goes through a 250 Ω resistor at the controller input. The transmitter is sending 12 mA. What voltage do you read across the resistor?",ans:3,tol:0.01,unit:'V',
+  x:"V = I × R = 0.012 A × 250 Ω = 3 V. So 4–20 mA gives 1–5 V, with 12 mA (mid range) at 3 V. Measuring across the resistor is a quick way to check the current without breaking into the loop."},
+ {t:'mcq',q:"A new 2-wire 4–20 mA transmitter reads 0 mA. The loop supply is 24 V DC and the wiring is continuous. What do you check first?",
+  o:["The polarity of the two wires","The BMS scaling for that input","The transmitter's range setting","The cable's screen earthing"],
+  x:"A 2-wire transmitter is powered by the loop itself and has a protection diode, so wired backwards it simply draws no current. Swap the two wires. Scaling or range settings would give a wrong value, not 0 mA, and screen earthing affects noise rather than whether any current flows."},
+ {t:'mcq',q:"An electrician wants to wire a pump's 230 V run signal straight onto a BMS digital input to show it's running. What do you tell them?",
+  o:["Use a volt-free contact or relay","Fine, as long as it's on the same phase","Fine, the input has a fuse to protect it","Only if the BMS input is set up as analogue"],
+  x:"BMS digital inputs expect a volt-free contact and supply their own small wetting voltage. 230 V on that input will destroy the input card, and it puts mains into low-voltage wiring that isn't rated or segregated for it. Use an auxiliary contact on the pump contactor, or an interposing relay with a 230 V coil."},
+ {t:'mcq',q:"A BMS digital output is rated 24 V AC, 2 A. You need it to start a fan through a contactor with a 230 V coil. How?",
+  o:["Drive a relay that switches the coil","Wire the 230 V coil straight onto the output","Use two outputs in parallel to get more current","Change the contactor's coil to a 24 V DC one"],
+  x:"The DO switches a 24 V relay coil, and that relay's contact (rated for 230 V) switches the contactor coil. This keeps mains off the controller's output and inside the panel's 230 V wiring. A 24 V AC coil contactor driven directly could also work if the output's rating covers it, but 24 V DC wouldn't match a 24 V AC output."},
+ {t:'mcq',q:"A 10k NTC room sensor reads −40 °C and shows a sensor fault. With the sensor disconnected, its cores read OL at the panel. What's next?",
+  o:["Check the sensor's terminals, then the sensor","Replace the controller's universal input card","Change the input over to a PT1000 curve","Add an offset of +60 K in the BMS to cancel it"],
+  x:"An NTC's resistance rises as it gets colder, so an open circuit looks like extreme cold. OL from the panel means the path is broken somewhere along the cable or at the sensor. Go to the sensor: check its terminals, then measure the sensor element itself (about 10 kΩ at 25 °C). An offset would only hide the fault."},
+ {t:'mcq',q:"A screened cable carries a 0–10 V signal. The screen is earthed at both ends, and the reading is noisy. What's the usual fix?",
+  o:["Earth the screen at one end only","Earth the screen at both ends and mid-way too","Remove the screen from the cable altogether","Run the signal in the 230 V cable instead"],
+  x:"With both ends earthed, any difference in earth voltage between the two places drives current along the screen, which couples noise into the signal. Earthing one end (normally the panel end) lets the screen shield without carrying current. Always follow the manufacturer's instructions for comms cables, which can differ."},
+ {t:'order',q:"An actuator isn't following its signal. Put the checks in order.",
+  items:["Check the AO value at the controller","Measure Y to G0 at the actuator terminals","Check 24 V AC (G to G0) at the actuator","Watch the feedback and the spindle move","Check the linkage and manual override"],
+  x:"Work from the controller outwards. Each reading proves one more piece, so by the end the fault can only be in what's left. Checking the mechanics last avoids taking an actuator off a valve when the real fault was a loose terminal."},
+ ]}},
+};
+const PNL_EXPERT={
+pwr:[{t:'mcq',q:"A 24 V AC field outstation and its actuators are 120 m from the panel transformer. The valves misbehave only when several drive together. What's the best fix?",o:["A local, fused transformer by the outstation","A bigger fuse on the panel's main transformer","Turning the actuators' signals down to 0–5 V","Swapping G and G0 over at the far end"],x:"Long runs mean voltage drop under load. A local transformer removes the drop, but if it shares G0 with anything fed from the panel, it must be in phase, with its own secondary fuse."}],
+pwf:[{t:'mcq',q:"A frost thermostat's volt-free contact feeds a BMS input and is also hardwired to stop the fan. The BMS shows 'Frost' but the fan still runs. Where do you look?",o:["The hardwired stop circuit","The BMS input's alarm delay setting","The frost stat's setpoint on its dial","The BMS graphic's alarm colour settings"],x:"The BMS input proves the contact opened. The hardwired interlock is a separate circuit, so the fault is in that path: a bridged or wrongly wired contact, or a relay that didn't drop out."}],
+};
+// fuller explanations for the existing pre-commissioning & 24 V questions
+const PRE_X=[
+ "With the G0s linked, both transformers share a 0 V point. In phase, both G terminals swing up and down together, so you read about 0 V between them. Out of phase, one is at +24 V while the other is at −24 V, so you read about 48 V. Isolate one transformer and swap its two secondary leads, then measure again. A failed transformer would give about 24 V, not 48 V.",
+ "An insulation resistance tester puts 500 V DC (sometimes more) on the cables. Controllers, VSDs, active sensors and comms cards are built for 24 V or less and will be destroyed. Disconnect them, or test only the cables with both ends lifted, and reconnect and check afterwards. Switching outputs to Hand does nothing to protect them.",
+ "You prove the tester on a known live source before and after testing the circuit. If the tester failed in between (a broken lead or flat battery), the second proving catches it, so you never trust a false 'dead'. Getting the permit and locking off come first so nobody can re-energise it while you work.",
+ "If the tester failed during the test, a live circuit would look dead. Proving it again on a known live source shows it was working the whole time. It isn't about paperwork, and the lock-off is what stops the circuit coming back on.",
+ "A relay's coil and its contacts are often on completely different circuits. The coil might be fed by the BMS's 24 V while the contacts switch a 230 V supply from somewhere else entirely. Isolating the coil doesn't make the contacts safe, so prove them dead separately. An LED only shows the coil's state.",
+ "The actuator links the two transformers through its G0 and the controller's G0. If the transformers are out of phase, there's 48 V between them, and it drives a big current through the actuator's internal reference and the controller's output: the fuse blows. Swapped signal wires or a jammed valve wouldn't blow a 24 V fuse on connection.",
+ "The controller measures and drives the 0–10 V signal against its own G0. If the actuator's G0 isn't connected to it, the signal has no common reference: it floats, so the valve hunts, sits in the wrong place or ignores you. The fuse stopped blowing, but you've traded a visible fault for a hidden one. Fix the phasing instead.",
+ "Dead tests (continuity, polarity, insulation resistance and checking terminations against the drawings) catch wiring mistakes while nothing can be damaged and nobody can get a shock. Downloads, valve strokes and trends all need power and come later.",
+];
+Object.values(PNL_UNITS).forEach(({after,u})=>{if(UNITS.some(x=>x.id===u.id))return;const i=UNITS.findIndex(x=>x.id===after);UNITS.splice(i<0?UNITS.length:i+1,0,u)});
+Object.assign(EXPERT,PNL_EXPERT);
+(()=>{const p=UNITS.find(x=>x.id==='pre');if(p)PRE_X.forEach((x,i)=>{if(p.qs[i])p.qs[i].x=x})})();
+[["G / G0","The two 24 V AC secondary terminals: G is the 24 V side, G0 the 0 V common. G0 is the reference for 0–10 V signals.","PWR"],
+ ["VA rating","A transformer's capacity in volt-amps. Add up every load's VA and leave a margin.","PWR"],
+ ["Interposing relay","A relay driven by a BMS output whose contact switches a bigger or different-voltage load.","PWF"],
+ ["Volt-free contact","A plain switch contact with no voltage of its own. The receiving device supplies the voltage.","PWF"],
+ ["4–20 mA","Current loop signal: 4 mA is 0%, 20 mA is 100%, 0 mA means a broken loop.","PWF"],
+ ["OL","What a meter shows when the reading is out of range: on resistance, an open circuit.","PWF"]
+].forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
+if(typeof UNIT_TRACK!=='undefined'){UNIT_TRACK.pwr='both';UNIT_TRACK.pwf='both'}
+
 const EXTRA_QS2={
 rly:[
  {t:'mcq',q:"You're replacing an old 8-pin octal plug-in relay. Can you assume terminal 14 is the NO contact?",o:["No: octal relays number pins 1–8; check the diagram on the case","Yes: every relay uses 11, 12 and 14","Yes, as long as the coil is 24 V AC","No: octal relays have no NO contacts at all"],x:"11-12-14 numbering is for DIN and IEC relays. Octal and 11-pin relays use sequential pins."},
