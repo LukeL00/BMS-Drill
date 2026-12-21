@@ -1,5 +1,4 @@
 <!doctype html><html><head><meta charset=utf8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>BMS Drill</title>
 <meta name="theme-color" content="#0a7a62">
 <meta name="description" content="Bite-sized BMS lessons, drills, simulators and calculators.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -9,9 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BMS Drill">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>BMS Drill</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-</head><body>
 <style>
 /* Layout: one phone-width column; units hang off a riser pipe down the left like a schematic */
 :root{
@@ -385,6 +384,15 @@ html.big .trend text,html.big .fig text{font-size:11px}
 /* results */
 .result{display:grid;gap:18px;text-align:center;padding-top:40px}
 .result h1{font-size:44px;color:var(--accent)}
+.result.out h1{color:var(--bad)}
+.result p{margin:0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 6px;background:var(--surface)}
+.tile .v{font-family:var(--f-display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .k{font-size:11px}
+.tile.a .v{color:var(--accent)} .tile.b .v{color:var(--amber)}
+.stack{display:grid;gap:12px}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:28px}
 .dmm{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#14201b;color:#9ff5c6;border-radius:14px;padding:12px 14px;margin:10px 0;font-family:var(--f-mono)}
 .dmm .mono{color:#9ff5c6;opacity:.8;font-size:11px}
 .dmm-v{font-size:34px;font-weight:700;letter-spacing:.03em;line-height:1.1}
@@ -460,18 +468,77 @@ details.route summary .tbar{grid-column:1/-1}
 details.route .rname{font-weight:700}
 details.route summary .mono{color:var(--muted);font-size:11px}
 details.route[open] summary{margin-bottom:10px}
-.result.out h1{color:var(--bad)}
-.result p{margin:0;color:var(--muted)}
-<canvas id="fx-canvas" aria-hidden="true"></canvas>
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{border:2px solid var(--line);border-radius:12px;padding:12px 6px;background:var(--surface)}
-.tile .v{font-family:var(--f-display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-.tile .k{font-size:11px}
-.tile.a .v{color:var(--accent)} .tile.b .v{color:var(--amber)}
-.stack{display:grid;gap:12px}
-.note{font-size:12px;color:var(--muted);text-align:center;margin-top:28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.today{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;margin-bottom:14px}
+.today h2{font-size:26px}
+.today .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.today .btn.wide{padding:16px 20px;font-size:16px}
+.tsub{margin:0;font-size:14px;color:var(--muted)}
+.focus{display:flex;align-items:center;gap:10px}
+.focus .mono{color:var(--muted);font-size:12px}
+.focus select{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.qd{border-top:1px solid var(--line);padding-top:10px}
+.qd summary,.usec summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:32px}
+.qd summary::-webkit-details-marker,.usec summary::-webkit-details-marker{display:none}
+.qd summary span:first-child{font-weight:600;font-size:15px}
+.qd summary .mono,.usec summary .mono{color:var(--muted);font-size:12px}
+.qd summary .mono::after,.usec summary .mono::after{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px);margin-left:10px;transition:transform .15s}
+.qd[open] summary .mono::after,.usec[open] summary .mono::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.qd .quests{border:0;padding:6px 0 0;margin:0;background:none}
+.qd .quests>.goal-row{display:none}
+.rankline{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.rankline span:first-child{color:var(--accent)}
+.upnx{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.upnx .txt{flex:1 1 170px;min-width:0}
+.upnx .mono{color:var(--accent);font-size:11px}
+.upnx h3{font-size:21px;margin-top:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.mode{display:grid;gap:2px;text-align:left;align-content:start;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;padding:11px 13px;min-height:62px}
+.mode b{font-family:var(--f-display);font-size:20px;line-height:1.15}
+.mode span{font-size:13px;color:var(--muted)}
+.mode.hot{border-color:var(--amber)}.mode.hot b{color:var(--amber)}
+.mode.warn{border-color:var(--bad)}.mode.warn b{color:var(--bad)}
+.uh{font-size:26px;margin-bottom:10px}
+.filters .search{margin:0}
+.usec{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px;overflow:hidden}
+.usec summary{padding:12px 14px;font-family:var(--f-display);font-size:21px;font-weight:700}
+.usec summary .mono{font-weight:400;white-space:nowrap}
+.urow{border-top:1px solid var(--line)}
+.uhd{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;color:var(--ink);padding:10px 14px;min-height:48px}
+.utag{font-size:11px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:4px 0;color:var(--muted)}
+.utag.full{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.un{font-size:16px;font-weight:600;line-height:1.25}
+.ust{font-size:11px;color:var(--muted);white-space:nowrap}
+.ust.low{color:var(--amber)}
+.urow.nx .utag{border-color:var(--accent);color:var(--accent)}
+.urow.ex{background:var(--bg)}
+.urow.lk .un{color:var(--muted)}
+.ubd{padding:0 14px 14px 70px;display:grid;gap:10px}
+.ubd p{margin:0;font-size:14px;color:var(--muted)}
+.ubd .acts{flex-wrap:wrap}
+.lkt{color:var(--muted);font-size:12px;align-self:center}
+.corr{display:inline-block;font-family:var(--f-mono);font-size:11px;color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:1px 7px;margin-left:8px;text-transform:none;letter-spacing:0}
+.again{font-weight:600}
+.notebox{max-height:86vh;overflow:auto;width:min(100%,560px)}
+.notebox hr{border:0;border-top:1px solid var(--line);width:100%;margin:14px 0}
+.bpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.bpick button{display:grid;gap:1px;text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;min-height:52px}
+.bpick button.on{border-color:var(--accent);background:var(--accent-soft)}
+.bpick b{font-size:15px}.bpick span{font-size:12px;color:var(--muted)}
+.bctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.bctl .seg button{padding:10px 12px;font-size:13px}
+.bctl .seg button.on.red{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.bctl .seg button.on.blk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dmmfig svg{touch-action:manipulation}
+.dmmfig .lbl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#bench .dmm{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:3;padding:8px 14px}
+#bench .acts{margin-top:10px}
+#bench .panel{margin-top:14px}
+.notebox #nclose{position:sticky;bottom:0}
 </style>
 
+</head><body>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
 <div id="screen"></div>
 
 <script>
@@ -2283,7 +2350,7 @@ const UNITS=[
  learn:[
  {t:'learn',title:"The Trend system",
   body:["Trend Control Systems is a UK BMS manufacturer, now part of Honeywell. You'll find it all over UK commercial buildings, hospitals and universities.",
-   "The controllers are the IQ range. IQ3s are still everywhere on older sites, and the IQ4 is the current mainstream controller: it speaks Trend's own protocol and BACnet (IP and MS/TP). IQeco controllers handle terminal units like fan coils and VAVs.",
+   "The controllers are the IQ range. IQ3s are still everywhere on older sites and there are a huge number of IQ4s, which speak Trend's own protocol and BACnet. The newest generation is IQ5, such as the IQ500, which can run alongside older IQ controllers. IQeco controllers handle terminal units like fan coils and VAVs.",
    "The control logic in an IQ controller is called the strategy, and you edit it in IQSET. Older sites use Trend's 963 supervisor as the head end. IQVision, Trend's newer supervisor, is built on Niagara 4."]},
  {t:'learn',title:"Strategy and modules",
   body:["A Trend strategy is built from numbered modules. Engineers refer to them by letter and number, like \"S3\", \"K12\" or \"L1\", so it helps to know the common ones."],
@@ -3535,6 +3602,15 @@ Object.entries({...LEARN_CORE,...LEARN_CASES}).forEach(([id,l])=>{const u=UNITS.
 const CORE=['pid','bac','fld','ahu','flt','cx'];
 const SECTIONS={pid:'Core skills',air:'Plant',sie:'Manufacturers',drw:'Practical',goat:'On the job'};
 Object.entries(EXTRA_QS).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
+const EXTRA_QS2={
+rly:[
+ {t:'mcq',q:"You're replacing an old 8-pin octal plug-in relay. Can you assume terminal 14 is the NO contact?",o:["No: octal relays number pins 1–8; check the diagram on the case","Yes: every relay uses 11, 12 and 14","Yes, as long as the coil is 24 V AC","No: octal relays have no NO contacts at all"],x:"11-12-14 numbering is for DIN and IEC relays. Octal and 11-pin relays use sequential pins."},
+],
+lthw:[
+ {t:'mcq',q:"Under the UK's HSG274 Legionella guidance, what temperature should stored hot water be kept at?",o:["At least 60 °C","At least 45 °C","At least 50 °C","At least 70 °C"],x:"Store at 60 °C or above; outlets should reach at least 50 °C within a minute (55 °C in healthcare)."},
+],
+};
+Object.entries(EXTRA_QS2).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
 // ===== Commissioning Edition merge: new units, boss fights, glossary =====
 const CX_UNITS={
 log:{after:'net',u:{id:'log',tag:'LOG',name:'Reading control logic',blurb:'Function blocks and wire sheets: AND/OR/NOT, latches, timers, hysteresis and high-select.',
@@ -3591,19 +3667,20 @@ log:{after:'net',u:{id:'log',tag:'LOG',name:'Reading control logic',blurb:'Funct
   o:["A ramp up taking about 60 seconds","80% straight away, as the PID asks","20%, held until the PID settles down","An average of the two, about 50%"],
   x:"The limiter caps the change at 1% each second, so 60% of change takes about a minute."},
  ]}},
-pre:{after:'log',u:{id:'pre',tag:'PRE',name:'Pre-commissioning & 24 V',blurb:'Safe isolation, insulation tests and 24 V AC transformer phasing.',
+pre:{after:'log',u:{id:'pre',tag:'PRE',name:'Pre-commissioning & 24 V',blurb:'Safe isolation, insulation tests and joining 24 V transformers.',
  learn:[
  {t:'learn',title:"Safe isolation and insulation testing",
   body:["Before working on anything: isolate, lock off and tag it. Then prove dead with prove–test–prove: check your tester on a known live source, test the circuit dead on every conductor, then check the tester again. Use a tester and leads that meet GS38.",
    "Check both sides of relays. A relay's coil may be 24 V while its contacts carry a separate 230 V supply that your isolator doesn't kill.",
    "Insulation resistance testing (\"meggering\") puts 500 V DC on the cables. Disconnect controllers, VSDs, active sensors and comms trunks first, or the test voltage can destroy them."]},
- {t:'learn',title:"24 V AC transformer phasing",
-  body:["When two 24 V AC transformers share a common 0 V (G0), for example a panel transformer and a separate field transformer for actuators, they must be in phase.",
-   "Check before connecting anything: link the two G0s and measure between the two 24 V (G) terminals. About 0 V means in phase. About 48 V means they're out of phase, and any device that connects the two will see a short circuit that blows fuses or damages boards.",
-   "To fix it, isolate one transformer and swap its secondary leads, then measure again."],
-  figLbl:'Measuring between the two G terminals',
-  fig:`<svg viewBox="0 0 320 104" role="img" aria-label="In phase reads about 0 volts, out of phase reads about 48 volts"><rect x="8" y="10" width="146" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="81" y="28" text-anchor="middle" style="fill:var(--accent);font-weight:700">In phase</text><text x="81" y="46" text-anchor="middle">G0s linked</text><text x="81" y="62" text-anchor="middle">T1 G to T2 G</text><text x="81" y="82" text-anchor="middle" style="fill:var(--accent);font-weight:700">about 0 V AC</text>
-   <rect x="166" y="10" width="146" height="84" rx="6" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="239" y="28" text-anchor="middle" style="fill:var(--bad);font-weight:700">Out of phase</text><text x="239" y="46" text-anchor="middle">G0s linked</text><text x="239" y="62" text-anchor="middle">T1 G to T2 G</text><text x="239" y="82" text-anchor="middle" style="fill:var(--bad);font-weight:700">about 48 V AC</text></svg>`},
+ {t:'learn',title:"Joining two 24 V transformers",
+  body:["A 0–10 V signal is measured against G0. So if an actuator has its own transformer, its G0 has to be linked to the controller's G0, or the signal has no reference.",
+   "Measure between the two G0s before you link them. About 0 V is what you want. About 24 V means one transformer's earthed leg is landed on G instead of G0: link them and you short that transformer through earth. Swap its secondary leads and measure again. Check each transformer has its own 24 V too, because a dead one also reads 0 V.",
+   "Phase is a separate check. With the G0s linked, G to G reads about 0 V in phase and about 48 V out of phase. Out of phase doesn't blow a fuse by itself, because one link between commons isn't a complete loop. But never join two Gs, and never parallel transformers.",
+   "The other fuse-blower is mixing full-wave and half-wave devices on one transformer and joining their signal 0 Vs. Check each device's wiring instructions."],
+  figLbl:'Before linking: measure G0 to G0',
+  fig:`<svg viewBox="0 0 320 104" role="img" aria-label="Between the two commons, about 0 volts is safe to link and about 24 volts means do not link"><rect x="8" y="10" width="146" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="81" y="30" text-anchor="middle" style="fill:var(--accent);font-weight:700">about 0 V AC</text><text x="81" y="52" text-anchor="middle">T1 G0 to T2 G0</text><text x="81" y="80" text-anchor="middle" style="fill:var(--accent);font-weight:700">OK to link</text>
+   <rect x="166" y="10" width="146" height="84" rx="6" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="239" y="30" text-anchor="middle" style="fill:var(--bad);font-weight:700">about 24 V AC</text><text x="239" y="52" text-anchor="middle">T1 G0 to T2 G0</text><text x="239" y="80" text-anchor="middle" style="fill:var(--bad);font-weight:700">Don't link: swap leads</text></svg>`},
  ],
  qs:[
  {t:'mcq',q:"Two 24 V AC transformers have their G0 terminals linked. You measure 48 V AC between T1's G and T2's G. What does it mean?",
@@ -3739,24 +3816,24 @@ const CX_CASES=[
    e_poor:{end:'poor',read:"Unsafe or dishonest. Never work live, and never fudge a setpoint to get through a witness test."}
   }},
  {id:'x10',title:'24 V fuse blows on a new actuator',par:45,
-  brief:"Commissioning AHU-2. Every time you connect the new 0–10 V heating valve actuator (powered from its own 24 V AC transformer, T2) to the panel (transformer T1), the 24 V fuse blows.",
+  brief:"Commissioning AHU-2. The new 0–10 V heating valve actuator has its own 24 V AC transformer, T2. Every time you link its G0 to the panel's G0 (transformer T1), T2's fuse blows. Both transformers have one leg earthed.",
   start:'n0',
   nodes:{
    n0:{text:"First step?",choices:[
-    {l:"Disconnect the actuator, link the G0s and measure between T1 G and T2 G",to:'ph',t:10},
+    {l:"Leave the link off and measure between the panel's G0 and T2's G0",to:'ph',t:10},
     {l:"Fit a bigger fuse so it stops blowing",to:'e_poor',t:5},
     {l:"Replace the controller's output board",to:'i_ao',t:40},
     {l:"Swap the actuator for a new one",to:'i_act',t:30}]},
    i_ao:{back:true,read:"The new board blows the fuse in exactly the same way. It isn't the controller."},
    i_act:{back:true,read:"The new actuator blows the fuse too."},
-   ph:{read:"Your meter reads 48.2 V AC between T1 G and T2 G. The two transformers are out of phase.",text:"What's the fix?",choices:[
-    {l:"Isolate T2, swap its secondary leads, check for about 0 V between the G terminals",to:'fix',t:15},
-    {l:"Remove the G0 link so the two never meet",to:'i_float',t:10}]},
+   ph:{read:"Your meter reads 24.1 V AC between the two commons, when it should be about 0 V. T2's G0 reads 24 V to earth and its G reads 0 V.",text:"What's the fix?",choices:[
+    {l:"T2's earthed leg is on G: isolate T2, swap its secondary leads, check for about 0 V between the G0s",to:'fix',t:15},
+    {l:"Leave the G0 link off for good",to:'i_float',t:10}]},
    i_float:{back:true,read:"With no shared reference the 0–10 V signal floats, and the valve hunts wildly."},
-   fix:{read:"T1 G to T2 G now reads 0.1 V AC. The actuator connects without blowing the fuse.",text:"How do you finish?",choices:[
+   fix:{read:"G0 to G0 now reads 0.1 V AC. You make the link and the fuse holds.",text:"How do you finish?",choices:[
     {l:"Stroke the valve 0–50–100%, check feedback, and mark up the drawings",to:'e_best',t:15},
     {l:"Leave it powered and move on to the next AHU",to:'e_ok',t:0}]},
-   e_best:{end:'best',read:"Phasing fixed safely, valve stroked and proven, and the as-fitted drawings updated."},
+   e_best:{end:'best',read:"Wiring fault found and fixed safely, valve stroked and proven, and the as-fitted drawings updated."},
    e_ok:{end:'ok',read:"The fuse has stopped blowing, but the valve wasn't stroked and the drawings weren't updated."},
    e_poor:{end:'poor',read:"A bigger fuse on a short circuit melted the actuator wiring and damaged the board."}
   }},
@@ -3787,7 +3864,7 @@ const CX_GLOSS=[
  ["TON / TOF","On-delay timer (input must stay true for the delay) and off-delay timer (output holds on after the input drops).","LOG"],
  ["High-select","A MAX block: passes the largest input, e.g. the greater of cooling and CO₂ demand.","LOG"],
  ["Ramp limiter","Caps how fast a value can change, e.g. a fan speed after start-up.","LOG"],
- ["24 V phasing","Two 24 V AC transformers sharing G0 must be in phase: about 0 V between their G terminals. 48 V means out of phase.","PRE"],
+ ["24 V phasing","Two transformers with linked G0s read about 0 V from G to G in phase, 48 V out of phase. Never join the Gs. Before linking, check G0 to G0 reads about 0 V.","PRE"],
  ["Prove–test–prove","Safe isolation: prove the tester live, test the circuit dead, prove the tester again.","PRE"],
  ["Insulation resistance test","\"Meggering\": 500 V DC on cables to check insulation. Disconnect electronics first.","PRE"],
  ["K-factor","A VAV's flow coefficient. Adjust it to match the balancing engineer's measured airflow.","TAB"],
@@ -3945,7 +4022,7 @@ pwr:{after:'pre',u:{id:'pwr',tag:'PWR',name:'Panel power: 230 V, 24 V & 0 V',blu
    "Small transformers read high with little load: 26–28 V AC off-load is normal. Measure under load, at the far device, to know what it's really getting."]},
  {t:'learn',title:"G, G0 and why polarity matters on AC",
   body:["You'd think AC has no polarity, but on BMS kit it does. Most 24 V AC controllers and actuators use G0 as the reference for their 0–10 V signals, and many rectify the AC internally against G0.",
-   "So G0 must be common between a controller and the actuators it drives, and G and G0 must never be swapped on one device. Swapped, the actuator's internal rectifier and the controller's output end up shorting the 24 V through the signal wiring. Fuses blow, outputs die, or the valve misbehaves.",
+   "So G0 must be common between a controller and the actuators it drives, and G and G0 must never be swapped on one device. Swapped, the actuator's common terminal sits at 24 V. If that terminal is also wired to the controller's 0 V you've made a dead short, and if it isn't, 24 V AC can reach the controller's output. Fuses blow, outputs die, or the valve misbehaves.",
    "Most panels bond the 0 V side to earth at one point only (check the drawings and manufacturer's guidance). A second earth point creates an earth loop, which can put noise or offsets on analogue signals."]},
  ],
  qs:[
@@ -4051,13 +4128,13 @@ pwf:[{t:'mcq',q:"A frost thermostat's volt-free contact feeds a BMS input and is
 };
 // fuller explanations for the existing pre-commissioning & 24 V questions
 const PRE_X=[
- "With the G0s linked, both transformers share a 0 V point. In phase, both G terminals swing up and down together, so you read about 0 V between them. Out of phase, one is at +24 V while the other is at −24 V, so you read about 48 V. Isolate one transformer and swap its two secondary leads, then measure again. A failed transformer would give about 24 V, not 48 V.",
+ "",
  "An insulation resistance tester puts 500 V DC (sometimes more) on the cables. Controllers, VSDs, active sensors and comms cards are built for 24 V or less and will be destroyed. Disconnect them, or test only the cables with both ends lifted, and reconnect and check afterwards. Switching outputs to Hand does nothing to protect them.",
  "You prove the tester on a known live source before and after testing the circuit. If the tester failed in between (a broken lead or flat battery), the second proving catches it, so you never trust a false 'dead'. Getting the permit and locking off come first so nobody can re-energise it while you work.",
  "If the tester failed during the test, a live circuit would look dead. Proving it again on a known live source shows it was working the whole time. It isn't about paperwork, and the lock-off is what stops the circuit coming back on.",
  "A relay's coil and its contacts are often on completely different circuits. The coil might be fed by the BMS's 24 V while the contacts switch a 230 V supply from somewhere else entirely. Isolating the coil doesn't make the contacts safe, so prove them dead separately. An LED only shows the coil's state.",
- "The actuator links the two transformers through its G0 and the controller's G0. If the transformers are out of phase, there's 48 V between them, and it drives a big current through the actuator's internal reference and the controller's output: the fuse blows. Swapped signal wires or a jammed valve wouldn't blow a 24 V fuse on connection.",
- "The controller measures and drives the 0–10 V signal against its own G0. If the actuator's G0 isn't connected to it, the signal has no common reference: it floats, so the valve hunts, sits in the wrong place or ignores you. The fuse stopped blowing, but you've traded a visible fault for a hidden one. Fix the phasing instead.",
+ "",
+ "",
  "Dead tests (continuity, polarity, insulation resistance and checking terminations against the drawings) catch wiring mistakes while nothing can be damaged and nobody can get a shock. Downloads, valve strokes and trends all need power and come later.",
 ];
 Object.values(PNL_UNITS).forEach(({after,u})=>{if(UNITS.some(x=>x.id===u.id))return;const i=UNITS.findIndex(x=>x.id===after);UNITS.splice(i<0?UNITS.length:i+1,0,u)});
@@ -4072,23 +4149,204 @@ Object.assign(EXPERT,PNL_EXPERT);
 ].forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
 if(typeof UNIT_TRACK!=='undefined'){UNIT_TRACK.pwr='both';UNIT_TRACK.pwf='both'}
 
-const EXTRA_QS2={
-rly:[
- {t:'mcq',q:"You're replacing an old 8-pin octal plug-in relay. Can you assume terminal 14 is the NO contact?",o:["No: octal relays number pins 1–8; check the diagram on the case","Yes: every relay uses 11, 12 and 14","Yes, as long as the coil is 24 V AC","No: octal relays have no NO contacts at all"],x:"11-12-14 numbering is for DIN and IEC relays. Octal and 11-pin relays use sequential pins."},
-],
-lthw:[
- {t:'mcq',q:"Under the UK's HSG274 Legionella guidance, what temperature should stored hot water be kept at?",o:["At least 60 °C","At least 45 °C","At least 50 °C","At least 70 °C"],x:"Store at 60 °C or above; outlets should reach at least 50 °C within a minute (55 °C in healthcare)."},
-],
+// ===== Panel fault bench: circuits you can meter. One solver drives the tool and the Read-the-voltages unit =====
+const BT=(x,y,s,o)=>DW.t(x,y,s,o);
+const benchBox=(x,y,w,h,l,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${c||'var(--line)'}" stroke-dasharray="5 4"/>`+BT(x+w/2,y+h-6,l,{a:'middle',s:9,c:c||'var(--muted)',b:1});
+const benchFuse=(x,y,l)=>`<rect x="${x}" y="${y-6}" width="26" height="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>`+DW.ln(x,y,x+26,y)+BT(x+13,y+18,l,{a:'middle',s:9,c:'var(--ink)',b:1});
+const benchTx=(x,y,l,side)=>`<circle cx="${x}" cy="${y-9}" r="12" fill="none" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${x}" cy="${y+9}" r="12" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`+BT(x+(side||1)*17,y+3,l,{a:side===-1?'end':'start',s:10,c:'var(--ink)',b:1});
+const BENCH={
+valve:{name:'0–10 V valve',title:'Heating valve on 24 V AC',vb:'0 0 360 282',dev:'Valve',
+ ctl:{key:'cmd',label:'BMS command',opts:[[0,'0%'],[50,'50%'],[100,'100%']],def:50},ranges:['V AC','V DC'],
+ brief:"The heating valve isn't doing what the BMS asks. The actuator runs on 24 V AC with a 0–10 V signal and position feedback.",
+ svg:(()=>{const s=[benchBox(4,22,166,254,'PANEL'),benchBox(232,22,124,254,'VALVE ACTUATOR')];
+  s.push(benchTx(24,90,'T1'),DW.ln(24,69,24,62),DW.ln(24,62,82,62),benchFuse(82,62,'F4'),DW.ln(108,62,254,62));
+  s.push(DW.ln(24,111,24,118),DW.ln(24,118,254,118));
+  s.push(`<rect x="12" y="140" width="76" height="110" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>`,BT(50,198,'Controller',{a:'middle',s:10,c:'var(--accent)',b:1}),BT(50,210,'0 V = G0',{a:'middle',s:9}));
+  s.push(BT(84,158,'AO1',{a:'end',s:9,b:1}),BT(84,240,'AI1',{a:'end',s:9,b:1}),DW.ln(88,166,254,166),DW.ln(88,228,254,228),DW.ln(66,118,66,140));
+  s.push(BT(150,54,'X4:1',{a:'middle',s:9}),BT(150,110,'X4:2',{a:'middle',s:9}),BT(150,158,'X4:3',{a:'middle',s:9}),BT(150,220,'X4:4',{a:'middle',s:9}));
+  s.push(BT(268,66,'2  ~ G',{s:10,c:'var(--ink)'}),BT(268,122,'1  ⊥ G0',{s:10,c:'var(--ink)'}),BT(268,170,'3  Y signal',{s:10,c:'var(--ink)'}),BT(268,232,'5  U feedback',{s:10,c:'var(--ink)'}));
+  s.push(BT(201,40,'field cable',{a:'middle',s:9}));return s.join('')})(),
+ tps:[['TX','T1 output, before F4',56,62],['X41','X4:1 (G)',150,62],['X42','X4:2 (G0)',150,118],['AO','AO1 at the controller',100,166],['X43','X4:3 (Y)',150,166],['AI','AI1 at the controller',100,228],['X44','X4:4 (U)',150,228],['A2','Actuator 2 (G)',254,62],['A1','Actuator 1 (G0)',254,118],['A3','Actuator 3 (Y)',254,166],['A5','Actuator 5 (U)',254,228]],
+ start:['A2','A1'],
+ faults:[
+  ['fuse','Fuse F4 blown',"24 V at T1's output but nothing at X4:1, so it's lost across F4. Before fitting a new fuse, find out why it blew: check for a short or G and G0 swapped."],
+  ['g','Break in the G core (X4:1 to actuator 2)',"24 V between X4:1 and X4:2, but 0 V between actuator 2 and 1. With the black probe on X4:2, actuator 2 reads 0 V and X4:1 reads 24 V: the live core is broken."],
+  ['g0','Break in the G0 core (X4:2 to actuator 1)',"0 V between actuator 2 and 1, so it looks like no supply. But with the black probe on X4:2, both actuator terminals read 24 V. Live gets there and through the actuator, but can't get back. 24 V across a wire that should be one piece means it's broken."],
+  ['y','Break in the signal core (X4:3 to actuator 3)',"The supply is fine. The command volts are there at X4:3 but 0 V at actuator 3, on the V DC range. The signal is lost in the field cable."],
+  ['ao','Controller output AO1 dead',"The supply is fine and the BMS shows a command, but AO1 reads 0 V DC at the controller's own terminals. Lift the wire and check again to rule out a short pulling it down before you blame the controller."],
+  ['act','Actuator failed or stuck',"24 V AC and the right signal both arrive at the actuator terminals, and it still doesn't move. Everything before it is proven. Check the manual override and the linkage before you replace it."],
+  ['fb','Break in the feedback core (actuator 5 to X4:4)',"The valve follows the command and actuator 5 gives the right volts, but X4:4 reads 0 V. The valve is fine: only the BMS's view of it is wrong."],
+  ['lv','Volt drop: cable too small for the load',"24 V at X4 but only about 17 V between actuator 2 and 1, and each core is dropping about 4 V. That's a cable that's too thin or too long for the load."]],
+ solve(st){const f=st.fault,y=st.cmd/10,v={},Z={ac:0,dc:0};const s=(k,ac,dc)=>v[k]={ac,dc:dc||0};
+  s('TX',24.4);s('X41',f==='fuse'?0:24.4);s('X42',0);
+  s('A2',f==='fuse'||f==='g'?0:f==='lv'?20.6:24.4);s('A1',f==='g0'?24.4:f==='lv'?3.8:0);
+  const ao=f==='ao'?0:y;s('AO',0,ao);s('X43',0,ao);
+  const pw=!['fuse','g','g0','lv'].includes(f);s('A3',f==='g0'?0:f==='lv'?0:0,f==='y'?0:ao);
+  const pos=!pw||f==='act'?0:f==='y'||f==='ao'?0:st.cmd;
+  const u=pw?pos/10:0;s('A5',f==='g0'?24.4:f==='lv'?3.8:0,u);const back=f==='fb'?0:u;s('X44',0,back);s('AI',0,back);
+  return {v,pills:[['BMS command '+st.cmd+'%',1],['BMS feedback '+Math.round(back*10)+'%',Math.round(back*10)===st.cmd],['Spindle '+pos+'% open',pos===st.cmd]],float:f==='g0'?['A1','A5']:[]}},
+ hint:"Check power first, on V AC, at the actuator between 2 and 1. If it's missing, put the black probe on X4:2 and work back along each wire. If power is good, switch to V DC and follow the signal from AO1 to actuator 3."},
+loop:{name:'4–20 mA loop',title:'Pressure transmitter, 2-wire loop',vb:'0 0 360 282',dev:'Transmitter',
+ ranges:['V AC','V DC'],
+ brief:"The gauge on the pipe reads 6.0 bar, but the BMS shows something else. The transmitter is 2-wire, 0–10 bar, powered by its own 24 V DC loop.",
+ svg:(()=>{const s=[benchBox(4,22,176,254,'PANEL'),benchBox(232,22,124,254,'PIPEWORK')];
+  s.push(`<rect x="12" y="44" width="34" height="86" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>`,BT(29,80,'PSU',{a:'middle',s:9,c:'var(--ink)',b:1}),BT(29,92,'24 V',{a:'middle',s:9}),BT(29,103,'DC',{a:'middle',s:9}));
+  s.push(BT(40,60,'+',{a:'end',c:'var(--ink)',b:1}),BT(40,124,'−',{a:'end',c:'var(--ink)',b:1}),DW.ln(46,56,88,56),benchFuse(88,56,'F7'),DW.ln(114,56,254,56));
+  s.push(DW.ln(118,166,254,166),DW.ln(118,166,118,180),`<rect x="110" y="180" width="16" height="34" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>`,BT(130,200,'250 Ω',{s:9,c:'var(--ink)'}),DW.ln(118,214,118,240),DW.ln(118,240,29,240),DW.ln(29,240,29,130));
+  s.push(`<rect x="66" y="150" width="108" height="104" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.4"/>`,BT(82,196,'BMS',{a:'middle',s:9,c:'var(--accent)',b:1}),BT(82,207,'AI2',{a:'middle',s:9,c:'var(--accent)',b:1}));
+  s.push(BT(160,48,'X5:1',{a:'middle',s:9}),BT(194,158,'X5:2',{a:'middle',s:9}),DW.ln(254,56,290,56),DW.ln(290,56,290,84),`<circle cx="290" cy="111" r="27" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>`,BT(290,115,'PT',{a:'middle',s:12,c:'var(--ink)',b:1}),DW.ln(290,138,290,166),DW.ln(254,166,290,166));
+  s.push(BT(264,48,'+',{c:'var(--ink)',b:1}),BT(264,182,'−',{c:'var(--ink)',b:1}),BT(294,214,'Gauge: 6.0 bar',{a:'middle',s:10,c:'var(--ink)',b:1}),BT(294,228,'(reads true)',{a:'middle',s:9}),BT(207,40,'field cable',{a:'middle',s:9}));return s.join('')})(),
+ tps:[['P','PSU +',66,56],['X51','X5:1',160,56],['TP','Transmitter +',254,56],['TM','Transmitter −',254,166],['X52','X5:2 (AI2)',194,166],['V0','0 V (PSU −)',50,240]],
+ start:['X52','V0'],
+ faults:[
+  ['fuse','Fuse F7 blown',"24 V at PSU + but 0 V at X5:1. The supply is lost across F7, so the loop is dead at 0 mA."],
+  ['sup','Break in the supply core (X5:1 to transmitter +)',"24 V at X5:1 but 0 V at transmitter +. Nothing is getting to the transmitter."],
+  ['ret','Break in the return core (transmitter − to X5:2)',"Both transmitter terminals read 24 V to 0 V, and there's 0 V across the transmitter itself. Volts get through it but no current flows, because the way back is broken."],
+  ['rev','The two field cores are reversed at the transmitter',"Transmitter + to − reads about −24 V. The minus sign is the clue: it's wired backwards, so its protection diode blocks the loop."],
+  ['tx','Transmitter failed (open circuit)',"A full +24 V sits across the transmitter the right way round, and still no current flows. The supply and both cores are proven, so it's the transmitter."],
+  ['scale','BMS input scaled wrong (0–16 bar, not 0–10)',"3.4 V across 250 Ω is 13.6 mA, and (13.6 − 4) ÷ 16 = 60% of range. On a 0–10 bar transmitter that's 6 bar: correct. The electrics are fine, so the BMS is turning 60% into the wrong number."],
+  ['iso','Isolating valve shut under the transmitter',"1.0 V across 250 Ω is 4 mA: a healthy loop saying 0 bar. It isn't an electrical fault. The transmitter can't feel the pipe pressure, so look for a shut isolating cock."]],
+ solve(st){const f=st.fault,v={},s=(k,dc)=>v[k]={ac:0,dc};
+  const mA=['fuse','sup','ret','rev','tx'].includes(f)?0:f==='iso'?4:13.6,r=mA*.25;
+  s('V0',0);s('P',24);s('X51',f==='fuse'?0:24);s('X52',r);
+  if(f==='rev'){s('TP',0);s('TM',24)}else{s('TP',f==='fuse'||f==='sup'?0:24);s('TM',f==='ret'?24:r)}
+  const bar=(mA-4)/16*(f==='scale'?16:10);
+  return {v,pills:[['Gauge 6.0 bar',1],['BMS '+bar.toFixed(1).replace('-','−')+' bar',Math.abs(bar-6)<.05]],float:[]}},
+ hint:"Use V DC. Measure X5:2 to 0 V first: divide by 250 Ω to get the loop current. If it's 0 V, there's no current, so follow 24 V from PSU + round the loop, then measure across the transmitter, + to −."},
+commons:{name:'Two transformers',title:'Is it safe to link the commons?',vb:'0 0 360 250',dev:'',
+ ranges:['V AC','V DC'],
+ brief:"T1 feeds the controller and T2 feeds a remote actuator. For the 0–10 V signal to work, the two G0s need linking. The link isn't made yet. Measure first, then decide.",
+ svg:(()=>{const s=[benchBox(4,22,160,180,'PANEL'),benchBox(196,22,160,180,'FIELD BOX')];
+  s.push(benchTx(30,98,'T1'),DW.ln(30,77,30,62),DW.ln(30,62,134,62),DW.ln(30,119,30,140),DW.ln(30,140,134,140));
+  s.push(benchTx(330,98,'T2',-1),DW.ln(330,77,330,62),DW.ln(330,62,226,62),DW.ln(330,119,330,140),DW.ln(330,140,226,140));
+  s.push(BT(134,50,'T1 G',{a:'middle',s:10,c:'var(--ink)',b:1}),BT(134,160,'T1 G0',{a:'middle',s:10,c:'var(--ink)',b:1}),BT(226,50,'T2 G',{a:'middle',s:10,c:'var(--ink)',b:1}),BT(226,160,'T2 G0',{a:'middle',s:10,c:'var(--ink)',b:1}));
+  s.push(DW.ln(140,140,220,140,{d:'4 4',c:'var(--amber)',w:2}),BT(180,132,'link?',{a:'middle',s:10,c:'var(--amber)',b:1}));
+  s.push(DW.ln(166,222,194,222,{w:2}),DW.ln(171,227,189,227,{w:2}),DW.ln(176,232,184,232,{w:2}),DW.ln(180,214,180,222),BT(200,228,'Earth',{s:10,c:'var(--ink)'}));
+  s.push(BT(84,186,'one leg earthed',{a:'middle',s:9}),BT(276,186,'one leg earthed',{a:'middle',s:9}));return s.join('')})(),
+ tps:[['G1','T1 G',134,62],['C1','T1 G0',134,140],['G2','T2 G',226,62],['C2','T2 G0',226,140],['E','Earth',180,210]],
+ start:['C1','C2'],
+ faults:[
+  ['ok','Safe to link, and in phase',"About 0 V between the G0s, 24 V across each transformer, and about 0 V from G to G. Both commons are the earthed leg and the transformers are in phase."],
+  ['phase','Safe to link, but out of phase: never join the Gs',"About 0 V between the G0s, so the link is safe. But G to G reads about 48 V, so the transformers are out of phase. One link between commons can't carry fault current, but joining the two Gs as well would."],
+  ['swap',"Don't link: T2's earthed leg is on its G terminal","24 V between the two G0s. T2 G reads 0 V to earth and T2 G0 reads 24 V, so its leads are the wrong way round. Link them now and you'd short T2 through earth. Swap its secondary leads first."],
+  ['dead','T2 has no output',"0 V between the G0s looks fine, but there's also 0 V across T2 itself. Always check each transformer has its own 24 V before you trust a 0 V reading between them."]],
+ solve(st){const f=st.fault,v={},s=(k,ac)=>v[k]={ac,dc:0};s('E',0);s('C1',0);s('G1',24.5);
+  s('G2',f==='ok'?24.3:f==='phase'?-24.3:0);s('C2',f==='swap'?24.3:0);return {v,pills:[],float:[]}},
+ hint:"Use V AC. Check each transformer has 24 V of its own, then G0 to G0, then each terminal to earth, then G to G."},
 };
-Object.entries(EXTRA_QS2).forEach(([id,qs])=>{const u=UNITS.find(x=>x.id===id);if(u&&u.qs)u.qs.push(...qs)});
+Object.values(BENCH).forEach(c=>{c.tp={};c.tps.forEach(([id,lbl,x,y])=>c.tp[id]={id,lbl,x,y})});
+function benchRead(c,st){
+  const r=c.solve(st),a=r.v[st.red],b=r.v[st.blk],ac=st.range==='V AC';
+  const same=st.red===st.blk,val=ac?Math.abs(a.ac-b.ac):a.dc-b.dc;let note='';
+  if(!same&&!ac&&r.float.includes(st.red)!==r.float.includes(st.blk)&&Math.abs(a.ac-b.ac)>5)return {...r,txt:'jumps about',note:"There's AC between these two points, so a V DC reading won't settle. Try V AC."};
+  if(!same&&Math.abs(val)<.05&&Math.abs(ac?a.dc-b.dc:a.ac-b.ac)>.05)note=ac?'Nothing on V AC. This could still be a DC point: check your range.':'Nothing on V DC. This could still be an AC point: check your range.';
+  return {...r,val,txt:(val<-.049?'−':'')+Math.abs(val).toFixed(1),note};
+}
+function benchDone(circ,id){S.bench=S.bench||{};const a=S.bench[circ]||(S.bench[circ]=[]);if(a.includes(id))return false;a.push(id);award(10);save();return true}
+const benchCount=k=>((S.bench||{})[k]||[]).length;
+function toolBench(el){
+  let k=S.benchLast&&(BENCH[S.benchLast]||S.benchLast==='fan')?S.benchLast:'valve';
+  const tot={fan:DMM_FAULTS.length};Object.entries(BENCH).forEach(([x,c])=>tot[x]=c.faults.length);
+  const names={fan:'230 V fan start'};Object.entries(BENCH).forEach(([x,c])=>names[x]=c.name);
+  const order=['valve','loop','commons','fan'];
+  const shell=()=>{el.innerHTML=`<h2 class="ttl">Fault bench</h2><p class="tdesc">Pick a circuit. One fault is hidden in it each time: find it with the meter. +10 XP for each new fault you find.</p>
+    <div class="bpick" role="group" aria-label="Circuit">${order.map(x=>`<button data-bk="${x}" class="${x===k?'on':''}" aria-pressed="${x===k}"><b>${names[x]}</b><span>${benchCount(x)} of ${tot[x]} found</span></button>`).join('')}</div><div id="bench"></div>`;
+    el.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{k=b.dataset.bk;S.benchLast=k;saveLocal();shell()});
+    const box=$('#bench');if(k==='fan'){toolDMM(box);return}run(box,BENCH[k])};
+  const run=(box,c)=>{
+    const pickF=not=>{const got=(S.bench||{})[k]||[],left=c.faults.filter(f=>!got.includes(f[0])&&f[0]!==not),pool=left.length?left:c.faults.filter(f=>f[0]!==not);return pool[Math.floor(Math.random()*pool.length)][0]};
+    let st;const fresh=not=>{st={fault:pickF(not),cmd:c.ctl?c.ctl.def:0,red:c.start[0],blk:c.start[1],range:'V AC',probe:'red',moves:0,tries:0,sel:'',over:false,msg:''}};fresh();
+    const order2=shuffle(c.faults.slice());
+    const draw=()=>{const r=benchRead(c,st);
+      const tps=c.tps.map(([id,lbl,x,y])=>{const R=st.red===id,B=st.blk===id;return `<g class="tp" data-tp="${id}" role="button" tabindex="0" aria-label="Test point ${esc(lbl)}"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle cx="${x}" cy="${y}" r="${R||B?8:5.5}" fill="${R?'var(--bad)':B?'var(--ink)':'var(--amber)'}" stroke="var(--surface)" stroke-width="1.5"/></g>`}).join('');
+      box.innerHTML=`<p class="tdesc">${c.brief}</p>
+       <div class="dmm"><div class="dmm-l"><span class="mono">Red: ${esc(c.tp[st.red].lbl)}<br>Black: ${esc(c.tp[st.blk].lbl)}</span><div class="dmm-v">${r.txt} <small>${st.range}</small></div></div><div class="dmm-r mono">Readings<b>${st.moves}</b></div></div>
+       ${r.note?`<p class="tdesc">${r.note}</p>`:''}
+       <div class="bctl"><div class="seg" role="group" aria-label="Probe to move"><button data-pr="red" class="${st.probe==='red'?'on red':''}">Red probe</button><button data-pr="blk" class="${st.probe==='blk'?'on blk':''}">Black probe</button></div>
+        <div class="seg" role="group" aria-label="Meter range">${c.ranges.map(x=>`<button data-rg="${x}" class="${st.range===x?'on':''}">${x}</button>`).join('')}</div></div>
+       <figure class="fig dmmfig"><div class="lbl"><b>${c.title}</b><button class="link" id="dz">Zoom</button></div><svg viewBox="${c.vb}">${c.svg}${tps}</svg></figure>
+       ${r.pills.length?`<div class="dmm-stat">${r.pills.map(([t,ok])=>`<span class="pill ${ok?'ok':'off'}">${t}</span>`).join('')}</div>`:''}
+       ${c.ctl?`<div class="bctl"><span class="mono">${c.ctl.label}</span><div class="seg">${c.ctl.opts.map(([v,l])=>`<button data-cmd="${v}" class="${st.cmd===v?'on':''}">${l}</button>`).join('')}</div></div>`:''}
+       <label class="fld"><span class="mono">Your diagnosis</span><select id="dg"><option value="">Choose…</option>${order2.map(f=>`<option value="${f[0]}" ${st.sel===f[0]?'selected':''}>${esc(f[1])}</option>`).join('')}</select></label>
+       <div class="acts"><button class="btn primary" id="dchk" ${st.over?'disabled':''}>Check</button><button class="btn ghost" id="dnew">New fault</button></div><div id="dres">${st.msg}</div>`;
+      box.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{st.probe=b.dataset.pr;draw()});
+      box.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{st.range=b.dataset.rg;sfx('tick');draw()});
+      box.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{st.cmd=+b.dataset.cmd;sfx('tick');draw()});
+      box.querySelectorAll('[data-tp]').forEach(g=>{const go=()=>{const p=st.probe==='red'?'red':'blk';if(st[p]!==g.dataset.tp){st[p]=g.dataset.tp;st.moves++;sfx('tick')}draw()};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+      $('#dz').onclick=()=>openZoom(box.querySelector('.dmmfig svg').outerHTML);
+      $('#dg').onchange=e=>{st.sel=e.target.value};
+      $('#dnew').onclick=()=>{fresh(st.fault);draw()};
+      $('#dchk').onclick=()=>{if(!st.sel){toast('Choose a diagnosis first.');return}
+        const real=c.faults.find(f=>f[0]===st.fault);
+        if(st.sel===st.fault){st.over=true;const nw=benchDone(k,st.fault);sfx('good',3);FX.sparks(innerWidth/2,innerHeight*.6,true);
+          st.msg=`<section class="panel"><p class="verdict v-good">Right, in ${st.moves} reading${st.moves===1?'':'s'}.${nw?' +10 XP.':''}</p><p><b>${esc(real[1])}.</b> ${esc(real[2])}</p></section>`}
+        else{st.tries++;sfx('bad');st.msg=`<section class="panel"><p class="verdict v-bad">Not that one.</p><p>${esc(c.hint)}</p>${st.tries>=2?'<button class="btn ghost small" id="dshow">Show me the answer</button>':''}</section>`}
+        const y=scrollY;draw();scrollTo(0,y);el.querySelectorAll('[data-bk]').forEach(b=>{b.querySelector('span').textContent=benchCount(b.dataset.bk)+' of '+tot[b.dataset.bk]+' found'});const m=$('#dres');if(m)m.scrollIntoView({block:'nearest'})};
+      if($('#dshow'))$('#dshow').onclick=()=>{const real=c.faults.find(f=>f[0]===st.fault);st.over=true;st.msg=`<section class="panel"><p class="verdict v-warn">${esc(real[1])}</p><p>${esc(real[2])}</p><p>Set the probes yourself now and see those readings.</p></section>`;draw()};
+    };draw()};
+  shell();
+}
+// figure with readings written on it, taken straight from the solver
+function benchFig(k,st,ref,show){const c=BENCH[k],r=c.solve(st),b=r.v[ref];
+  const tag=(id,rg,dy)=>{const t=c.tp[id],n=r.v[id],val=rg==='AC'?Math.abs(n.ac-b.ac):n.dc-b.dc,s=(val<-.049?'−':'')+Math.abs(val).toFixed(1),y=t.y+(dy||12);
+    return `<circle cx="${t.x}" cy="${t.y}" r="4" fill="var(--amber)" stroke="var(--surface)"/><rect x="${t.x-20}" y="${y}" width="40" height="15" rx="4" fill="#14201b"/>`+`<text x="${t.x}" y="${y+11}" text-anchor="middle" style="fill:#9ff5c6;font-weight:700;font-size:10px">${s}</text>`};
+  const p=c.tp[ref];
+  return c.svg+show.map(x=>tag(...x)).join('')+`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"/>`}
+const VSP={fuse:{id:'fuse',label:'Fuse F4',x:78,y:48,w:34,h:36},g:{id:'g',label:'G core, X4:1 to actuator 2',x:174,y:48,w:54,h:28},g0:{id:'g0',label:'G0 core, X4:2 to actuator 1',x:174,y:104,w:54,h:28},y:{id:'y',label:'Signal core, X4:3 to actuator 3',x:174,y:152,w:54,h:28},fb:{id:'fb',label:'Feedback core, actuator 5 to X4:4',x:174,y:214,w:54,h:28},ao:{id:'ao',label:'Controller output AO1',x:10,y:142,w:78,h:36},act:{id:'act',label:'The actuator',x:275,y:140,w:79,h:112}};
+const LSP={fuse:{id:'fuse',label:'Fuse F7',x:84,y:42,w:34,h:36},sup:{id:'sup',label:'Supply core, X5:1 to transmitter +',x:182,y:42,w:48,h:28},ret:{id:'ret',label:'Return core, transmitter − to X5:2',x:206,y:152,w:36,h:28},tx:{id:'tx',label:'The transmitter',x:260,y:82,w:60,h:58},ai:{id:'ai',label:'BMS input',x:68,y:182,w:36,h:36}};
+const vq=(fault,q,x,cmd)=>{const st={fault,cmd:cmd==null?50:cmd};return {t:'tap',q,vb:BENCH.valve.vb,x,ans:fault,spots:Object.values(VSP),
+  svg:benchFig('valve',st,'X42',[['TX','AC',-20],['X41','AC'],['A2','AC'],['A1','AC'],['AO','DC'],['X43','DC'],['A3','DC'],['A5',fault==='g0'?'AC':'DC'],['X44','DC']])}};
+const lq=(fault,q,x)=>({t:'tap',q,vb:BENCH.loop.vb,x,ans:fault,spots:Object.values(LSP),svg:benchFig('loop',{fault},'V0',[['P','DC'],['X51','DC'],['TP','DC'],['TM','DC',14],['X52','DC']])});
+const cfig=f=>`<svg viewBox="${BENCH.commons.vb}">${benchFig('commons',{fault:f},'E',[['G1','AC',6],['C1','AC',26],['G2','AC',6],['C2','AC',26]])}</svg>`;
+const VLT={id:'vlt',tag:'VLT',name:'Read the voltages, find the fault',blurb:'Real circuits with the meter readings written on. Work out what has failed, then try the fault bench in Tools.',
+ learn:[
+ {t:'learn',title:"Two readings that find most faults",
+  body:["Volts to ground: put the black probe on the 0 V side (N, G0 or 0 V) and leave it there. Walk the red probe along the circuit from the supply. Where the voltage disappears, the break is between the last good point and this one.",
+   "Volts across: put one probe each side of a single item. About 0 V across a wire, fuse or closed contact means it's fine. Full supply voltage across it means it's open, as long as the rest of the circuit is complete.",
+   "Those are the same test seen from two sides. A good conductor drops nothing. A break takes all of the voltage."]},
+ {t:'learn',title:"The broken 0 V that looks like no supply",
+  body:["If the live core breaks, the load has nothing on either terminal. If the 0 V core breaks instead, the load has 24 V on both terminals, because it comes in on the live and passes through the load, but can't get back.",
+   "Measured across the load, both faults read 0 V. That's why so many people chase a dead supply that isn't dead.",
+   "So when a device reads 0 V across its supply terminals, move the black probe back to the panel's 0 V and measure each terminal again. Both dead: the live is broken. Both live: the 0 V is broken."],
+  figLbl:'0 V across the load either way',
+  fig:`<svg viewBox="0 0 320 112" role="img" aria-label="Broken live: both load terminals read 0 volts. Broken 0 V core: both load terminals read 24 volts.">
+   <g text-anchor="middle"><text x="80" y="14" style="fill:var(--ink);font-weight:700">Broken live</text><text x="240" y="14" style="fill:var(--ink);font-weight:700">Broken 0 V</text></g>
+   ${[0,160].map((o,i)=>`<path d="${i?`M${o+12} 36H${o+112}V50M${o+112} 74V88H${o+60}M${o+44} 88H${o+12}`:`M${o+12} 36H${o+44}M${o+60} 36H${o+112}V50M${o+112} 74V88H${o+12}`}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><rect x="${o+100}" y="50" width="24" height="24" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/><text x="${o+52}" y="${i?92:40}" text-anchor="middle" style="fill:var(--bad);font-weight:700;font-size:13px">×</text><text x="${o+8}" y="30">24 V</text><text x="${o+8}" y="104">0 V</text><text x="${o+130}" y="46" style="fill:var(--accent);font-weight:700">${i?'24':'0'}</text><text x="${o+130}" y="84" style="fill:var(--accent);font-weight:700">${i?'24':'0'}</text>`).join('')}</svg>`},
+ ],
+ qs:[
+ vq('y',"The BMS commands 50% and the valve stays shut. All readings are to X4:2 (black dot): AC on the supply, DC on the signals. Tap what has failed.","5.0 V leaves AO1 and reaches X4:3, but actuator 3 has 0 V. The supply is good at both actuator terminals. So the signal core between X4:3 and the actuator is broken or loose. The actuator can't be blamed: it's being told 0%."),
+ vq('fuse',"The valve is dead. Readings are to X4:2 (black dot). Tap what has failed.","24.4 V before F4 and nothing after it. The fuse has blown. Find out why before you replace it: a short in the field cable or swapped G and G0 will blow the next one too."),
+ vq('g0',"The valve is dead, and measuring across actuator terminals 2 and 1 gives 0 V. With the black probe moved to X4:2 you get these readings. Tap what has failed.","Both actuator terminals are sitting at 24 V, so the live is arriving and passing through the actuator. It just can't get back to X4:2: the G0 core is broken. If you'd only measured across the actuator, you'd have called it a dead supply."),
+ vq('act',"The BMS commands 50% and the valve doesn't move. Readings are to X4:2 (black dot). Tap what has failed.","24 V AC and 5.0 V DC both arrive at the actuator. Everything before it is proven good, so the fault is the actuator or its linkage. Check the manual override and coupling before you order a new one."),
+ vq('ao',"The BMS graphic shows the valve commanded to 50%, but it's shut. Readings are to X4:2 (black dot). Tap where the fault is.","The supply is fine, but the controller's own terminal reads 0 V when it should be 5 V. The problem starts there: a failed output, a point set up as the wrong type, or an override. Lift the wire and measure again to rule out a short pulling it down."),
+ vq('fb',"The valve has moved to 50% and heats properly, but the BMS shows 0% feedback and a 'valve not following' alarm. Tap what has failed.","Actuator 5 gives 5.0 V but X4:4 has 0 V, so the feedback core is broken. The valve is doing its job. The BMS just can't see it."),
+ vq('g',"The valve is dead. Readings are to X4:2 (black dot). Tap what has failed.","24.4 V at X4:1 but nothing at actuator 2, and actuator 1 is at 0 V as it should be. The live core is broken between them. Compare it with a broken G0, where both actuator terminals would read 24 V."),
+ lq('ret',"The BMS shows −2.5 bar on a 0–10 bar loop. Readings are V DC to 0 V (black dot). Tap what has failed.","Both sides of the transmitter sit at 24 V, so the supply gets there and through it. X5:2 has 0 V, so no current is getting back to the BMS input. The return core is broken."),
+ lq('tx',"Another loop showing −2.5 bar. Readings are V DC to 0 V (black dot). Tap what has failed.","24 V at transmitter + and 0 V at transmitter −: the whole supply is across the transmitter and no current flows. The fuse and supply core have clearly delivered 24 V. If the return core were broken, transmitter − would read 24 V instead. So the transmitter has failed open."),
+ {t:'num',q:"On a healthy 4–20 mA loop you read 3.4 V across the 250 Ω input resistor. What's the loop current?",ans:13.6,tol:0.1,unit:'mA',x:"I = V ÷ R = 3.4 ÷ 250 = 0.0136 A, which is 13.6 mA. As a percentage of range: (13.6 − 4) ÷ 16 = 60%."},
+ {t:'mcq',q:"You want to link T1 G0 to T2 G0. These are the readings to earth. What should you do?",fig:cfig('swap'),o:["Swap T2's secondary leads first","Link them, because both have 24 V","Fit a bigger fuse to T2, then link","Link T1 G to T2 G0 instead"],x:"T2 G0 is at 24 V to earth, and T2 G is at 0 V. T2's earthed leg is on the wrong terminal. Linking the G0s would connect T2's live leg to earth and short it out. Swap its secondary leads, check about 0 V between the two G0s, then link."},
+ {t:'mcq',q:"T1 and T2 both read 24 V from G to G0, and 0 V between the G0s. Between the two Gs you read 48 V. Can you link the G0s?",o:["Yes, but never join the two Gs","No, 48 V will blow both fuses","Yes, and join the Gs as well","No, one transformer has failed"],x:"0 V between the commons means it's safe to link them. 48 V between the Gs means the transformers are out of phase, but a single link between commons doesn't make a complete loop, so no fault current flows. Join the Gs as well and you'd have a loop with 48 V driving it."},
+ ]};
+(()=>{if(UNITS.some(u=>u.id==='vlt'))return;const i=UNITS.findIndex(u=>u.id==='pwf');UNITS.splice(i+1,0,VLT);UNIT_TRACK.vlt='both';
+ const add=(id,q)=>{const u=UNITS.find(x=>x.id===id);if(u)u.qs.push(q)};
+ add('pwr',{t:'mcq',q:"One transformer feeds a full-wave rectified controller and a half-wave rectified sensor, and their signal 0 Vs are joined. What can happen?",o:["A diode shorts the supply every half cycle","The sensor simply reads at half its true scale","The controller runs warm but works normally","Nothing: the rectifier type doesn't matter"],x:"In a half-wave device, signal 0 V is the same wire as G0. In a full-wave device it isn't: there's a diode between them. Join the two 0 Vs and that diode ends up straight across the transformer for half of every cycle. Fuses blow or boards fail. Check the wiring instructions, and give full-wave devices their own transformer if in doubt."});
+ add('pre',{t:'mcq',q:"You're about to link the G0s of two 24 V transformers and read 0.1 V AC between them. What else should you check first?",o:["That each one really has 24 V of its own","That the two Gs also read 0 V to earth","That the 230 V supplies are one MCB","Nothing: 0 V always means it's safe"],x:"A dead transformer also gives 0 V between the commons. Check 24 V across each one first, so you know the 0 V reading means something."});
+ add('trd',{t:'mcq',q:"You're adding a Trend IQ500 to a site full of IQ3s and IQ4s. How does it join their Trend network?",o:["In Compatibility Mode, acting like an IQ4","Only through a BACnet MS/TP router","It can't: every IQ4 must be replaced","By loading an IQ3 strategy file onto it"],x:"An IQ500 on firmware 1.10 or later can run in IQ5 Mode or Compatibility Mode. In Compatibility Mode it talks to older IQ controllers as if it were an IQ4, but some IQ5-only features aren't available."});
+})();
+[["Volts to ground","Meter method: leave black on 0 V and walk red along the circuit. Where the voltage disappears, the break is just before.","VLT"],
+ ["Volts across","Meter method: one probe each side of one item. About 0 V means closed or intact; full supply means open.","VLT"],
+ ["Half-wave / full-wave","Two ways devices turn 24 V AC into DC. Don't join their signal 0 Vs on one shared transformer.","PWR"],
+ ["IQ5","Trend's newest controller generation, e.g. IQ500 and IQ528. Works with older IQs in Compatibility Mode.","TRD"]
+].forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
+
 const QMAP={},UMAP={};
 UNITS.forEach(u=>{UMAP[u.id]=u;
   if(u.scenarios){u.qs=[];u.scenarios.forEach(s=>s.steps.forEach((q,k)=>{q.id=s.id+'-'+k;q.scen=s;u.qs.push(q)}))}
   else if(u.cases){u.qs=[]}
   else u.qs.forEach((q,i)=>{q.id=u.id+'-'+i});
-  u.qs.forEach(q=>{q.unit=u.id;QMAP[q.id]=q});
+  u.qs.forEach(q=>{q.uid=u.id;QMAP[q.id]=q});
   u.expert=EXPERT[u.id]||null;
-  if(u.expert)u.expert.forEach((q,i)=>{q.id=u.id+'-x'+i;q.unit=u.id;q.isExpert=true;QMAP[q.id]=q});
+  if(u.expert)u.expert.forEach((q,i)=>{q.id=u.id+'-x'+i;q.uid=u.id;q.isExpert=true;QMAP[q.id]=q});
 });
 // balanced answer options (correct answer first; shuffled at runtime)
 const OPTS={
@@ -4250,6 +4508,123 @@ const OPTS={
 'c3-1':["The room's over capacity; report it","Retune the VAV loop to push harder","Recalibrate the CO₂ sensor","Raise the CO₂ setpoint to 1,500 ppm"],
 };
 Object.entries(OPTS).forEach(([id,o])=>{if(QMAP[id])QMAP[id].o=o});
+// ===== Dec 2026 audit: corrected questions and better balanced options (runs after OPTS) =====
+const CORRECTED={
+'pre-0':{o:["The two transformers are out of phase","They're in phase and correctly wired","One of the two transformers has failed","That's normal on a three-phase panel"],
+ x:"With the G0s linked, two transformers in phase read about 0 V between their G terminals. Out of phase, one swings to +24 V while the other swings to −24 V, so you read about 48 V. A dead transformer would give about 24 V. Out of phase isn't a fault current by itself, because one link between the commons isn't a complete loop. The danger is anything that touches both Gs, so never join or parallel them. Swapping one transformer's secondary leads fixes the phase, but check the earthed leg still ends up on G0."},
+'pre-1':{x:"An insulation resistance tester puts 500 V DC or more on the cables. Controllers, active sensors, comms cards and a drive's electronics aren't built for that and can be destroyed. Disconnect them, or test only the cables with both ends lifted, then reconnect and check. Switching outputs to Hand does nothing to protect them."},
+'pre-5':{q:"An actuator has its own 24 V transformer, T2. Both T1 (in the panel) and T2 have one leg earthed. The moment you link the actuator's G0 to the panel's G0, T2's fuse blows. Most likely cause?",
+ o:["T2's earthed leg is landed as G, not G0","The transformers are 180° out of phase","The 0–10 V signal wires are swapped","The actuator's stroke time is set wrong"],
+ x:"T2's G0 terminal is really its live leg. Linking it to the panel's earthed G0 joins T2's live leg to earth, and T2's other leg is already earthed, so T2 is shorted through earth. Out of phase is the tempting answer, but a single link between two commons can't carry fault current: current needs a complete loop. Here, earth is the second connection that completes it. Swap T2's secondary leads and measure between the commons again before linking."},
+'pre-6':{q:"An actuator has its own 24 V transformer, and nobody has linked its G0 to the controller's G0. What problem does that cause?",
+ x:"The controller drives the 0–10 V signal against its own G0. Without a common reference, the actuator can't tell what the voltage is relative to, so the valve hunts, sits in the wrong place or ignores you. Measure between the two G0s first. If it's about 0 V, link them."},
+'pre-x0':{q:"Before linking the G0s of two 24 V AC transformers, you measure between the two G0 terminals and read 24 V AC. What do you do?",
+ o:["Swap one's secondary leads, then remeasure","Link them: 24 V is the normal reading","Fit a larger fuse and then link them","Leave them unlinked and carry on"],
+ x:"Two commons should read about 0 V to each other. 24 V says one transformer's earthed leg is on its G terminal, so linking the G0s would short it. Isolate it, swap the leads, and expect about 0 V. Leaving them unlinked gives the 0–10 V signal no reference."},
+'pwr-1':{q:"An actuator shares the controller's transformer, but its G and G0 wires are swapped. Its common terminal is also wired back to the controller's signal 0 V. What happens?",
+ o:["G is shorted to G0, so the fuse blows","Nothing: AC has no polarity to get wrong","The actuator just runs the opposite way","The valve strokes at half its normal speed"],
+ x:"The actuator's common terminal now has G on it, and the signal 0 V wire takes that straight back to G0: a dead short. If the common wire weren't there, you'd have no fuse blowing but 24 V AC on the controller's analogue output, which can damage it. Direction is set by a switch on the actuator, not by the supply wires."},
+'pwr-4':{x:"5.5 V is lost in the cable when the load is highest. Many actuators need 24 V ±20%, so the minimum is about 19.2 V and you're just under it. They may stall or misreport. Fix it with a bigger cable, a shorter run, splitting the load across cables, or a local transformer near the actuators. Always measure under load: with nothing driving, the far end looks fine."},
+'pwr-10':{x:"Working one circuit at a time means a fault shows up on the circuit you just switched. Checking each 24 V secondary before the controllers go on (right voltage, earthed leg on G0, and about 0 V between any commons you're going to link) protects the most expensive parts."},
+'pwr-11':{o:["They're in phase with each other","They're out of phase and need swapping","One transformer has no output at all","The G0 link must come off straight away"],
+ x:"About 0 V between the G terminals, with the G0s linked, means both transformers swing up and down together. About 48 V would mean out of phase, and about 24 V would mean one has no output. In phase is good practice, but still don't join the Gs: keep each transformer feeding its own fused loads."},
+'pwr-x0':{x:"Long runs mean volt drop under load. A local transformer with its own fuse removes it. If its actuators still take a 0–10 V signal from the panel, link its G0 to the panel's G0, after checking you read about 0 V between the two."},
+'pwf-9':{q:"A 10k NTC room sensor input reads −40 °C and shows a sensor fault. You lift its two cores out of the panel terminals, measure across them, and the meter shows OL. What's next?",
+ x:"An NTC's resistance rises as it gets colder, so an open circuit looks like extreme cold. OL across the field cores clears the controller: the break is in the cable or at the sensor. Go to the sensor, check its terminals, then measure the element itself (about 10 kΩ at 25 °C). An offset would only hide the fault."},
+'net-x1':{q:"The supervisor can't see one floor's BACnet/IP controllers. The supervisor's subnet has a BBMD but the floor's subnet doesn't, and IT won't allow one there. What else would work?",
+ o:["Register those controllers as foreign devices","Give every controller the same IP address","Switch the whole floor to Modbus TCP","Turn off the router between the subnets"],
+ x:"A foreign device registers itself with a BBMD on another subnet, which then forwards broadcasts to and from it. It has to be the devices on the subnet without a BBMD that register, and they have to support it."},
+'wir-x3':{q:"A 3-wire 0–10 V actuator is 200 m away on thin cable, and its supply current returns along the same 0 V core as the signal. Why does it see the wrong signal voltage?",
+ o:["Supply current shifts the 0 V reference","0–10 V signals can't travel past 50 m","The signal core picks up BACnet traffic","The controller's output has run out of power"],
+ x:"The signal itself draws almost no current, so it hardly drops. The supply current is what drops volts along the shared 0 V core, so the actuator's 0 V isn't the controller's 0 V any more. Use a bigger core, a separate signal 0 V, a local supply, or 4–20 mA."},
+'trd-8':{q:"Which is Trend's newest generation of controller?",o:["IQ5","IQ4","IQ3","963"],
+ x:"IQ5 is the current generation, such as the IQ500 and IQ528. IQ4s are on a huge number of sites, so you'll work on both. The 963 is a supervisor, not a controller."},
+};
+Object.entries(CORRECTED).forEach(([id,f])=>{if(QMAP[id])Object.assign(QMAP[id],f)});
+// options where the right answer stood out by being the longest: [right answer, {index: replacement wrong answer}]
+const REBAL={
+'beam-x2':["Too little primary air means little induction",{1:"The beams have to defrost every morning",2:"The condensation sensors latch on overnight"}],
+'bst-10':["Tank water temperature: it should stay under 20 °C",{1:"Discharge pressure, logged once every second",3:"How many times the high-level alarm comes in"}],
+'bst-2':["Measures the pressure the pumps hold"],
+'bst-4':["So tiny draws don't start a pump"],
+'bst-5':["The vessel has lost its charge",{2:"The break tank has overflowed"}],
+'bst-7':["The tank's float or fill valve"],
+'bst-8':["The mains float valve isn't shutting off"],
+'bst-x1':["Water pressure gives a false reading"],
+'bst-x2':["Demand is too high, or a strainer is blocked",{1:"The vessel's pre-charge has been set too high",3:"The pressure transmitter is reading a bit high"}],
+'bst-x3':["Water sits and warms: Legionella risk"],
+'c1-1':["Chilled water to AHU-2's coil"],
+'c2-2':["Cold fill pressure, and air vented"],
+'c3-0':["Driving up to its ventilation max",{1:"Sitting at its minimum airflow"}],
+'c4-0':["The relay: coil volts, and has it pulled in"],
+'c4-1':["Find out why it was removed, then refit"],
+'chg-0':["The loop was tuned more aggressively",{1:"The supply setpoint was raised by 2 K",2:"The AHU's time schedule was changed"}],
+'chg-1':["The heating start time moved later"],
+'chg-2':["Compensation was overridden to 80 °C"],
+'chg-3':["The coil is getting less cooling"],
+'chg-4':["One zone never stops sending requests"],
+'crac-x2':["Hot exhaust gets back to server inlets",{1:"The racks lose their earth bonding path",2:"The CRACs drop to a lower fan speed"}],
+'crac-x3':["Saves energy and adds free cooling"],
+'cx-x0':["Trip it and watch the full response"],
+'cx-x2':["Actuator direction or scaling reversed",{1:"The COV increment is set far too small",3:"A time schedule is overriding the valve"}],
+'dam-x0':["It can push smoke somewhere else",{1:"It isn't: it only saves some energy"}],
+'dam-x1':["Check the actuator, its power and switch"],
+'drw-11':["Sheet 4, column 5",{1:"Sheet 23, column 24"}],
+'drw-x0':["Between F2 and A1: S1 Auto, K10 or wiring"],
+'drw-x1':["It proves the contactor, not the fan"],
+'dry1-x3':["It drops a little",{1:"It rises a little"}],
+'dry2-x2':["Check the bypass really isolates the coil",{1:"Run the fans at their minimum speed again",2:"Lower the leaving fluid temperature setpoint"}],
+'dt-x3':["Water is just going round a bypass",{1:"The boiler plant is badly oversized"}],
+'goat-2':["How the zone's CO₂ is combined",{1:"The Schneider master setpoint"}],
+'goat-x2':["It clashes with a device's IP",{1:"The PX loses its site licence"}],
+'goat-x3':["Recheck the airflow and record it",{1:"Restart the Schneider controller"}],
+'hru-x1':["High humidity reading, or stuck switch",{1:"The summer bypass has been left open",3:"The frost protection has been turned off"}],
+'hru-x3':["The airflows stay balanced"],
+'lthw-x2':["Compensate the flow and fix bypasses"],
+'mod-x2':["No valid replies: framing or CRC errors",{1:"Values that are all one register out of place"}],
+'mtr-11':["No: M-Bus doesn't care about polarity"],
+'mtr-13':["Address, baud, parity and A/B polarity"],
+'mtr-8':["The L2 CT is reversed",{1:"The L2 voltage fuse has blown"}],
+'mtr-9':["The CT ratio is set wrong"],
+'mtr-x1':["Its CT is paired with another phase"],
+'n4-x2':["Comms work, but the point is set up wrong",{2:"Someone has put manual overrides on them all"}],
+'net-x2':["Report it now so it comes offline",{1:"Change the password and leave it as is"}],
+'nrg-2':["The overnight load is very high"],
+'pid-x1':["Process gain changes with the load"],
+'pid-x2':["Integral wound down at 0% output"],
+'pmp-5':["Boilers need a minimum flow",{1:"To keep the BMS trends recording"}],
+'prs-x2':["The vessel isolated and drained",{1:"The system at full temperature"}],
+'rly-10':["No: they may switch 230 V from another supply"],
+'rly-15':["No: octal pins are numbered 1 to 8"],
+'rly-3':["Wrong coil voltage, or AC on a DC coil"],
+'rly-7':["Its own NO contact, across the button"],
+'rly-x1':["Nothing, and nobody finds out"],
+'rly-x2':["The Auto path",{1:"The contactor's coil"}],
+'rly-x3':["The load won't switch off",{1:"The load never switches on"}],
+'sie-0':["Desigo XWP",{1:"ABT Site (current)"}],
+'sie-8':["Release the operator's command"],
+'sie-x2':["You overwrite the site's changes",{1:"The DXR2 switches to MS/TP comms"}],
+'sip-0':["Passing meter data to the BMS"],
+'sip-1':["Shows devices as Trend controllers"],
+'sip-10':["Its address, comms settings and wiring",{1:"The vIQ node address on the Trend LAN",2:"The Trend supervisor's alarm routing setup"}],
+'sip-11':["Comms trouble: they must be unique"],
+'sip-6':["The PSU can supply all the slices"],
+'sip-7':["A ready-made map of a meter's points"],
+'sip-8':["Put your laptop on its default subnet"],
+'sip-9':["The Trend side: vIQ setup or mapping",{1:"The meter's Modbus address and parity"}],
+'sip-x0':["No: it takes about 60 unit loads",{1:"Yes: M-Bus has no limit on devices"}],
+'sip-x3':["On the vIQ or BIC side of the SIP",{1:"In the meter's own pulse settings"}],
+'trd-0':["An adjustable value",{1:"A scaled sensor input"}],
+'trd-x0':["The download overwrote it"],
+'vrf-x1':["Alarm, and the designed safety steps",{1:"That indoor unit switches over to heating"}],
+'vsd-x0':["A skip frequency",{1:"A shorter ramp time"}],
+'vsd-x2':["It trips or goes to its set loss speed",{1:"It runs at full speed until it's reset"}],
+'wir-14':["The data is split across two pairs"],
+'wir-15':["When two signals mustn't mix"],
+'wir-16':["At the controller end only"],
+};
+Object.entries(REBAL).forEach(([id,[a,d]])=>{const q=QMAP[id];if(!q||!q.o)return;q.o=[a,...q.o.slice(1)];if(d)Object.entries(d).forEach(([i,t])=>{q.o[+i]=t})});
+
 
 // ---------- state & sync ----------
 const KEY='bms-drill-v1',GOAL=30,LESSON_N=6,TYPES=['AI','AO','DI','DO'],MOCK_N=20,MOCK_MIN=15;
@@ -4261,7 +4636,7 @@ const def=()=>({xp:0,dayXp:0,day:today(),streak:0,lastDay:null,sound:true,units:
  {id:'s1',q:'PX applies a 3 K deadband split evenly around a 22 °C master setpoint. Where do heating and cooling start?',a:'Heating below 20.5 °C, cooling above 23.5 °C',wrong:['Heating below 19 °C, cooling above 25 °C','Heating below 22 °C, cooling above 25 °C','Heating below 21 °C, cooling above 23 °C'],x:'Half of the 3 K deadband each side: 22 ± 1.5 K.'},
  {id:'s2',q:'Several CO₂ sensors feed one zone VAV. Which way of combining them protects the worst room?',a:'Use the highest reading',wrong:['Average all of the sensors','Use the lowest reading','Use the first sensor only'],x:'Averaging hides one packed meeting room among empty desks.'}],ts:0});
 let S=def();
-function load(o){S=Object.assign(def(),o||{});if(S.day!==today()){S.day=today();S.dayXp=0}if(S.lastDay&&S.lastDay!==today()&&S.lastDay!==yday())S.streak=0}
+function load(o){S=Object.assign(def(),o||{});if(!S.fixDec26){S.fixDec26=1;['pre-0','pre-5','pre-6','pre-x0','pwr-1','pwr-11','net-x1','wir-x3'].forEach(id=>{if(S.seen[id]){S.srs[id]={b:0,due:today()};if(!S.review.includes(id))S.review.push(id)}})}if(S.day!==today()){S.day=today();S.dayXp=0}if(S.lastDay&&S.lastDay!==today()&&S.lastDay!==yday())S.streak=0}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){load(null)}
 let DOC=null,SAMPLE=null,SYNC='local',pushT=null,pushing=false,dirty=false;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -4397,81 +4772,124 @@ function nextIdx(){
   for(let i=0;i<UNITS.length;i++)if(unlocked(i)&&inTrack(UNITS[i])&&doneOf(UNITS[i].id)<3)return i;
   return -1;
 }
-function home(){
-  const pct=Math.min(100,S.dayXp/GOAL*100);
-  const due=dueIds(),nd=nextDue(),anySeen=Object.keys(S.seen).length>0;
-  const best=S.mock.length?Math.max(...S.mock.map(m=>Math.round(m.s/m.n*100))):null;
-  const bc=bossCase(),bcr=S.cases[bc.id];
-  let h=header()+rankStrip()+`<div id="tops">${goalHTML()+questsHTML()}</div>
-   <div class="dash">
-    <section class="dcard light"><div class="mono">Lightning round</div><h3>60 seconds</h3>
-     <p>As many as you can, against the clock. Combos multiply your XP.${S.lightBest?' Best: '+S.lightBest+' right.':''}</p>
-     <button class="btn gold small" id="light">Play</button></section>
-    <section class="dcard"><div class="mono">Daily review</div><h3>${due.length?due.length+' due':anySeen?'All caught up':'Nothing yet'}</h3>
-     <p>${due.length?'Questions come back just before you\'d forget them.':anySeen?(nd?'Next ones due '+niceDate(nd)+'.':'Keep doing lessons.'):'Questions you answer come back here when they\'re due.'}</p>
-     ${due.length?`<button class="btn primary small" data-go="daily">Review ${Math.min(due.length,12)}</button>`:''}</section>
-    <section class="dcard"><div class="mono">Mock test</div><h3>${MOCK_N} questions</h3>
-     <p>${MOCK_MIN} minutes, mixed topics, no feedback until the end.${best!=null?' Best: '+best+'%.':''}</p>
-     <button class="btn ghost small" data-go="mock">Start test</button></section>
-    <section class="dcard"><div class="mono">2-minute drill</div><h3>3 questions</h3>
-     <p>Two from your review, one you haven't seen. For the train.</p>
-     <button class="btn ghost small" data-go="quick">Go</button></section>
-    <section class="dcard boss"><div class="mono">This week's boss fight</div><h3>${esc(bc.title)}</h3>
-     <p>${bcr&&bcr.best?'Best so far: '+{best:'fixed and proven',ok:'fixed, not proven',poor:'wrong call'}[bcr.best]+'. ':''}A long call-out across more than one system. New one every Monday.</p>
-     <button class="btn ghost small exp" id="boss">Take it on</button></section>
-   </div>`;
-  if(S.marks.length)h+=`<section class="alarm saved"><div class="txt"><div class="mono">Saved for later · ${S.marks.length}</div>
-   <p>Questions you starred to come back to.</p></div><button class="btn ghost small" data-go="marked">Practise</button></section>`;
-  if(S.review.length)h+=`<section class="alarm"><div class="txt"><div class="mono">Alarm list · ${S.review.length} unacknowledged</div>
-   <p>Questions you got wrong. Review them to clear the alarms.</p></div>
-   <button class="btn danger small" data-go="review">Review</button></section>`;
-  const nx=nextIdx();
-  h+=`<div class="filters"><div class="routes" role="group" aria-label="Your route"><span class="mono">Route</span>${Object.entries(TRACKS).map(([k,l])=>`<button class="rchip${(S.track||'both')===k?' on':''}" data-route="${k}" aria-pressed="${(S.track||'both')===k}">${l}</button>`).join('')}</div><div class="chips" role="group" aria-label="Show section">${['All',...Object.values(SECTIONS)].map(c=>`<button class="chipf${FILT.sec===c?' on':''}" data-sec="${c}" aria-pressed="${FILT.sec===c}">${c}</button>`).join('')}</div>
-   <label class="search"><span class="mono">Find a unit</span><input id="usearch" type="search" autocomplete="off" placeholder="e.g. Modbus, VSD, Trend, chiller" value="${esc(FILT.q)}"></label></div><div id="pathwrap"></div>`;
-  h+=`<p class="note" id="sync">${SYNCTXT[SYNC]}</p>`;
-  scr.innerHTML=h;bindHeader();
-  scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
-  $('#boss').onclick=()=>start('boss',{cid:bc.id});
-  $('#light').onclick=()=>start('lightning');bindQuests();
-  scr.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{FILT.sec=b.dataset.sec;scr.querySelectorAll('[data-sec]').forEach(x=>{const on=x.dataset.sec===FILT.sec;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nx,false)});
-  $('#usearch').oninput=e=>{FILT.q=e.target.value;drawPath(nx,false)};
-  scr.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{S.track=b.dataset.route;save();scr.querySelectorAll('[data-route]').forEach(x=>{const on=x.dataset.route===S.track;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nextIdx(),false)});
-  drawPath(nx,true);
+// ---------- today's session ----------
+const FOCUS={panel:{n:'Panels & wiring',ids:['vlt','pwf','pwr','pre','wir','rly','drw','sns']},weak:{n:'My weakest units'},mix:{n:'A bit of everything'}};
+const TODAY_N=10;
+function focusUnits(){
+  const f=S.focus||'panel';
+  if(f==='panel')return FOCUS.panel.ids.map(id=>UMAP[id]).filter(Boolean);
+  const open=UNITS.filter((u,i)=>unlocked(i)&&inTrack(u)&&!u.cases&&!u.scenarios&&u.id!=='my');
+  if(f==='weak'){const w=open.map(u=>({u,a:unitAcc(u)})).filter(x=>x.a.c+x.a.w>=5).sort((x,y)=>x.a.c/(x.a.c+x.a.w)-y.a.c/(y.a.c+y.a.w)).slice(0,6).map(x=>x.u);if(w.length)return w}
+  return shuffle(open.slice());
 }
-function drawPath(nx,scroll){
-  const q=FILT.q.trim().toLowerCase(),filtering=FILT.sec!=='All'||!!q;
-  let h='<div class="path">',sec='',shown=0,pending='';
-  UNITS.forEach((u,i)=>{
-    if(SECTIONS[u.id]){sec=SECTIONS[u.id];pending=`<h2 class="sec">${sec}</h2>`}
-    if(FILT.sec!=='All'&&sec!==FILT.sec)return;
-    if(!inTrack(u))return;
-    if(q&&!(u.name+' '+u.blurb+' '+u.tag).toLowerCase().includes(q))return;
-    if(pending){h+=pending;pending=''}
-    shown++;
-    const st=S.units[u.id]||{done:0},lv=Math.min(3,st.done),open=unlocked(i);
-    const cls=!open?'locked':lv>=3?'open mastered':'open';
-    const count=u.cases?`${u.cases.length} cases`:u.scenarios?`${u.scenarios.length} call-outs`:`${u.learn?u.learn.length+' notes · ':''}${u.qs.length} questions`;
-    const go=(u.scenarios||u.cases)?(st.done?'Next case':'Start'):(st.done?'Practise':'Start');
-    const exp=u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:'';
-    const lrn=(u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:'')+(u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:'');
-    const btn=!open?`<div class="acts locked-acts"><span class="mono" style="color:var(--muted)">Finish unit ${prevIdx(i)+1} to unlock</span>${lrn}</div>`
-      :`<div class="acts">${lrn}${exp}<button class="btn primary small" data-go="${u.id}">${go}</button></div>`;
-    const expHint=u.expert&&lv<3&&open?' · expert at 3/3':'';
-    h+=`<article class="unit ${cls}${i===nx?' next':''}"${i===nx?' id="next"':''}><div class="node">${u.tag}</div><div class="card">
-      <div class="mono" style="color:var(--muted)">${i===nx?'<span class="upnext">Up next</span> · ':''}Unit ${i+1} · ${count}${expHint}${!st.done&&open&&!CORE.includes(u.id)?' · <span style="color:var(--amber)">New</span>':''}</div>
-      <h3>${u.name}</h3><p>${u.blurb}</p>
-      <div class="foot"><div class="pips" aria-label="Mastery ${lv} of 3">${[0,1,2].map(k=>`<i class="${k<lv?'on':''}"></i>`).join('')}<small>${lv>=3?'Mastered':lv+'/3'}</small></div>${btn}</div>
-    </div></article>`;
-  });
-  h+='</div>';
-  if(!shown)h='<p class="empty">No units match. Try a shorter word or another section.</p>';
-  const pw=$('#pathwrap');pw.innerHTML=h;
+// 4 you've missed most, 3 due for review, 3 from the focus topic
+function todayPool(){
+  const ok=q=>q&&!q.scen&&q.t!=='explain',out=[],put=(ids,n)=>{let k=0;for(const id of ids){if(k>=n)break;const q=QMAP[id];if(ok(q)&&!out.includes(q)){out.push(q);k++}}return k};
+  const badly=id=>{const s=S.seen[id]||{c:0,w:0};return s.w-s.c*.5};
+  const doneToday=id=>S.srs[id]&&S.srs[id].b>0&&S.srs[id].due>today();
+  const missed=S.review.filter(id=>!doneToday(id)).sort((a,b)=>badly(b)-badly(a)).slice(0,12);
+  put(shuffle(missed),4);
+  put(dueIds(),3);
+  const fresh=focusUnits().flatMap(u=>shuffle(u.qs.filter(q=>!S.seen[q.id])).slice(0,2)).map(q=>q.id);
+  put(fresh,TODAY_N-out.length);
+  put(shuffle(focusUnits().flatMap(u=>u.qs.map(q=>q.id))),TODAY_N-out.length);
+  return shuffle(out);
+}
+const clearsAlarm=()=>['review','repeat','today','daily','quick','marked'].includes(L.uid);
+const HOME_OPEN={};
+function questsDone(){return QDEF().filter(d=>d.cur>=d.max&&!quests().claimed[d.id]).length}
+function topsHTML(){
+  const r=rankOf(S.xp),pct=Math.min(100,S.dayXp/GOAL*100),hit=S.dayXp>=GOAL,rdy=questsDone(),n=QDEF().filter(d=>d.cur>=d.max).length;
+  return `<section class="today"><div class="goal-row"><h2>${hit?'Goal hit for today':'Today'}</h2><span class="num">${S.dayXp} / ${GOAL} XP</span></div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <button class="btn primary wide" data-go="today">${S.todayDone===today()?'Another 10 questions':'Start today\'s 10'}</button>
+    <p class="tsub">Ones you've missed, a few due for review, and new ones on your focus.</p>
+    <label class="focus"><span class="mono">Focus</span><select id="focus">${Object.entries(FOCUS).map(([k,f])=>`<option value="${k}" ${k===(S.focus||'panel')?'selected':''}>${f.n}</option>`).join('')}</select></label>
+    <details class="qd" ${rdy||HOME_OPEN.q?'open':''}><summary><span>Daily quests</span><span class="mono">${rdy?rdy+' to claim':n+' of 3'}</span></summary>${questsHTML()}</details>
+    <div class="rankline mono" id="rank"><span>★ ${esc(r.name)}</span><span>${r.nx?`${r.nx.min-S.xp} XP to ${esc(r.nx.name)}`:'Top rank'}</span></div></section>`;
+}
+function bindTops(){
+  const go=scr.querySelector('#tops [data-go]');if(go)go.onclick=()=>start('today');
+  const f=$('#focus');if(f)f.onchange=()=>{S.focus=f.value;save()};
+  const d=scr.querySelector('.qd');if(d)d.ontoggle=()=>{HOME_OPEN.q=d.open};
+  bindQuests();
+}
+function home(){
+  const due=dueIds(),best=S.mock.length?Math.max(...S.mock.map(m=>Math.round(m.s/m.n*100))):null,bc=bossCase(),bcr=S.cases[bc.id];
+  const btot=DMM_FAULTS.length+Object.values(BENCH).reduce((a,c)=>a+c.faults.length,0),bgot=['fan',...Object.keys(BENCH)].reduce((a,k)=>a+benchCount(k),0);
+  const nx=nextIdx(),nu=nx>=0?UNITS[nx]:null;
+  const tile=(attr,t,sub,cls)=>`<button class="mode ${cls||''}" ${attr}><b>${t}</b><span>${sub}</span></button>`;
+  let h=header()+`<div id="tops">${topsHTML()}</div>`;
+  if(nu)h+=`<section class="upnx"><div class="txt"><div class="mono">Next unit · lesson ${Math.min(3,doneOf(nu.id)+1)} of 3</div><h3>${esc(nu.name)}</h3></div><div class="acts">${nu.learn?`<button class="btn ghost small" id="nlearn">Learn</button>`:''}<button class="btn primary small" id="ngo">${doneOf(nu.id)?'Carry on':'Start'}</button></div></section>`;
+  h+=`<div class="modes">
+    ${tile('id="mbench"','Fault bench',bgot?`${bgot} of ${btot} faults found`:'Find faults with a meter','hot')}
+    ${tile('id="boss"','Boss fight',bcr&&bcr.best?{best:'Fixed and proven',ok:'Fixed, not proven',poor:'Have another go'}[bcr.best]:'This week\'s call-out')}
+    ${S.review.length?tile('data-go="review"','Fix mistakes',S.review.length+' to clear','warn'):due.length?tile('data-go="daily"','Review','Questions due today'):''}
+    ${tile('id="light"','Lightning',S.lightBest?'60 seconds · best '+S.lightBest:'60 seconds')}
+    ${tile('data-go="mock"','Mock test',best!=null?'20 questions · best '+best+'%':'20 questions, 15 min')}
+    ${tile('data-go="quick"','Quick 3','Two minutes')}
+    ${S.marks.length?tile('data-go="marked"','Saved',S.marks.length+' starred'):''}
+   </div>`;
+  h+=`<h2 class="uh">Units</h2><div class="filters"><label class="search"><span class="sr">Find a unit</span><input id="usearch" type="search" autocomplete="off" placeholder="Find a unit, e.g. Modbus, chiller" value="${esc(FILT.q)}"></label><div class="routes" role="group" aria-label="Your route">${Object.entries(TRACKS).map(([k,l])=>`<button class="rchip${(S.track||'both')===k?' on':''}" data-route="${k}" aria-pressed="${(S.track||'both')===k}">${l}</button>`).join('')}</div></div><div id="pathwrap"></div>
+   <p class="note" id="sync">${SYNCTXT[SYNC]}</p>`;
+  scr.innerHTML=h;bindHeader();bindTops();
+  scr.querySelectorAll('.modes [data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  $('#boss').onclick=()=>start('boss',{cid:bc.id});$('#light').onclick=()=>start('lightning');
+  $('#mbench').onclick=()=>{TAB='tools';TOOL='dmm';render()};
+  if(nu){$('#ngo').onclick=()=>start(nu.id);if($('#nlearn'))$('#nlearn').onclick=()=>start(nu.id,{notes:true})}
+  $('#usearch').oninput=e=>{FILT.q=e.target.value;drawPath(nextIdx())};
+  scr.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{S.track=b.dataset.route;save();scr.querySelectorAll('[data-route]').forEach(x=>{const on=x.dataset.route===S.track;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawPath(nextIdx())});
+  drawPath(nx);
+}
+// units grouped by section; each row opens to show its buttons
+function drawPath(nx){
+  const q=FILT.q.trim().toLowerCase(),secs=[];let cur=null;
+  UNITS.forEach((u,i)=>{if(SECTIONS[u.id]){cur={n:SECTIONS[u.id],r:[]};secs.push(cur)}
+    if(!cur||!inTrack(u)||(q&&!(u.name+' '+u.blurb+' '+u.tag).toLowerCase().includes(q)))return;cur.r.push([u,i])});
+  const live=secs.filter(s=>s.r.length);
+  if(HOME_OPEN.u==null&&nx>=0)HOME_OPEN.u=UNITS[nx].id;
+  const row=([u,i])=>{
+    const dn=doneOf(u.id),lv=Math.min(3,dn),open=unlocked(i),a=u.qs?unitAcc(u):{c:0,w:0},n=a.c+a.w,p=n>=5?Math.round(a.c/n*100):null,ex=HOME_OPEN.u===u.id;
+    const count=u.cases?`${u.cases.length} cases`:u.scenarios?`${u.scenarios.length} call-outs`:`${u.qs.length} questions`;
+    const st=!open?'Locked':!dn?'New':p!=null&&p<75?p+'% right':lv>=3?'Done':lv+' of 3';
+    const go=(u.scenarios||u.cases)?(dn?'Next case':'Start'):(dn?'Practise':'Start');
+    return `<div class="urow${ex?' ex':''}${i===nx?' nx':''}${open?'':' lk'}"><button class="uhd" data-u="${u.id}" aria-expanded="${ex}"><span class="utag mono${lv>=3?' full':''}">${u.tag}</span><span class="un">${u.name}</span><span class="ust mono${p!=null&&p<75?' low':''}">${st}</span></button>
+     ${ex?`<div class="ubd"><p>${u.blurb} ${count}.</p><div class="acts">${u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:''}${u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:''}${u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:''}${open?`<button class="btn primary small" data-go="${u.id}">${go}</button>`:`<span class="mono lkt">Finish ${esc(UNITS[prevIdx(i)].name)} first</span>`}</div></div>`:''}</div>`};
+  const pw=$('#pathwrap');
+  pw.innerHTML=live.length?live.map(s=>{const dn=s.r.filter(([u])=>doneOf(u.id)>=3).length,has=s.r.some(([u])=>u.id===HOME_OPEN.u),op=q?true:HOME_OPEN['s_'+s.n]!=null?HOME_OPEN['s_'+s.n]:has;
+    return `<details class="usec" data-s="${s.n}" ${op?'open':''}><summary><span>${s.n}</span><span class="mono">${dn} of ${s.r.length} done</span></summary>${s.r.map(row).join('')}</details>`}).join(''):'<p class="empty">No units match. Try a shorter word.</p>';
+  pw.querySelectorAll('.usec').forEach(d=>d.ontoggle=()=>{if(!q)HOME_OPEN['s_'+d.dataset.s]=d.open});
+  pw.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{HOME_OPEN.u=HOME_OPEN.u===b.dataset.u?'':b.dataset.u;drawPath(nx);const x=pw.querySelector(`[data-u="${b.dataset.u}"]`);if(x)x.focus({preventScroll:true})});
   pw.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
   pw.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
   pw.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>start(b.dataset.pick,{pick:true}));
   pw.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
-  const nel=document.getElementById('next');
-  if(scroll&&!filtering&&nel)requestAnimationFrame(()=>nel.scrollIntoView({block:'center',behavior:'auto'}));
+}
+// the unit's notes in a pop-up, without leaving the question
+function openNote(u){
+  const cs=(u.learn||[]).filter(c=>!c.walk);if(!cs.length)return;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="mbox notebox" role="dialog" aria-modal="true" aria-label="Notes: ${esc(u.name)}"><div class="learn">${cs.map(c=>`<h2>${esc(c.title)}</h2>${(c.body||[]).slice(0,2).map(p=>`<p>${esc(p)}</p>`).join('')}${c.fig?`<figure class="trend fig">${c.fig}</figure>`:''}${(c.body||[]).slice(2).map(p=>`<p>${esc(p)}</p>`).join('')}${c.pts?`<div class="pts">${c.pts.map(([t,d])=>`<div><span class="mono">${t}</span><span>${esc(d)}</span></div>`).join('')}</div>`:''}${c.after?`<p>${esc(c.after)}</p>`:''}`).join('<hr>')}</div><button class="btn primary wide" id="nclose">Back to the question</button></div>`;
+  document.body.appendChild(m);const shut=()=>m.remove();$('#nclose').onclick=shut;m.onclick=e=>{if(e.target===m)shut()};$('#nclose').focus({preventScroll:true});
+}
+// combine two sets of progress, keeping the most from each
+function mergeState(a,b){
+  const o=Object.assign({},a),nw=(b.ts||0)>(a.ts||0),U=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
+  o.xp=Math.max(a.xp||0,b.xp||0);
+  if((b.lastDay||'')>(a.lastDay||'')||((b.lastDay||'')===(a.lastDay||'')&&(b.streak||0)>(a.streak||0))){o.lastDay=b.lastDay;o.streak=b.streak}
+  if(a.day===b.day)o.dayXp=Math.max(a.dayXp||0,b.dayXp||0);
+  o.units=Object.assign({},a.units);Object.entries(b.units||{}).forEach(([k,v])=>{if(!o.units[k]||(v.done||0)>(o.units[k].done||0))o.units[k]=v});
+  o.seen=Object.assign({},a.seen);o.srs=Object.assign({},a.srs);const fromB=new Set();
+  Object.entries(b.seen||{}).forEach(([k,v])=>{const s=o.seen[k];if(!s||v.c+v.w>s.c+s.w){o.seen[k]=v;fromB.add(k);if((b.srs||{})[k])o.srs[k]=b.srs[k]}});
+  o.review=U((a.review||[]).filter(x=>!fromB.has(x)),(b.review||[]).filter(x=>fromB.has(x)||(a.review||[]).includes(x)));
+  o.log=Object.assign({},a.log);Object.entries(b.log||{}).forEach(([d,v])=>{const x=o.log[d];o.log[d]=x?{xp:Math.max(x.xp,v.xp),c:Math.max(x.c,v.c),w:Math.max(x.w,v.w)}:v});
+  ['scen','expert'].forEach(f=>{o[f]=Object.assign({},a[f]);Object.entries(b[f]||{}).forEach(([k,v])=>o[f][k]=Math.max(o[f][k]||0,v))});
+  o.cases=Object.assign({},b.cases,a.cases);o.marks=U(a.marks,b.marks);
+  o.bench=Object.assign({},a.bench);Object.entries(b.bench||{}).forEach(([k,v])=>o.bench[k]=U(o.bench[k],v));
+  const by=(x,y,key)=>{const m=new Map();[...(x||[]),...(y||[])].forEach(i=>{const k=key(i);if(!m.has(k))m.set(k,i)});return [...m.values()]};
+  o.mock=by(a.mock,b.mock,i=>i.d+i.s+i.secs);o.flags=by(a.flags,b.flags,i=>i.id+i.ts);o.custom=by(a.custom,b.custom,i=>i.id);o.book=by(a.book,b.book,i=>JSON.stringify(i));
+  o.lightBest=Math.max(a.lightBest||0,b.lightBest||0)||null;o.p2p=Object.assign({},b.p2p,a.p2p);
+  return o;
 }
 
 // ---------- stats ----------
@@ -4506,7 +4924,7 @@ function statsPage(){
      :'<p class="empty">Answer a few questions and your weak spots will show here.</p>'}</section>
    ${routePanel()}
    <section class="panel"><div class="goal-row"><h2>Missed more than once</h2>${rep.length?`<button class="btn danger small" id="drill">Drill these</button>`:''}</div>
-   ${rep.length?`<ol class="replist">${rep.slice(0,8).map(id=>{const q=QMAP[id],s=S.seen[id];return `<li><span class="mono">${UMAP[q.unit].tag} · missed ${s.w}×</span>${esc(q.q)}</li>`}).join('')}</ol>`
+   ${rep.length?`<ol class="replist">${rep.slice(0,8).map(id=>{const q=QMAP[id],s=S.seen[id];return `<li><span class="mono">${UMAP[q.uid].tag} · missed ${s.w}×</span>${esc(q.q)}</li>`}).join('')}</ol>`
      :'<p class="empty">Nothing yet. Questions you get wrong twice or more land here.</p>'}</section>
    <section class="panel"><h2>Mock tests</h2>${mocks.length?`<div class="topics">${mocks.map(m=>`<div class="trow"><span class="mono">${niceDate(m.d).split(' ').slice(1).join(' ')}</span><span class="tname">${m.s} of ${m.n} · ${Math.floor(m.secs/60)} min</span><span class="tbar"><i style="width:${m.s/m.n*100}%;background:var(${m.s/m.n<0.6?'--bad':m.s/m.n<0.8?'--amber':'--accent'})"></i></span><span class="tp">${Math.round(m.s/m.n*100)}%</span></div>`).join('')}</div>`
      :'<p class="empty">No mock tests yet. Start one from the Learn tab.</p>'}</section>
@@ -4557,15 +4975,15 @@ function openCert(name){
 function openRestore(){
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="rtitle"><h3 id="rtitle">Restore a backup</h3>
-   <p class="hint">This replaces the progress on this device with the backup. It can't be undone.</p>
+   <p class="hint">Combine keeps the most progress from this device and the backup. Replace throws away what's on this device.</p>
    <label class="btn ghost small filebtn">Choose backup file<input id="rfile" type="file" accept=".json,application/json" hidden></label>
    <textarea id="rcode" rows="4" placeholder="…or paste a backup code here"></textarea>
-   <div class="two"><button class="btn ghost" id="rcancel">Cancel</button><button class="btn primary" id="rgo" disabled>Restore</button></div></div>`;
+   <button class="btn primary wide" id="rmix" disabled>Combine</button><div class="two"><button class="btn ghost" id="rcancel">Cancel</button><button class="btn ghost" id="rgo" disabled>Replace</button></div></div>`;
   document.body.appendChild(m);
-  const ta=$('#rcode'),go=$('#rgo');ta.oninput=()=>{go.disabled=!ta.value.trim()};
-  $('#rfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result;go.disabled=false};r.readAsText(f)};
+  const ta=$('#rcode'),go=$('#rgo');mix=$('#rmix');ta.oninput=()=>{go.disabled=mix.disabled=!ta.value.trim()};
+  $('#rfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result;go.disabled=mix.disabled=false};r.readAsText(f)};
   $('#rcancel').onclick=()=>m.remove();
-  go.onclick=()=>{try{const d=JSON.parse(ta.value);if(!d||typeof d!=='object'||!('units' in d||'xp' in d))throw 0;load(d);save();m.remove();render();toast('Backup restored.')}catch(e){toast('That doesn\'t look like a BMS Drill backup.')}};
+  const use=mx=>{try{const d=JSON.parse(ta.value);if(!d||typeof d!=='object'||!('units' in d||'xp' in d))throw 0;load(mx?mergeState(S,Object.assign(def(),d)):d);save();m.remove();render();toast(mx?'Progress combined.':'Backup restored.')}catch(e){toast('That doesn\'t look like a BMS Drill backup.')}};go.onclick=()=>use(false);mix.onclick=()=>use(true);
 }
 
 // ---------- glossary ----------
@@ -4579,7 +4997,7 @@ function glossPage(){
 }
 
 // ---------- lesson ----------
-const REV_MODES=['review','repeat','daily','mock','quick','marked'];
+const REV_MODES=['today','review','repeat','daily','mock','quick','marked'];
 function quickPool(){
   const ok=['mcq','trend','num','tap'],due=shuffle(dueIds().map(id=>QMAP[id]).filter(q=>q&&ok.includes(q.t))).slice(0,2);
   const fresh=shuffle(UNITS.filter((u,i)=>unlocked(i)&&!u.cases&&!u.scenarios).flatMap(u=>u.qs.filter(q=>ok.includes(q.t)&&!S.seen[q.id])));
@@ -4606,6 +5024,7 @@ function start(uid,opt){
   else if(uid==='repeat')qs=repeats().slice(0,8).map(id=>QMAP[id]);
   else if(uid==='daily')qs=dueIds().slice(0,12).map(id=>QMAP[id]);
   else if(uid==='mock')qs=mockPool();
+  else if(uid==='today')qs=todayPool();
   else if(uid==='quick')qs=quickPool();
   else if(uid==='marked')qs=shuffle(S.marks.map(id=>QMAP[id]).filter(Boolean)).slice(0,10);
   else if(opt.notes)qs=[];
@@ -4698,7 +5117,7 @@ function renderQ(){
   let body='';
   if(q.scen)body+=`<div class="brief"><div class="mono">Call-out · ${esc(q.scen.title)}</div><p>${esc(q.scen.brief)}</p></div>`;
   if(q.upd)body+=`<div class="upd"><span class="mono">Update</span><p>${esc(q.upd)}</p></div>`;
-  body+=`<div class="mono kicker">${q.isExpert?'<span style="color:var(--amber)">Expert</span> · ':''}${it.retry?'Mistakes round · ':''}${kick}</div><p class="qtext">${esc(q.q)}</p>`;
+  body+=`<div class="mono kicker">${q.isExpert?'<span style="color:var(--amber)">Expert</span> · ':''}${it.retry?'Mistakes round · ':''}${kick}${CORRECTED[q.id]?'<span class="corr">Corrected</span>':''}</div><p class="qtext">${esc(q.q)}</p>`;
   if(q.t==='trend')body+=`<div class="trend">${chartSVG(q.chart)}</div>`;
   if(q.fig)body+=`<figure class="trend fig">${q.fig}</figure>`;
   if(q.t==='order')body+='<div class="slots" id="slots"></div><div class="pool" id="pool"></div>';
@@ -4708,7 +5127,7 @@ function renderQ(){
   else if(q.t==='tap')body+=`<figure class="trend fig tapfig" id="tapfig">${tapSVG(q,false,null)}</figure><p class="hint">${q.multi?'Tap every dashed box that applies, then Check.':'Tap a dashed box, then Check.'}</p>`;
   else body+=`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${'ABCD'[k]}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div>`;
   body+=`<div class="qlinks"><button class="link" id="flag">Report this question</button><button class="link" id="mark" aria-pressed="${S.marks.includes(q.id)}">${S.marks.includes(q.id)?'★ Saved':'☆ Save for later'}</button></div>`;
-  const tag=L.lightning?`<span class="mono timer" id="ltimer">${Math.max(0,Math.ceil((L.deadline-Date.now())/1000))}s</span>`:L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
+  const tag=L.lightning?`<span class="mono timer" id="ltimer">${Math.max(0,Math.ceil((L.deadline-Date.now())/1000))}s</span>`:L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{today:'Today',review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
   scr.innerHTML=quitBar(tag)+`<div>${body}</div><div class="sheet" id="sheet"><div class="in"><button class="btn primary wide" id="check" disabled>${L.mock?'Next':'Check'}</button></div></div>`;
   if(L.mock)tickMock();
   if(L.lightning)tickLight();
@@ -4798,7 +5217,7 @@ async function checkExplain(it){
 }
 function record(ok,it){
   const q=it.q,s=S.seen[q.id]||(S.seen[q.id]={c:0,w:0});
-  if(ok){s.c++;if(!it.retry)L.first++;if(L.uid==='review'||L.uid==='repeat')S.review=S.review.filter(id=>id!==q.id)}
+  if(ok){s.c++;if(!it.retry)L.first++;if(clearsAlarm())S.review=S.review.filter(id=>id!==q.id)}
   else{s.w++;L.mistakes++;if(!S.review.includes(q.id))S.review.push(q.id);if(!L.mock&&!L.lightning&&!L.redo.includes(q))L.redo.push(q)}
   if(!it.retry)srsUpdate(q,ok);
   logDay(ok?'c':'w',1);
@@ -4807,10 +5226,11 @@ function settleMock(ok,it){record(ok,it);L.results.push({q:it.q,ok,chosen:it.cho
 function settle(ok,it,extra,title){
   const q=it.q;if(L.lightning)L.firstTotal++;record(ok,it);comboHit(ok,it);save();sfx(ok?'good':'bad',L.combo||1);
   const sh=$('#sheet');sh.className='sheet '+(ok?'good':'bad');
-  sh.innerHTML=`<div class="in"><h3>${title||(ok?'Correct':'Not quite')}</h3><div class="sbody" id="sbody">${extra||''}${q.x?`<p>${esc(q.x)}</p>`:''}<div id="askbox"></div></div>
+  sh.innerHTML=`<div class="in"><h3>${title||(ok?'Correct':'Not quite')}</h3><div class="sbody" id="sbody">${extra||''}${!ok&&S.seen[q.id].w>=3?`<p class="again">You've missed this one ${S.seen[q.id].w} times. Read the note before you carry on.</p>`:''}${q.x?`<p>${esc(q.x)}</p>`:''}${!ok&&UMAP[q.uid]&&UMAP[q.uid].learn&&!L.lightning?`<button class="link" id="rnote">Read the note: ${esc(UMAP[q.uid].name)}</button>`:''}<div id="askbox"></div></div>
     <div class="sheetacts">${SAMPLE?(ok?'<button class="btn ghost small" id="ask">Ask Claude about this</button>':'<div class="askbtns"><button class="btn ghost small" id="why">Why was I wrong?</button><button class="btn ghost small" id="ask">Ask Claude</button></div>'):''}<button class="btn ${ok?'primary':'danger'} wide" id="next">Continue</button></div></div>`;
   const nb=$('#next');nb.onclick=next;nb.focus({preventScroll:true});
   if($('#ask'))$('#ask').onclick=()=>openAsk(it,ok);
+  if($('#rnote'))$('#rnote').onclick=()=>openNote(UMAP[q.uid]);
   if($('#why'))$('#why').onclick=()=>openAsk(it,ok,'Why is my answer wrong? What was the flaw in my thinking, and how do I tell the difference next time?');
   if(L.lightning&&ok){const me=L,ix=L.i;setTimeout(()=>{if(L===me&&L.i===ix&&!document.querySelector('.modal'))next()},700)}
 }
@@ -4854,7 +5274,7 @@ function finish(timeUp){
   quests().lessons++;
   if(L.mock)return mockResult(timeUp);
   if(L.lightning)return lightResult();
-  const rev=REV_MODES.includes(L.uid);
+  const rev=REV_MODES.includes(L.uid);if(L.uid==='today')S.todayDone=today();
   const xp=(rev?5+L.first*2:10+L.first*2+(L.mistakes===0?5:0)+(L.expert?5:0))+(L.cbXP||0);
   award(xp);
   if(L.expert)S.expert[L.uid]=(S.expert[L.uid]||0)+1;
@@ -4862,14 +5282,15 @@ function finish(timeUp){
   save();sfx('done',L.mistakes===0);FX.confetti();
   const acc=L.firstTotal?Math.round(L.first/L.firstTotal*100):100;
   const nd=nextDue(),dueLeft=dueIds().length;
-  const head={review:'Alarms cleared',repeat:'Drill complete',daily:'Review done',quick:'Two minutes well spent',marked:'Saved set done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
-  const sub=L.uid==='review'?(S.review.length?`${S.review.length} still on the alarm list.`:'Alarm list is clear.')
+  const head={today:S.dayXp>=GOAL?'Done for today':'Good session',review:'Mistakes cleared',repeat:'Drill complete',daily:'Review done',quick:'Two minutes well spent',marked:'Saved set done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
+  const sub=L.uid==='today'?(L.mistakes===0?'All right first time.':'You fixed every one you missed. They\'ll come back in a few days.')
+    :L.uid==='review'?(S.review.length?`${S.review.length} more to clear.`:'All your mistakes are cleared.')
     :L.uid==='repeat'?'These keep coming back until you get them right more often than wrong.'
     :L.uid==='quick'?'Mixed review and something new. Come back tomorrow for three more.'
     :L.uid==='marked'?`${S.marks.length} saved. Remove ones you're confident on with ☆.`
     :L.uid==='daily'?(dueLeft?`${dueLeft} more due today.`:nd?`All caught up. Next ones due ${niceDate(nd)}.`:'All caught up.')
-    :L.mistakes===0?'No mistakes. +5 bonus XP.':'You fixed every mistake. They\'ll come back in your daily review.';
-  const label={review:'Review',repeat:'Drill',daily:'Daily review',quick:'2-minute drill',marked:'Saved for later'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
+    :L.mistakes===0?'No mistakes. +5 bonus XP.':'You fixed every mistake. They\'ll come back in a later session.';
+  const label={today:'Today\'s session',review:'Review',repeat:'Drill',daily:'Daily review',quick:'2-minute drill',marked:'Saved for later'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
   scr.innerHTML=`<div class="result"><div class="mono" style="color:var(--muted)">${label}</div><h1>${head}</h1><p>${sub}</p>
    ${(L.maxCombo||0)>=3?`<p class="combo-line">Best combo ${L.maxCombo}×${L.cbXP?' · +'+L.cbXP+' combo XP':''}</p>`:''}
    <div class="tiles"><div class="tile a"><div class="v" id="xproll">+0</div><div class="k mono">XP</div></div>
@@ -4889,7 +5310,7 @@ function mockResult(timeUp){
    <div class="tiles"><div class="tile a"><div class="v">${pct}%</div><div class="k mono">Score</div></div>
    <div class="tile"><div class="v">+${score*2}</div><div class="k mono">XP</div></div>
    <div class="tile b"><div class="v">${missed.length}</div><div class="k mono">To review</div></div></div></div>
-   ${missed.length?`<section class="panel"><h2>What you missed</h2><ol class="replist">${missed.map(r=>`<li><span class="mono">${UMAP[r.q.unit].tag}</span>${esc(r.q.q)}<br><b>Answer:</b> ${esc(answerText(r.q))}${r.chosen?`<br><span style="color:var(--bad)">You said: ${esc(r.chosen)}</span>`:''}${r.q.x?`<br><span class="empty">${esc(r.q.x)}</span>`:''}</li>`).join('')}</ol></section>`:''}
+   ${missed.length?`<section class="panel"><h2>What you missed</h2><ol class="replist">${missed.map(r=>`<li><span class="mono">${UMAP[r.q.uid].tag}</span>${esc(r.q.q)}<br><b>Answer:</b> ${esc(answerText(r.q))}${r.chosen?`<br><span style="color:var(--bad)">You said: ${esc(r.chosen)}</span>`:''}${r.q.x?`<br><span class="empty">${esc(r.q.x)}</span>`:''}</li>`).join('')}</ol></section>`:''}
    <button class="btn primary wide" id="home">Continue</button>`;
   L=null;window.scrollTo(0,0);$('#home').onclick=render;
 }
@@ -5301,7 +5722,7 @@ function toolDMM(el){
     const tps=DMM_TPS.map(t=>{const isR=st.red===t.id,isB=st.blk===t.id;
       return `<g class="tp" data-tp="${t.id}" role="button" tabindex="0" aria-label="Test point ${esc(t.lbl)}"><circle cx="${t.x}" cy="${t.y}" r="13" fill="transparent"/><circle cx="${t.x}" cy="${t.y}" r="${isR||isB?6.5:4.5}" fill="${isR?'var(--bad)':isB?'var(--ink)':'var(--amber)'}" stroke="var(--surface)" stroke-width="1.5"/></g>`}).join('');
     const lbl=id=>esc(DMM_TPS.find(t=>t.id===id).lbl);
-    el.innerHTML=`<h2 class="ttl">Multimeter fault finding</h2><p class="tdesc">The BMS is calling AHU-1's supply fan to run (DO1 on, switch in Auto), but it isn't running. One fault is hidden in the circuit. Move the red and black probes, try Hand and Auto, and find it with as few readings as you can.</p>
+    el.innerHTML=`<p class="tdesc">The BMS is calling AHU-1's supply fan to run (DO1 on, switch in Auto), but it isn't running. One fault is hidden in the circuit. Move the red and black probes, try Hand and Auto, and find it with as few readings as you can.</p>
      <div class="dmm"><div class="dmm-l"><span class="mono">Red ${lbl(st.red)} · Black ${lbl(st.blk)}</span><div class="dmm-v">${r.txt} <small>V AC</small></div></div><div class="dmm-r mono">Readings<b>${st.moves}</b></div></div>
      ${r.note?`<p class="tdesc">${r.note}</p>`:''}
      <div class="dmm-stat"><span class="pill ${r.run?'ok':'off'}">Fan ${r.run?'running':'stopped'}</span><span class="pill ${r.k10In?'ok':'off'}">K10 ${r.k10In?'pulled in':'not pulled in'}</span></div>
@@ -5320,8 +5741,8 @@ function toolDMM(el){
     el.querySelectorAll('[data-tp]').forEach(g=>{const go=()=>{const k=st.probe==='red'?'red':'blk';if(st[k]!==g.dataset.tp){st[k]=g.dataset.tp;st.moves++;sfx('tick')}st.probe=st.probe==='red'?'blk':'red';draw()};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
     $('#dz').onclick=()=>openZoom(el.querySelector('.dmmfig svg').outerHTML);
     $('#dnew').onclick=()=>{st.fault=pickF();st.moves=0;st.hoa='Auto';st.do1=true;st.red='A1';st.blk='N';st.probe='red';draw();toast('New fault hidden.')};
-    $('#dchk').onclick=()=>{const g=$('#dg').value,ok=g===st.fault,real=DMM_FAULTS.find(x=>x.id===st.fault);sfx(ok?'good':'bad');
-      $('#dres').innerHTML=ok?`<section class="panel"><p class="verdict v-good">Right: ${esc(real.label)}, in ${st.moves} reading${st.moves===1?'':'s'}.</p><p>${esc(real.how)}</p></section>`
+    $('#dchk').onclick=()=>{const g=$('#dg').value,ok=g===st.fault,real=DMM_FAULTS.find(x=>x.id===st.fault),nw=ok&&benchDone('fan',st.fault);sfx(ok?'good':'bad');
+      $('#dres').innerHTML=ok?`<section class="panel"><p class="verdict v-good">Right: ${esc(real.label)}, in ${st.moves} reading${st.moves===1?'':'s'}.${nw?' +10 XP.':''}</p><p>${esc(real.how)}</p></section>`
         :`<section class="panel"><p class="verdict v-bad">Not that one. Keep probing.</p><p>Follow 230 V from L down to KM1 A1, a point at a time, with the black probe on N. Where the voltage disappears, the fault is just above. Then try Hand to see if the fault is in the BMS (Auto) path.</p></section>`};
   };draw();
 }
@@ -5448,7 +5869,7 @@ function pickCase(u){
 
 Object.assign(TOOLS,{
  p2p:{group:'On site',name:'Commissioning sheets',blurb:'Pass, Fail or N/A for seven plant types, with notes and a snag list to copy.',render:toolP2P},
- dmm:{group:'Simulators',name:'Multimeter fault finding',blurb:'Probe the AHU-1 fan circuit with a meter and find the hidden fault.',render:toolDMM},
+ dmm:{group:'Simulators',name:'Fault bench',blurb:'Four panel circuits with hidden faults. Find them with a multimeter.',render:toolBench},
  mbl:{group:'Simulators',name:'Modbus register lab',blurb:'Fix offsets, signed values, scaling and word order until the BMS matches the meter.',render:toolModLab},
 });
 TOOLS.res.name='Sensor resistance';TOOLS.res.blurb='PT, Ni1000 and NTC: temperature to ohms, and what a wrong curve shows.';TOOLS.res.render=toolRes;
@@ -5532,8 +5953,7 @@ function bindQuests(){
     quests().claimed[d.id]=true;const r=b.getBoundingClientRect();
     sfx('chest');FX.sparks(r.left+r.width/2,r.top,true);FX.floatText(`+${d.xp} XP`,r.left+r.width/2,r.top,true);FX.vibe([20,40,30]);
     award(d.xp);save();
-    $('#tops').innerHTML=goalHTML()+questsHTML();bindQuests();
-    const rk=$('#rank');if(rk)rk.outerHTML=rankStrip();
+    $('#tops').innerHTML=topsHTML();bindTops();
     const sx=scr.querySelector('.s-xp');if(sx)sx.outerHTML=stat('s-xp','bolt',S.xp,'XP');
   });
 }
