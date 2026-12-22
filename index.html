@@ -4382,7 +4382,7 @@ const VIDEOS=[
   o:["Repeat the tests that relied on that sensor","Nothing: the functional tests already passed","Repeat only the insulation test on that cable","Start again from the very first dead test"],
   x:"Those tests ran on a wrong reading, so their results don't count. Prove the point again, then repeat every functional test that used it, and record the failure, the fix and the retest."},
  ]},
-{id:'cool',file:'critical-cooling',title:'Critical cooling',sub:'How chilled water keeps a data hall alive',grp:'plant',secs:109,unit:'crac',also:['chl','hr'],qs:[
+{id:'cool',file:'critical-cooling',title:'Critical cooling',sub:'How chilled water keeps a data hall alive',grp:'cool',secs:109,unit:'crac',also:['chl','hr'],qs:[
  {t:'mcq',q:"A data hall has some CRAC units (own compressor) and some CRAH units. The chilled water system fails completely. Which units lose their cooling?",
   o:["The CRAHs","The CRACs","Both types","Neither type"],
   x:"A CRAH is just fans and a chilled water coil, so no chilled water means no cooling. A CRAC with its own compressor makes its own cold and carries on, as long as it can still reject heat outside."},
@@ -4395,7 +4395,7 @@ const VIDEOS=[
  ]},
 ];
 VIDEOS.push(
-{id:'dac',file:'dry-air-coolers',title:'Dry air coolers',sub:'Moving heat with moving air',grp:'plant',secs:111,unit:'dry1',also:['dry2','air'],qs:[
+{id:'dac',file:'dry-air-coolers',title:'Dry air coolers',sub:'Moving heat with moving air',grp:'cool',secs:111,unit:'dry1',also:['dry2','air'],qs:[
  {t:'mcq',q:"A dry cooler has four identical fans and only needs half its full airflow. Which way uses the least fan power?",
   o:["All four fans at about half speed","Two fans flat out and two switched off","One fan flat out and two at half speed","All four flat out, switched on and off"],
   x:"Fan power falls with roughly the cube of speed, so a fan at half speed needs only about an eighth of the power. Four at half speed use about 4 × 1/8, or half of one fan's full power. Two flat out use two fans' worth: around four times as much for the same air."},
@@ -4406,7 +4406,7 @@ VIDEOS.push(
   o:["Evaporation cools the air before the coil","The water runs through the coil's tubes","The fans can spin faster in damp air","Wet pads stop sunlight reaching the coil"],
   x:"Water evaporating from the pads takes heat from the incoming air, bringing it down towards the wet bulb. The coil then works against cooler air, so the fluid can leave cooler too."},
  ]},
-{id:'meters',file:'energy-meters',title:'Energy meters',sub:'CTs, direction, and getting the reading to the BMS',grp:'plant',secs:103,unit:'mtr',also:['mod','sip'],qs:[
+{id:'meters',file:'energy-meters',title:'Energy meters',sub:'CTs, direction, and getting the reading to the BMS',grp:'pump',secs:103,unit:'mtr',also:['mod','sip'],qs:[
  {t:'num',q:"A steady load is 60 kW, shared equally across three phases. One CT is fitted backwards. What does the meter show, in kW?",ans:20,tol:0,unit:'kW',
   x:"Each phase is 20 kW. Two add and one subtracts: 20 + 20 − 20 = 20 kW. One reversed CT on a balanced load always reads a third of the truth."},
  {t:'mcq',q:"The CTs are 200:5 but the meter is set up as 100:5. How does the reading compare with the truth?",
@@ -4415,7 +4415,7 @@ VIDEOS.push(
  {t:'mcq',q:"You need to disconnect a CT from its meter while the cable it's clamped to is still carrying load. What has to happen first?",
   o:["Short out the CT's two wires","Turn the CT round to face the other way","Set the ratio in the meter to one to one","Disconnect the meter's voltage inputs"],
   x:"A 5 A CT left open on a live cable can build up a dangerous voltage across its ends. Its wires are shorted at the shorting links or test block first, by someone competent to do it. Best of all, isolate."}]},
-{id:'beams',file:'chilled-beams',title:'Chilled beams',sub:'Cooling with no fan in the room',grp:'plant',secs:88,unit:'beam',also:['heat'],qs:[
+{id:'beams',file:'chilled-beams',title:'Chilled beams',sub:'Cooling with no fan in the room',grp:'cool',secs:88,unit:'beam',also:['heat'],qs:[
  {t:'mcq',q:"The chilled water valve is open and the water is cold, but every active beam on the floor gives almost no cooling. What do you check first?",
   o:["Is the primary air running?","Is the drip tray blocked?","Has the beam's own fan tripped?","Is the dew point sensor too warm?"],
   x:"An active beam relies on primary air to pull room air through the coil. No primary air, hardly any cooling, however cold the water is. Beams have no fan of their own."},
@@ -4425,7 +4425,7 @@ VIDEOS.push(
  {t:'mcq',q:"The room reaches setpoint and the beam's chilled water valve closes. What happens to the primary air?",
   o:["It carries on, for fresh air","It stops until cooling is needed","It switches over to heating mode","It doubles to make up for the coil"],
   x:"Primary air is the room's fresh air supply as well as what drives the beam. The valve controls the cooling. The air keeps going while people are in."}]},
-{id:'vrf',file:'vrf-systems',title:'VRF systems',sub:'One outdoor unit, lots of rooms',grp:'plant',secs:89,unit:'vrf',also:['bac'],qs:[
+{id:'vrf',file:'vrf-systems',title:'VRF systems',sub:'One outdoor unit, lots of rooms',grp:'cool',secs:89,unit:'vrf',also:['bac'],qs:[
  {t:'mcq',q:"Every indoor unit on one VRF system stops cooling at the same moment. Where do you look first?",
   o:["The outdoor unit","The filter in one of the rooms","Each wall controller, one by one","One indoor unit's expansion valve"],
   x:"One room wrong points at that room's unit. All of them together points at what they share: the outdoor unit, its power supply, or the link to the gateway."},
@@ -4435,7 +4435,7 @@ VIDEOS.push(
  {t:'mcq',q:"The BMS sets a room to 21 °C, and an hour later it's back at 25 °C. The gateway shows no faults. What's the likely cause?",
   o:["Someone changed it on the wall controller","The refrigerant is leaking in that one room","The outdoor unit's fan is running backwards","The gateway is using BACnet, not Modbus"],
   x:"Two things are writing to the same setpoint. Agree who's in charge, then lock or limit the other one through the gateway or the wall controller's settings."}]},
-{id:'booster',file:'booster-sets',title:'Booster sets',sub:'Duty, assist, and the pressure vessel',grp:'plant',secs:83,unit:'bst',also:['pmp'],qs:[
+{id:'booster',file:'booster-sets',title:'Booster sets',sub:'Duty, assist, and the pressure vessel',grp:'pump',secs:83,unit:'bst',also:['pmp'],qs:[
  {t:'mcq',q:"Overnight, with almost no water being used, a booster pump starts and stops every few seconds. What's the likely cause?",
   o:["The vessel has lost its air","The break tank has filled right up","The assist pump has failed to start","The building has too many floors"],
   x:"With no air cushion, the smallest draw-off drops the pressure straight away, so the pump starts, then stops almost at once. That's short cycling."},
@@ -4443,7 +4443,7 @@ VIDEOS.push(
   x:"With water still in it, you'd only be reading the system pressure pushing back. Isolated and drained, the gauge shows the real air charge."},
  {t:'num',q:"About how many bar do you lose lifting water 30 metres up a building? Ignore friction.",ans:3,tol:0.2,unit:'bar',
   x:"Ten metres of height costs about 1 bar, so 30 metres costs about 3. That's before you add the pressure needed at the tap itself."}]},
-{id:'ahu',file:'air-handling-unit',title:'Air handling units',sub:'Follow the air, from roof to desk',grp:'plant',secs:84,unit:'ahu',also:['flt','seq'],qs:[
+{id:'ahu',file:'air-handling-unit',title:'Air handling units',sub:'Follow the air, from roof to desk',grp:'air',secs:84,unit:'ahu',also:['flt','seq'],qs:[
  {t:'order',q:"Put the parts in the order the air meets them in the video.",items:["Fresh air damper","Filter","Heating coil","Cooling coil","Supply fan"],
   x:"Mix, filter, heat, cool, push. Real units vary, so go by the drawing. But the frost stat sits after the first heating coil, where it can protect the coils from freezing."},
  {t:'mcq',q:"Several VAV boxes close down and the supply fan slows. What told the fan to slow down?",
@@ -4452,7 +4452,7 @@ VIDEOS.push(
  {t:'mcq',q:"The frost stat trips at 6 am on a winter morning. What should you see?",
   o:["Fan off, fresh air shut, heating open","Fan at full speed and both coils open","Fan off, fresh air open, heating shut","Fan slow, with the cooling valve open"],
   x:"Stop pulling freezing air in, shut the damper, and send hot water through the coil. The stat is hard-wired to stop the fan, so it works even if the controller doesn't."}]},
-{id:'chiller',file:'chillers',title:'Chillers',sub:"It doesn't make cold, it moves heat",grp:'plant',secs:76,unit:'chl',also:['pmp','cx'],qs:[
+{id:'chiller',file:'chillers',title:'Chillers',sub:"It doesn't make cold, it moves heat",grp:'cool',secs:76,unit:'chl',also:['pmp','cx'],qs:[
  {t:'order',q:"Put the chiller start-up in order.",items:["Open the valves","Start the pump","Prove the flow","Enable the chiller"],
   x:"The chiller is always last on. Stopping goes the other way: chiller off first, while the pump runs on for a few minutes."},
  {t:'mcq',q:"Why must a chiller never run without water flow?",
@@ -4461,7 +4461,7 @@ VIDEOS.push(
  {t:'mcq',q:"In which part of the chiller does the refrigerant take heat out of the building's water?",
   o:["The evaporator","The compressor","The condenser","The expansion valve"],
   x:"In the evaporator the refrigerant boils and soaks up heat from the water. The condenser is where it gives that heat away outside."}]},
-{id:'recovery',file:'heat-recovery',title:'Heat recovery',sub:'Wheel, plate and run-around coil',grp:'plant',secs:77,unit:'hr',also:['hru','ahu'],qs:[
+{id:'recovery',file:'heat-recovery',title:'Heat recovery',sub:'Wheel, plate and run-around coil',grp:'air',secs:77,unit:'hr',also:['hru','ahu'],qs:[
  {t:'num',q:"Extract air is 22 °C and outside is 2 °C. The fresh air leaves the wheel at 16 °C. What's the recovery, in %?",ans:70,tol:1,unit:'%',
   x:"The fresh air rose 14 degrees out of a possible 20. 14 ÷ 20 = 70%. This works as a quick check when the two airflows are about equal."},
  {t:'mcq',q:"A lab's supply and extract ducts are at opposite ends of the building, and the air must never mix. Which type suits it?",
@@ -4470,7 +4470,7 @@ VIDEOS.push(
  {t:'mcq',q:"It's 15 °C outside on a summer morning and the building needs cooling. What should the thermal wheel do?",
   o:["Stop, and let the cool air straight in","Speed up, to recover as much as it can","Run slowly, to keep its bearings moving","Turn backwards, to push the heat out"],
   x:"Recovering heat now would warm up free cool air. Stop the wheel, or open the bypass on a plate, and use the outside air as it is. Some wheels get a brief turn now and then to stay clean."}]},
-{id:'lthw',file:'boilers-low-loss-header',title:'Boilers and low loss headers',sub:'Why cooler coming back is better',grp:'plant',secs:76,unit:'lthw',also:['dt','pmp'],qs:[
+{id:'lthw',file:'boilers-low-loss-header',title:'Boilers and low loss headers',sub:'Why cooler coming back is better',grp:'heat',secs:76,unit:'lthw',also:['dt','pmp'],qs:[
  {t:'mcq',q:"A condensing boiler has water leaving at 80 °C and coming back at 70 °C. Is it condensing?",
   o:["No, the return is too hot","Yes, because it's a condensing boiler","Yes, because the difference is 10 degrees","No, because the flow should be even hotter"],
   x:"The flue gas has to be cooled below about 55 °C before its steam turns to water. A 70 °C return can't do that, whatever the label on the front says."},
@@ -4480,7 +4480,7 @@ VIDEOS.push(
  {t:'mcq',q:"What does weather compensation do on a mild day?",
   o:["Sends the heating water out cooler","Sends the heating water out hotter","Speeds up all the heating pumps","Opens the fresh air dampers wide"],
   x:"Less heat is needed, so cooler water will do. A cooler flow means a cooler return, so the boiler condenses for more of the year. Hot water cylinders still need their own higher temperature."}]},
-{id:'pressure',file:'pressurisation-units',title:'Pressurisation units',sub:'The small box that stops the boilers',grp:'plant',secs:82,unit:'prs',also:['lthw','flt'],qs:[
+{id:'pressure',file:'pressurisation-units',title:'Pressurisation units',sub:'The small box that stops the boilers',grp:'heat',secs:82,unit:'prs',also:['lthw','flt'],qs:[
  {t:'mcq',q:"System pressure shoots up when the heating is hot and falls low when it's cold. What's the likely cause?",
   o:["The expansion vessel has lost its air","The boiler flow temperature is too low","The top-up pump is running too slowly","The radiator valves are all wide open"],
   x:"With no air cushion there's nowhere for the hot water to expand into, so pressure climbs fast. As it cools, the pressure sinks. Check the air charge with the vessel isolated and drained."},
@@ -4490,7 +4490,7 @@ VIDEOS.push(
  {t:'mcq',q:"The BMS shows the unit has topped up 19 times this week. It used to be once a month. What does that tell you?",
   o:["Water is leaking out somewhere","The unit is simply doing its job well","The boilers are heating the water faster","The pump needs a higher pressure setting"],
   x:"A sealed system hardly ever needs water. Regular top-ups mean it's going somewhere. Fresh water also brings in oxygen, which rusts the system from the inside."}]},
-{id:'vav',file:'vav-boxes',title:'VAV boxes',sub:'Just enough air, room by room',grp:'plant',secs:79,unit:'ahu',also:['air','heat'],qs:[
+{id:'vav',file:'vav-boxes',title:'VAV boxes',sub:'Just enough air, room by room',grp:'air',secs:79,unit:'ahu',also:['air','heat'],qs:[
  {t:'num',q:"A VAV box gets a cooling demand of 45% and a CO₂ demand of 70%. What airflow demand does it use, in %?",ans:70,tol:0,unit:'%',
   x:"It takes whichever is bigger, not the sum. 70% covers the fresh air, and it's more than enough for the cooling."},
  {t:'mcq',q:"A room is too hot. Its VAV box wants 120 l/s, measures 35 l/s, and the damper is 100% open. Where's the problem?",
@@ -4499,7 +4499,7 @@ VIDEOS.push(
  {t:'mcq',q:"Every VAV box on a system is sitting at about 35% open. What could the BMS do?",
   o:["Lower the duct pressure setpoint","Raise the duct pressure setpoint","Open the main heating valve fully","Shut each of the boxes by a little more"],
   x:"The boxes are throttling air that the fan paid to push. Lower the pressure and the boxes open up, with the same airflow for less fan power."}]},
-{id:'drycooler',file:'dry-coolers',title:'Free cooling',sub:'When a dry cooler can do the work of the chiller',grp:'plant',secs:83,unit:'dry1',also:['dry2','chl'],qs:[
+{id:'drycooler',file:'dry-coolers',title:'Free cooling',sub:'When a dry cooler can do the work of the chiller',grp:'cool',secs:83,unit:'dry1',also:['dry2','chl'],qs:[
  {t:'mcq',q:"Water comes back at 18 °C and you need it at 12 °C. It's 13 °C outside. What should happen?",
   o:["The dry cooler starts it, the chiller finishes","The dry cooler does all of the cooling alone","The chiller does it all, with the cooler off","Both stop, because it's too mild to cool"],
   x:"13 °C air is colder than the 18 °C return, so it's worth using. But it can't make 12 °C water, so the chiller finishes the job."},
@@ -4509,7 +4509,7 @@ VIDEOS.push(
  {t:'mcq',q:"It's a cold, bright morning. The chiller is flat out, free cooling is off, and the BMS shows 27 °C outside. What's the likely fault?",
   o:["The outside sensor is in the sun","The dry cooler has too much glycol","The chiller is set too low for winter","The dry cooler fans are going too fast"],
   x:"The BMS believes it's warm, so it won't use the dry cooler. Outside sensors belong on a north-facing wall, away from sun and warm air outlets."}]},
-{id:'firedampers',file:'fire-smoke-dampers',title:'Fire and smoke dampers',sub:'What moves, and in what order',grp:'plant',secs:82,unit:'dam',also:['rly','wit'],qs:[
+{id:'firedampers',file:'fire-smoke-dampers',title:'Fire and smoke dampers',sub:'What moves, and in what order',grp:'air',secs:82,unit:'dam',also:['rly','wit'],qs:[
  {t:'mcq',q:"The wire feeding a spring-return fire damper motor is cut by accident. What does the damper do?",
   o:["It shuts","It stays open","It stops halfway","It opens fully"],
   x:"Power holds it open against the spring. Lose the power for any reason and the spring shuts it. That's fail-safe: the fault puts it in the safe position."},
@@ -4549,9 +4549,300 @@ VIDEOS.push(
   o:["G is shorted straight to G0","The valve just runs in reverse","Nothing, because it's AC","The signal reads upside down"],
   x:"The actuator's common is now sitting on G, and the signal's 0 V wire joins it back to G0. That's a dead short through thin wiring. At best a fuse blows."}]}
 );
-const VGRP=[['wire','Panels and wiring'],['plant','Plant'],['site','On site']];
+VIDEOS.push(
+{id:'drawing',file:'reading-panel-drawings',title:'Reading a panel drawing',sub:'Follow one wire, page by page',secs:84,grp:'wire',unit:'drw',also:['pwf','rly'],qs:[
+ {t:'mcq',q:"Next to a relay coil on the drawing it says 9.2. What is that telling you?",
+  o:["Its contact is on page 9, column 2","The coil needs 9.2 VA to pull in","It's relay number 2 in panel 9","The coil's wire is on terminal 9.2"],
+  x:"It's a cross-reference: page, then column. Coils and their contacts are usually on different pages, and that small number takes you from one to the other."},
+ {t:'mcq',q:"A wire on the drawing is marked X2:7. Where do you look in the panel?",
+  o:["Terminal 7 on strip X2","Relay 2, contact 7","Page 2, column 7","Cable 2, core number 7"],
+  x:"X is a terminal strip. The strip's name comes first and the terminal number after it."},
+ {t:'order',q:"A BMS output starts a pump through relay K3. Put the chain in order.",items:["BMS output closes","Terminal passes on the 24 V","K3 coil pulls in","K3 contact closes","Pump contactor gets its supply"],
+  x:"Following the chain in order is how you find a fault too. Find the last step that worked, and the trouble is between that and the next one."}]},
+{id:'contacts',file:'volt-free-contacts',title:'Volt-free contacts',sub:'Wet, dry, and what kills an input',secs:79,grp:'wire',unit:'rly',also:['wir','pwf','cx'],qs:[
+ {t:'mcq',q:"The fire panel's contact has 24 V on it, and your BMS input is for volt-free contacts. What's the right fix?",
+  o:["Put a relay in between","Fit a fuse in the wire","Swap the two wires over","Land it on a spare output"],
+  x:"Their 24 V works the relay coil, and the relay's clean contact goes to your input. The two supplies never touch."},
+ {t:'mcq',q:"You're about to land a pair that the drawing says is volt-free. What do you do first?",
+  o:["Test for AC and DC volts","Check it opens and closes on ohms","Land it, then watch the BMS point","Tug-test the terminals in the panel"],
+  x:"Volts first, between the cores and from each core to earth. Only then switch to ohms: measuring ohms on a live pair tells you nothing and can damage the meter."},
+ {t:'mcq',q:"Why should an alarm contact be closed when everything's healthy?",
+  o:["So a broken wire raises the alarm","So the relay coil runs cooler","So the input uses less power","So the alarm can be silenced faster"],
+  x:"If the wire's cut, the input sees an open contact, the same as an alarm. With a normally open contact, a cut wire looks exactly like all is well."}]},
+{id:'halfwave',file:'half-wave-full-wave',title:'Half-wave and full-wave',sub:'Two ways to use the same 24 volts',secs:80,grp:'wire',unit:'pre',also:['pwr','wir'],qs:[
+ {t:'mcq',q:"What happens if half-wave and full-wave devices share a transformer and their signal zeros are joined?",
+  o:["A diode shorts the supply","The signal reads half what it should","The full-wave device runs slowly","Nothing, as long as both are 24 V AC"],
+  x:"The full-wave device's inside 0 V isn't G0. Joining it to one that is puts a diode straight across the transformer for half of every cycle."},
+ {t:'mcq',q:"In a half-wave device, what is its signal 0 V connected to?",
+  o:["G0","G","Nothing at all","The screen"],
+  x:"One diode sits in the G side, so its 0 V is the same wire as G0. That's why half-wave devices can share a transformer easily."},
+ {t:'mcq',q:"You have to add one full-wave controller to a panel of half-wave ones that share signals. What's the safe way?",
+  o:["Give it its own transformer","Put it on the same one, with G and G0 swapped","Fit a bigger fuse to the shared transformer","Leave its G0 off and just connect G"],
+  x:"On its own transformer, its zero can sit wherever it needs to. Don't earth that secondary unless the maker says to."}]},
+{id:'transformer',file:'transformer-sizing',title:'Sizing a transformer',sub:'Add it up before it falls over',secs:83,grp:'wire',unit:'pwr',also:['pre','pwf'],qs:[
+ {t:'num',q:"A panel has a 20 VA controller, six actuators at 5 VA each and 10 VA of sensors. Add 25% spare. How many VA do you need?",ans:75,tol:0.5,unit:'VA',
+  x:"20 + 30 + 10 = 60 VA. A quarter more makes 75 VA, so you'd pick the next size up, usually 100 VA."},
+ {t:'mcq',q:"The controller restarts at random, but only on the coldest mornings. What do you check first?",
+  o:["The 24 V while everything's running","The controller's battery and clock","The outside air sensor's wiring","The network cable to the head end"],
+  x:"Cold mornings open every heating valve at once. If the transformer's too small, the volts sag just then and the controller drops out. On a quiet day it'll measure fine."},
+ {t:'num',q:"Roughly how many amps can a 100 VA transformer give at 24 V? One decimal place.",ans:4.2,tol:0.25,unit:'A',
+  x:"VA is volts times amps, so 100 ÷ 24 = 4.2 A. That's what the secondary fuse is sized around."}]},
+{id:'tempsensors',file:'temperature-sensors',title:'Temperature sensors',sub:'10k, PT1000, and 0 to 10 volts',secs:84,grp:'wire',unit:'sns',also:['fld','flt'],qs:[
+ {t:'mcq',q:"A 10k NTC sensor on the BMS reads −40 °C. What's most likely?",
+  o:["A broken wire","A short circuit","A sensor in the sun","A reversed polarity"],
+  x:"On a 10k thermistor, more ohms means colder. A broken wire is endless ohms, so it reads as cold as the scale goes. A short would read very hot."},
+ {t:'mcq',q:"A PT1000 suddenly reads as hot as its scale goes. What's most likely?",
+  o:["A broken wire","A short circuit","A flat battery","Too short a cable"],
+  x:"A PT1000 goes up in ohms as it warms. A broken wire is endless ohms, so it looks boiling. That's the opposite of a 10k thermistor."},
+ {t:'num',q:"About what temperature is a PT1000 at if it measures 1,077 ohms? It rises about 3.85 ohms per degree.",ans:20,tol:0.6,unit:'°C',
+  x:"It's 1,000 ohms at 0 °C. The extra 77 ohms ÷ 3.85 = 20 degrees."}]},
+{id:'screens',file:'screens-and-earthing',title:'Screens and earthing',sub:'Keeping the noise out',secs:72,grp:'wire',unit:'wir',also:['vsd','pre'],qs:[
+ {t:'mcq',q:"A temperature sensor's screen is earthed at the panel and also at the sensor. What can go wrong?",
+  o:["Current flows along the screen","The sensor reads exactly double","The panel's fuse blows straight away","The sensor loses its power supply"],
+  x:"If the two earths aren't at quite the same voltage, current runs along the screen between them. That's an earth loop, and it puts noise into the signal you were protecting."},
+ {t:'mcq',q:"How is the screen on the cable between an inverter and its motor earthed?",
+  o:["At both ends, clamped all round","At the motor end only, taped at the drive","At the drive end only, taped at the motor","Nowhere, just taped back"],
+  x:"This screen is there to keep the noise in, so it needs a good path at both ends. It's the exception to the one-end rule for sensor cables."},
+ {t:'mcq',q:"A signal cable has to cross a power cable. What's the best way?",
+  o:["Cross it at a right angle","Tie the two together first","Run alongside, then cross slowly","Coil it round the power cable"],
+  x:"Crossing square keeps them close together for the shortest distance, so there's less chance to pick up noise."}]},
+{id:'rs485',file:'rs-485-networks',title:'RS-485 networks',sub:'One long line, no branches',secs:82,grp:'net',unit:'mod',also:['bac','pwf'],qs:[
+ {t:'num',q:"With the power off, you measure across a healthy RS-485 pair with a 120 ohm resistor at each end. About how many ohms?",ans:60,tol:3,unit:'ohm',
+  x:"Two 120 ohm resistors side by side make 60. If you read 120, one is missing or the cable's broken. If you read 40, there are three."},
+ {t:'mcq',q:"A line has 20 controllers. Numbers 1 to 11 talk, 12 to 20 are all silent. Where's the break most likely?",
+  o:["Between 11 and 12","At controller 20","Between 1 and 2","Inside controller 16"],
+  x:"Everything after one point has gone, so the break is just before the first silent one. Check the terminals at 11 and 12 too, not just the cable."},
+ {t:'mcq',q:"Which layout does RS-485 want?",
+  o:["One long line, box to box","A star from the panel to every box","A tree with long branches","A ring joined back to the start"],
+  x:"Long branches and stars send back echoes that spoil the signal. One line with a resistor at each end keeps it clean."}]},
+{id:'modbus',file:'modbus-registers',title:'Modbus registers',sub:'Asking a box for a number',secs:81,grp:'net',unit:'mod',also:['intg','mtr'],qs:[
+ {t:'mcq',q:"The meter's book counts registers from 1 and says voltage is in register 51. Your tool counts from 0. Which do you ask for?",
+  o:["50","51","52","510"],
+  x:"Counting from 0, everything is one lower. If you get what looks like the next value along, you're off by one."},
+ {t:'mcq',q:"You ask a device for a register and it replies with an error code. What does that tell you for certain?",
+  o:["It can hear you and answer","The cable is broken somewhere","Its address is set incorrectly","The speed settings don't match"],
+  x:"A reply of any kind means the wiring, speed and address are right. It just didn't like the question: wrong register or wrong type."},
+ {t:'mcq',q:"A meter shows 76 kWh on its own screen, but the BMS shows 4,980,736. What's the likely cause?",
+  o:["The two halves are swapped","The decimal point is hidden","It's reading the wrong device","The meter has been reset"],
+  x:"76 × 65,536 = 4,980,736. The low half has been put where the high half belongs. Change the word order in the integration."}]},
+{id:'priorities',file:'bacnet-priorities',title:'BACnet priorities',sub:"Why your override won't let go",secs:74,grp:'net',unit:'bac',also:['cx','intg'],qs:[
+ {t:'mcq',q:"Slot 8 says On, slot 16 says Off, and the rest are empty. What does the output do?",
+  o:["On","Off","It alternates","Relinquish default"],
+  x:"The lowest number wins, so slot 8 beats slot 16. The program writing at 16 can say what it likes until 8 is released."},
+ {t:'mcq',q:"You put a fan in hand at slot 8 last week. How do you hand it back to the program?",
+  o:["Release slot 8 with a null","Write Off to slot 8 instead","Write On to slot 16 as well","Restart the head-end computer"],
+  x:"Writing any value to slot 8, even Off, is still an override. A null empties the slot so the next one down takes over."},
+ {t:'mcq',q:"Every one of the 16 slots is empty. What value does the output use?",
+  o:["The relinquish default","The last value written to it","Always Off, for safety","Whatever is in slot 1"],
+  x:"The relinquish default is the fallback for when nobody is commanding the point. It's worth checking it's a sensible value at commissioning."}]},
+{id:'pidloops',file:'pid-loops',title:'PID loops',sub:'Teaching a valve to relax',secs:74,grp:'ctl',unit:'pid',also:['flt','cx'],qs:[
+ {t:'mcq',q:"A heating loop settles steadily, but always 1.5 degrees below setpoint. What's missing?",
+  o:["Integral","Derivative","A bigger valve","Reverse action"],
+  x:"Proportional on its own usually settles a bit short. Integral keeps adding a little push until the gap is gone."},
+ {t:'mcq',q:"A valve swings from open to shut and back every few minutes. What's a sensible first move?",
+  o:["Turn the gain down, then wait","Turn the gain up, then wait","Add plenty of derivative","Change P, I and D together"],
+  x:"That's hunting. Calm it down with one change at a time and give it several cycles before you judge it. If it still hunts, look at the valve."},
+ {t:'mcq',q:"Why is derivative usually left at 0 on heating and cooling loops?",
+  o:["It reacts badly to a noisy sensor","It only works on chilled water","It makes the loop settle too low","It stops the integral from working"],
+  x:"Derivative watches how fast the reading changes, so a jittery sensor makes the valve jumpy. Most building loops are slow enough not to need it."}]},
+{id:'optstart',file:'optimum-start-weather-comp',title:'Optimum start and weather comp',sub:'Warm on time, for less',secs:73,grp:'ctl',unit:'nrg',also:['lthw','seq'],qs:[
+ {t:'mcq',q:"What is optimum start trying to do?",
+  o:["Start as late as it can, but still make it","Start at the same time every morning","Start as early as it can, to be safe","Start only once people have arrived"],
+  x:"It looks at inside and outside temperatures and works back from occupancy time. A mild day gets a late start and a freezing one an early start."},
+ {t:'mcq',q:"With weather compensation, rooms are fine on mild days but cold on icy ones. What do you change?",
+  o:["Make the line steeper","Lower the whole line","Make the line flatter","Move the outside sensor south"],
+  x:"A steeper line gives hotter water in cold weather and leaves mild days about the same. If rooms were always cold, you'd lift the whole line."},
+ {t:'mcq',q:"The outside sensor is on a sunny south wall. What happens to the heating on a bright, freezing day?",
+  o:["The water is sent out too cool","The water is sent out too hot","The heating starts far too early","The boilers lock out on pressure"],
+  x:"The sun makes the sensor read high, so the BMS thinks it's mild and sends out cooler water, just when the building needs it hotter."}]},
+{id:'vsddrives',file:'variable-speed-drives',title:'Variable speed drives',sub:'The BMS says run, nothing turns',secs:80,grp:'ctl',unit:'vsd',also:['pmp','flt'],qs:[
+ {t:'mcq',q:"The BMS sends run and 80% speed, but the fan is stopped and the drive shows no fault. What do you look at first?",
+  o:["The hand, off, auto switch","The fan's bearings and belts","The BMS trend for last week","The size of the supply cable"],
+  x:"If it's in off or hand it isn't listening to the BMS. It takes seconds to check. After that, look at interlocks and the signal type."},
+ {t:'num',q:"A fan uses 8 kW at full speed. By the fan laws, about how many kW does it use at half speed?",ans:1,tol:0.1,unit:'kW',
+  x:"Power goes with the cube of speed: ½ × ½ × ½ = 1/8, and 8 kW ÷ 8 = 1 kW. Real drives and motors lose a bit, so expect slightly more."},
+ {t:'mcq',q:"You've switched off and locked off a drive. Why can't you open it straight away?",
+  o:["Its capacitors are still charged","Its fan is still slowing down","Its settings are still being saved","Its screen is still switched on"],
+  x:"They can hold a deadly DC voltage for minutes. Wait the time on the label, then prove it dead before you touch anything."}]},
+{id:'actuator',file:'actuator-wont-move',title:"Actuator won't move",sub:'Power, signal, then muscle',secs:72,grp:'fault',unit:'vlt',also:['fld','flt','pwf'],qs:[
+ {t:'order',q:"A valve actuator isn't moving. Put the checks in order.",items:["24 V at the actuator","Signal at the actuator","The actuator's settings","Turn it by hand"],
+  x:"Power, signal, muscle. Each one takes a minute and they rule each other out, so you don't replace a good actuator."},
+ {t:'num',q:"An actuator set for 2–10 V is sent 6 V. What percentage open should it go to?",ans:50,tol:1,unit:'%',
+  x:"The range is 8 V wide starting at 2. 6 − 2 = 4, and 4 ÷ 8 = 50%. The same 6 V on a 0–10 V actuator would be 60%."},
+ {t:'mcq',q:"You press the release button and the valve still won't turn by hand. What's the fault?",
+  o:["The valve is stuck","The 24 V supply is missing","The signal is reversed","The G0 wire is broken"],
+  x:"With the gears released you're only turning the valve. If it won't go, a new actuator won't help."}]},
+{id:'noflow',file:'pump-runs-no-flow',title:'Pump runs, no flow',sub:"It's spinning, so where's the water?",secs:72,grp:'fault',unit:'pmp',also:['flt','tab'],qs:[
+ {t:'mcq',q:"A pump is running with 1.0 bar on both the inlet and outlet gauges. What does that tell you?",
+  o:["It isn't pumping","It's pushing against a shut valve","It's working perfectly","The system pressure is too high"],
+  x:"No difference across the pump means it isn't doing any work: air, a snapped coupling, or a motor that isn't really turning the wheel."},
+ {t:'mcq',q:"There's a big pressure difference across the pump, but no flow. What's likely?",
+  o:["A shut valve on the outlet","Air trapped inside the pump","A snapped motor coupling","A pump running backwards"],
+  x:"The pump is making pressure but the water has nowhere to go. Look for something shut or blocked after it."},
+ {t:'mcq',q:"After a motor was replaced, the pump runs but the flow is poor. What do you check?",
+  o:["Which way it's turning","The colour of the motor","The size of the strainer","The boiler flow setpoint"],
+  x:"With three phases it's easy to end up running backwards, and it'll still move a little water. Isolate, swap any two phases, and check against the arrow."}]},
+{id:'badsensor',file:'sensor-looks-wrong',title:'Sensor looks wrong',sub:'Sensor, wire, or setup?',secs:71,grp:'fault',unit:'flt',also:['sns','cx'],qs:[
+ {t:'mcq',q:"You take a 10k sensor off the controller and fit a 10,000 ohm resistor. The BMS reads 25 °C. Where's the fault?",
+  o:["In the wire or the sensor","In the controller's setup","In the BMS graphics page","In the network connection"],
+  x:"25 °C is right for 10,000 ohms, so the controller and its settings are fine. The trouble is on the side you took off."},
+ {t:'mcq',q:"With the same resistor fitted, it reads 32 °C instead. What do you check?",
+  o:["The sensor type and any offset","The joints along the sensor cable","The sensor's place on the wall","The room for draughts and sun"],
+  x:"The controller is turning a known resistance into the wrong number. Either it's set to the wrong curve or somebody has left an offset in."},
+ {t:'mcq',q:"Why is adding an offset to make the reading look right a bad idea?",
+  o:["It hides the real fault","It uses up controller memory","It slows the network down","It makes the sensor wear out"],
+  x:"The cause is still there and will probably drift further, and the next engineer won't know. Offsets are for small, proven errors against a good thermometer."}]},
+{id:'heatpumps',file:'heat-pumps',title:'Heat pumps',sub:'Fetching heat from cold air',secs:71,grp:'heat',unit:'chl',also:['lthw','vrf'],qs:[
+ {t:'num',q:"A heat pump uses 4 kW of electricity and gives out 14 kW of heat. What's its COP?",ans:3.5,tol:0.05,unit:'COP',
+  x:"Heat out ÷ electricity in: 14 ÷ 4 = 3.5. The other 10 kW came from the outside air."},
+ {t:'mcq',q:"It's 2 °C and damp. The heat pump stops heating for five minutes and clouds of steam come off it. What's going on?",
+  o:["It's melting ice off the coil","It's lost all of its refrigerant","It's overheating and shutting down","It's boiling the heating water"],
+  x:"That's a defrost. It runs in reverse for a few minutes to melt the ice, then carries on. A buffer vessel covers the gap in heating."},
+ {t:'mcq',q:"What makes a heat pump work most efficiently?",
+  o:["Low water temperature, long runs","High water temperature, short runs","High water temperature, long runs","Small radiators and quick starts"],
+  x:"The smaller the climb from outside air to heating water, the less work it does. That's why it suits underfloor heating and big radiators."}]},
+{id:'cylinders',file:'hot-water-cylinders',title:'Hot water cylinders',sub:'Hot enough to be safe',secs:74,grp:'heat',unit:'lthw',also:['alm','nrg'],qs:[
+ {t:'mcq',q:"What temperature should hot water be stored at to control legionella?",
+  o:["60 °C or more","50 °C or more","45 °C or more","38 °C or more"],
+  x:"Stored at 60 °C or more, and coming back at 50 °C or more. HSE guidance uses these figures. Mixing valves at the taps stop anyone being scalded."},
+ {t:'mcq',q:"The hot water circulation is coming back at 43 °C. Why does that matter?",
+  o:["Legionella can grow in those pipes","People will be scalded at the taps","The boilers will lose their pressure","The cylinder will heat up too fast"],
+  x:"Legionella grows between about 20 and 45 °C. Look for a failed pump, a shut valve or a poorly balanced loop, and tell whoever's responsible for water safety."},
+ {t:'mcq',q:"The cylinder's high limit stat has tripped. Why does it need a reset by hand?",
+  o:["So somebody looks for the cause","So the BMS can log the time","So the water has time to cool","So the pump can start up first"],
+  x:"If it reset itself, a failed valve could overheat the cylinder again and again with nobody knowing. Find out why it got too hot before you reset it."}]},
+{id:'plateheat',file:'plate-heat-exchangers',title:'Plate heat exchangers',sub:"Heat crosses, water doesn't",secs:72,grp:'heat',unit:'dt',also:['lthw','prs'],qs:[
+ {t:'mcq',q:"Why do the two sides of a plate heat exchanger flow in opposite directions?",
+  o:["It moves the most heat","It keeps the plates clean","It stops the water mixing","It saves having two pumps"],
+  x:"With opposite flows there's a useful temperature difference all the way along the plates, so more heat crosses."},
+ {t:'mcq',q:"Hot water still goes in at 80 °C, but the other side now leaves at 60 °C instead of 75 °C. Flows haven't changed. What's likely?",
+  o:["The plates are dirty or scaled","The hot side is too hot","The expansion vessel has failed","The outside sensor is wrong"],
+  x:"Dirt and scale stop the heat getting through. If the pressure drop has gone up too, that settles it: it needs cleaning."},
+ {t:'mcq',q:"A plate heat exchanger is fitted between old heating pipes and a new boiler. What does each side need?",
+  o:["Its own pump and expansion vessel","Its own boiler and its own chiller","A shared pump and a shared vessel","A shared vessel and its own boiler"],
+  x:"The water never crosses, so you now have two separate sealed systems, each with its own circulation and pressure."}]},
+{id:'hiu',file:'heat-interface-units',title:'Heat interface units',sub:'A little box in every flat',secs:69,grp:'heat',unit:'dt',also:['mtr','lthw'],qs:[
+ {t:'mcq',q:"On a heat network, one flat's return is 61 °C and the rest are about 35 °C. What does that suggest?",
+  o:["A valve in its box is stuck open","That flat is using no heat at all","The plant room is running too cool","Its heat meter needs a new battery"],
+  x:"Hot water is going through without giving up its heat. One bad box can spoil the return for the whole network."},
+ {t:'mcq',q:"Why does a cool return matter on a heat network?",
+  o:["Less heat lost, less pumping","Taps get hotter in every flat","The meters can read more accurately","The plant room needs less ventilation"],
+  x:"A bigger temperature drop carries the same heat with less water, so the pumps work less and the return pipes lose less. It helps the plant run efficiently too."},
+ {t:'mcq',q:"What does the heat meter in an HIU measure?",
+  o:["Flow, and temperature in and out","Pressure, and temperature in only","Flow, and the room temperature","Electricity, and the return pressure"],
+  x:"Heat = flow × temperature drop. You need all three readings, so a badly fitted temperature probe makes the bill wrong."}]},
+{id:'chp',file:'combined-heat-and-power',title:'Combined heat and power',sub:'Make the electricity, keep the heat',secs:73,grp:'heat',unit:'lthw',also:['nrg','flt'],qs:[
+ {t:'mcq',q:"The CHP keeps tripping on high return temperature. The boilers are heating the return before it gets there. What needs changing?",
+  o:["Let the CHP go first","Fit a bigger gas supply","Raise the boiler setpoint","Take the thermal store out"],
+  x:"It needs cool water to keep its engine cool, so it has to see the return first. The boilers then top up what's left."},
+ {t:'mcq',q:"Which building suits a CHP best?",
+  o:["A leisure centre with a pool","An office used five days a week","A warehouse that's rarely heated","A school that shuts all summer"],
+  x:"It pays its way with long, steady running and somewhere to use the heat all year round."},
+ {t:'num',q:"A CHP burns 200 kW of gas and makes 70 kW of electricity and 100 kW of useful heat. What percentage is put to use?",ans:85,tol:0.5,unit:'%',
+  x:"70 + 100 = 170 kW used, out of 200 kW. 170 ÷ 200 = 85%."}]},
+{id:'coolingtower',file:'cooling-towers',title:'Cooling towers',sub:'Cooling, by evaporation',secs:74,grp:'cool',unit:'chl',also:['air','dry2'],qs:[
+ {t:'mcq',q:"What's the coldest a cooling tower can get its water, in theory?",
+  o:["The outside wet bulb","The outside dry bulb","The chiller's setpoint","The mains water temperature"],
+  x:"It cools by evaporation, so wet bulb is the limit, and real towers stop a few degrees above it. A dry cooler is stuck with the dry bulb."},
+ {t:'mcq',q:"Why is some water drained from a cooling tower all the time?",
+  o:["To get rid of built-up salts","To stop the fan overheating","To keep the pump primed","To lower the wet bulb"],
+  x:"Only pure water evaporates, so salts are left behind and build up. The bleed is controlled from a conductivity probe."},
+ {t:'mcq',q:"The dosing pump alarm on a cooling tower keeps coming in. What do you do?",
+  o:["Report it and get it fixed","Override it until the next service","Widen the alarm limits a little","Turn the dosing off to clear it"],
+  x:"Untreated tower water can spread legionella to people in the street. The person responsible for water safety needs to know straight away."}]},
+{id:'buffer',file:'buffer-vessels',title:'Buffer vessels',sub:'A rest for your compressor',secs:71,grp:'cool',unit:'chl',also:['pmp','prs'],qs:[
+ {t:'mcq',q:"A chiller starts and stops every few minutes on a mild day. How does a buffer vessel help?",
+  o:["More water, so each run lasts longer","Less water, so it cools down faster","Higher pressure, so the flow improves","Lower flow, so the pump uses less"],
+  x:"With more water to cool, it takes longer to reach the stop temperature, and longer to warm up again. Fewer starts, longer compressor life."},
+ {t:'mcq',q:"In a buffer vessel that's working well, where's the warmest water?",
+  o:["At the top","At the bottom","In the middle","The same all through"],
+  x:"Warm water is lighter, so it floats. Slow, gentle flow keeps the layers apart. If top and bottom read the same while it's working, it's mixing."},
+ {t:'mcq',q:"What's the difference between a buffer vessel and an expansion vessel?",
+  o:["A buffer adds water, the other holds air","A buffer holds air, the other adds water","A buffer is for heating, the other for cooling","A buffer is a safety device, the other isn't"],
+  x:"A buffer gives the plant more water to work on. An expansion vessel has an air cushion that takes up the swelling as water warms."}]},
+{id:'fancoil',file:'fan-coil-units',title:'Fan coil units',sub:'The box above your head',secs:71,grp:'air',unit:'heat',also:['ahu','flt','goat'],qs:[
+ {t:'mcq',q:"Both valves on a fan coil are commanded shut and the fan's running. Air goes in at 21 °C and comes out at 27 °C. What's wrong?",
+  o:["The heating valve is letting by","The cooling valve is letting by","The dead band has been set too wide","The room sensor is reading too low"],
+  x:"With both shut, air should come out about the same as it went in, plus a little from the fan. Six degrees means hot water is still getting through."},
+ {t:'mcq',q:"What is the dead band for?",
+  o:["To stop heating and cooling fighting","To give the fan motor time to rest","To keep the condensate pump primed","To let the filter dry out overnight"],
+  x:"Between the heating and cooling setpoints both valves stay shut. Too narrow, and the unit swings from one to the other all day."},
+ {t:'mcq',q:"The condensate pump on a fan coil fails. What should the float switch do?",
+  o:["Shut the cooling valve","Shut the heating valve","Speed up the supply fan","Open the cooling valve"],
+  x:"No cooling, no new water in the tray. It should raise an alarm as well, or the only sign is a room that gets warm."}]},
+{id:'humidifiers',file:'humidifiers',title:'Humidifiers',sub:'Putting the water back',secs:69,grp:'air',unit:'air',also:['ahu','crac'],qs:[
+ {t:'mcq',q:"Why is indoor air so dry in winter?",
+  o:["Cold air holds little water, then we warm it","Heating coils soak the water out of the air","Filters catch the water in the fresh air","People breathe in more water when it's cold"],
+  x:"Warming air doesn't remove any water, but warm air can hold far more, so the relative humidity drops a lot."},
+ {t:'mcq',q:"What must be proved before a steam humidifier is allowed to run?",
+  o:["That air is moving","That the room is empty","That the chiller is off","That the filter is new"],
+  x:"With no airflow, steam just condenses in the duct. The airflow proof and the high limit should both be able to stop it."},
+ {t:'mcq',q:"In summer, the cooling coil is drying the air and the humidifier is running. What do you look at?",
+  o:["The gap between the two setpoints","The size of the humidifier's fuse","The speed of the return air fan","The age of the cooling coil"],
+  x:"Humidify and dehumidify need a gap where neither runs, such as 40 to 60%. If the setpoints touch or cross, they'll fight and you pay twice."}]},
+{id:'extract',file:'car-park-toilet-extract',title:'Car park and toilet extract',sub:"Fans that can't take a day off",secs:71,grp:'air',unit:'alm',also:['vsd','pmp'],qs:[
+ {t:'mcq',q:"A CO sensor in a car park goes into fault. What should the fans do?",
+  o:["Go to full speed","Stop straight away","Hold their last speed","Drop to minimum speed"],
+  x:"You can't see or smell carbon monoxide. If you can't measure it, assume the worst and clear the air."},
+ {t:'mcq',q:"The toilet extract has stopped but the supply air is still running. What happens?",
+  o:["Smells are pushed out into the corridors","Air is pulled in from the corridors","The toilets become cold and very dry","The supply fan speeds up to clear it"],
+  x:"Extract keeps toilets at a slightly lower pressure so air flows in. Take it away and the air, and the smell, goes the other way."},
+ {t:'mcq',q:"The fire alarm goes, and the car park fans are part of the smoke system. Who's in charge of them?",
+  o:["The fire system","The BMS schedule","The CO sensors","The security desk"],
+  x:"Fire controls override everything else, on their own wiring. The BMS watches and must not fight them."}]},
+{id:'dutystandby',file:'duty-and-standby',title:'Duty and standby',sub:'Two pumps, one job',secs:68,grp:'pump',unit:'pmp',also:['cx','alm'],qs:[
+ {t:'mcq',q:"Both pumps on a set fail to prove within a minute of each other. What do you suspect first?",
+  o:["Something they share","Two worn-out motors","Two blown fuses at once","Two broken couplings"],
+  x:"Two separate failures at once are rare. A stuck flow switch, a shut valve or a lost supply would take out both."},
+ {t:'mcq',q:"The duty pump is running, but the standby pump is slowly turning backwards. What's failed?",
+  o:["The standby's non-return valve","The duty pump's flow switch","The standby pump's motor windings","The duty pump's coupling"],
+  x:"Water is being pushed back through the sleeping pump. You lose flow, and it can trip the standby when it tries to start against the spin."},
+ {t:'mcq',q:"A new pump set keeps failing its duty pump about 5 seconds after start, though the pump runs well. What do you change?",
+  o:["Allow longer for it to prove","Swap the two pumps' names over","Remove the flow switch altogether","Turn off the standby changeover"],
+  x:"The flow takes a while to build up. Give the switch time to make, often around 30 seconds, before calling it a failure."}]},
+{id:'ports',file:'2-port-3-port-valves',title:'2-port and 3-port valves',sub:'Stop it, or send it round',secs:69,grp:'pump',unit:'tab',also:['fld','pmp'],qs:[
+ {t:'mcq',q:"A system changes from 3-port to 2-port valves. What has to change at the pump?",
+  o:["It needs speed control on pressure","It needs to run faster all the time","It needs to be moved to the return","It needs a second pump beside it"],
+  x:"2-ports cut the flow as they shut. A pump left at full speed then forces the pressure up, with noise and valves pushed off their seats."},
+ {t:'mcq',q:"On a 3-port mixing valve, what is the AB port?",
+  o:["The one that carries the full flow","The one that is only used for draining","The one that goes to the coil bypass","The one that must always be shut"],
+  x:"A and B mix together and leave through AB. Get it in the wrong pipe and the valve can work backwards."},
+ {t:'mcq',q:"All the 2-port valves on a circuit shut at once. Why is there a bypass at the end?",
+  o:["So the pump always has some flow","So the boiler can be drained down","So the valves can be flushed clean","So the pressure can climb higher"],
+  x:"A pump running against nothing heats its own water and wears out. A small bypass keeps a minimum flow going."}]},
+{id:'picv',file:'picvs',title:'PICVs',sub:'One valve, two jobs',secs:73,grp:'pump',unit:'tab',also:['fld','pmp','cx'],qs:[
+ {t:'mcq',q:"A neighbour's valve shuts and the pipe pressure jumps. What does a PICV do?",
+  o:["Keeps its own flow the same","Lets more flow through","Shuts itself for safety","Sends a signal to the pump"],
+  x:"The first half of the valve soaks up the pressure change, so the control half always sees the same conditions."},
+ {t:'mcq',q:"The PICV furthest from the pump can't reach its set flow. The others are fine. What's likely?",
+  o:["Not enough pressure across it","Too much pressure across it","Its actuator is on 0–10 V","The room's setpoint is too low"],
+  x:"Below its minimum pressure it stops being pressure independent. That's why the pump's sensor and setpoint are based on the furthest one."},
+ {t:'mcq',q:"A cold room has its heating PICV commanded 100% open. The water's hot and the pump's fine. What do you check at the valve?",
+  o:["The maximum flow on its dial","The colour of its handle","The length of its cable","The address of its actuator"],
+  x:"The dial sets the most it can ever pass. If it was left on a low number, fully open is still a trickle. Compare it with the design flow."}]},
+{id:'genups',file:'generators-and-ups',title:'Generators and UPS',sub:'What happens when the lights go out',secs:78,grp:'pump',unit:'ist',also:['pwr','crac'],qs:[
+ {t:'order',q:"The mains fails. Put the events in order.",items:["The UPS takes over the critical loads","The generator starts and runs up","The changeover switch moves across","The BMS restarts plant in steps"],
+  x:"The UPS covers the gap, the generator takes the building, and the steps stop everything landing on the engine at once."},
+ {t:'mcq',q:"The building's on generator. A chilled water pump has no power, but its panel shows no fault. What do you check first?",
+  o:["If it's meant to be on the generator","If its motor windings have burnt out","If its non-return valve has stuck","If its flow switch has been bypassed"],
+  x:"Generators often carry only the important loads. Check the schedule of what's supplied before you go hunting for a fault."},
+ {t:'mcq',q:"Why is plant brought back on the generator in steps?",
+  o:["Starting it all at once can stall it","The fuel has to be warmed up first","The UPS needs time to recharge first","The mains might come back early"],
+  x:"Motors pull a big current as they start. All together, that can drag the engine down and black the building out again."}]},
+{id:'leaks',file:'leaks-and-sump-pumps',title:'Leaks and sump pumps',sub:"Water where it shouldn't be",secs:75,grp:'pump',unit:'alm',also:['crac','flt'],qs:[
+ {t:'mcq',q:"Why should a sump's high level alarm have its own float?",
+  o:["So one stuck float can't hide a flood","So the pump can run at two speeds","So the alarm can be tested by phone","So the pit can be made much smaller"],
+  x:"If the float that starts the pump sticks, the pump won't run and the water rises. A separate float is the one thing left to tell you."},
+ {t:'mcq',q:"A sump pump's run hours have trebled this week and there are no alarms. What does that suggest?",
+  o:["More water is getting in","The pump has got stronger","The alarm float has failed","The pit has been cleaned"],
+  x:"It's coping for now, but water is coming from somewhere new, or a non-return valve is letting it run back in. Find out before it can't keep up."},
+ {t:'mcq',q:"What can leak sensing cable tell you that a small leak pad can't?",
+  o:["How far along the leak is","How old the leak is","How warm the water is","How clean the water is"],
+  x:"The panel measures along the cable and gives a distance. A pad only says wet or dry at the one spot it's sitting on."}]}
+);
+const VGRP=[['wire','Panels and wiring'],['net','Networks'],['ctl','Controls'],['fault','Fault finding'],['heat','Heating and hot water'],['cool','Cooling'],['air','Air and rooms'],['pump','Pumps, valves and power'],['site','On site']];
 VIDEOS.forEach(v=>{const u=UNITS.find(x=>x.id===v.unit);if(u)u.qs.push(...v.qs)});
-const vidsFor=id=>VIDEOS.filter(v=>v.unit===id||v.also.includes(id));
+const vidsFor=id=>[...VIDEOS.filter(v=>v.unit===id),...VIDEOS.filter(v=>v.unit!==id&&v.also.includes(id))];
 
 const QMAP={},UMAP={};
 UNITS.forEach(u=>{UMAP[u.id]=u;
@@ -4987,7 +5278,7 @@ function nextIdx(){
   return -1;
 }
 // ---------- videos tab ----------
-let VID=null;
+let VID=null,VF='';
 const VXP=15,VBONUS=10,VSTEP=5;
 const vst=id=>{S.vids=S.vids||{};return S.vids[id]||(S.vids[id]={seen:[],pos:0,done:0,quiz:0})};
 const vpeek=id=>(S.vids||{})[id]||{seen:[],pos:0,done:0,quiz:0};
@@ -5000,8 +5291,15 @@ function vidsPage(){
   const n=VIDEOS.filter(x=>vpeek(x.id).done).length;
   const card=x=>{const s=vpeek(x.id),p=vpct(x);return `<button class="vcard" data-v="${x.id}"><span class="vth"><img src="videos/${x.file}.jpg" alt="" loading="lazy"><span class="vlen mono">${vlen(x.secs)}</span>${p?`<span class="vbar"><i style="width:${p}%"></i></span>`:''}</span>
      <span class="vtx"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span><span class="vst ${s.done&&s.quiz?'ok':''}">${s.done?(s.quiz?'Watched, questions done':'Questions ready: +'+VBONUS+' XP'):p?p+'% watched':'+'+VXP+' XP'}</span></span></button>`};
+  const fs=[['','All'],['new','To watch'],...VGRP],u=VF.startsWith('u:')?UMAP[VF.slice(2)]:null;
+  if(u)fs.splice(1,0,[VF,u.name]);
+  const pick=x=>!VF||(VF==='new'?!vpeek(x.id).done:u?vidsFor(u.id).includes(x):x.grp===VF);
+  const gs=VGRP.map(([k,t])=>[t,VIDEOS.filter(x=>x.grp===k&&pick(x))]).filter(g=>g[1].length);
   scr.innerHTML=header()+`<h2 class="ttl">Videos</h2><p class="tdesc">Short explainers. Watch one to the end for ${VXP} XP, then get ${VBONUS} more for finishing its three questions. ${n} of ${VIDEOS.length} watched.</p>
-   ${VGRP.map(([k,t])=>`<h3 class="vgrp">${t}</h3><div class="vlist">${VIDEOS.filter(x=>x.grp===k).map(card).join('')}</div>`).join('')}`;
+   <div class="chips vf" role="group" aria-label="Filter videos">${fs.map(([k,t])=>`<button class="chipf ${k===VF?'on':''}" aria-pressed="${k===VF}" data-vf="${k}">${esc(t)}</button>`).join('')}</div>
+   ${gs.map(([t,l])=>`<h3 class="vgrp">${t}</h3><div class="vlist">${l.map(card).join('')}</div>`).join('')||'<p class="tdesc">You\'ve watched them all.</p>'}`;
+  const row=scr.querySelector('.vf'),on=row.querySelector('.on');if(on)row.scrollLeft=on.offsetLeft-row.offsetLeft-20;
+  row.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{VF=b.dataset.vf;vidsPage()});
   bindHeader();scr.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{VID=b.dataset.v;window.scrollTo(0,0);vidsPage()});
 }
 function videoView(v){
@@ -5111,7 +5409,7 @@ function drawPath(nx){
     const st=!open?'Locked':!dn?'New':p!=null&&p<75?p+'% right':lv>=3?'Done':lv+' of 3';
     const go=(u.scenarios||u.cases)?(dn?'Next case':'Start'):(dn?'Practise':'Start');
     return `<div class="urow${ex?' ex':''}${i===nx?' nx':''}${open?'':' lk'}"><button class="uhd" data-u="${u.id}" aria-expanded="${ex}"><span class="utag mono${lv>=3?' full':''}">${u.tag}</span><span class="un">${u.name}</span><span class="ust mono${p!=null&&p<75?' low':''}">${st}</span></button>
-     ${ex?`<div class="ubd"><p>${u.blurb} ${count}.</p><div class="acts">${u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:''}${vidsFor(u.id).map(v=>`<button class="btn ghost small" data-vid="${v.id}">${vidsFor(u.id).length>1?'Watch: '+esc(v.title):'Watch'+(vpeek(v.id).done?'':' +'+VXP+' XP')}</button>`).join('')}${u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:''}${u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:''}${open?`<button class="btn primary small" data-go="${u.id}">${go}</button>`:`<span class="mono lkt">Finish ${esc(UNITS[prevIdx(i)].name)} first</span>`}</div></div>`:''}</div>`};
+     ${ex?`<div class="ubd"><p>${u.blurb} ${count}.</p><div class="acts">${u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:''}${vidsFor(u.id).slice(0,vidsFor(u.id).length>4?3:4).map(v=>`<button class="btn ghost small" data-vid="${v.id}">${vidsFor(u.id).length>1?'Watch: '+esc(v.title):'Watch'+(vpeek(v.id).done?'':' +'+VXP+' XP')}</button>`).join('')}${vidsFor(u.id).length>4?`<button class="btn ghost small" data-vall="${u.id}">All ${vidsFor(u.id).length} videos</button>`:''}${u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:''}${u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:''}${open?`<button class="btn primary small" data-go="${u.id}">${go}</button>`:`<span class="mono lkt">Finish ${esc(UNITS[prevIdx(i)].name)} first</span>`}</div></div>`:''}</div>`};
   const pw=$('#pathwrap');
   pw.innerHTML=live.length?live.map(s=>{const dn=s.r.filter(([u])=>doneOf(u.id)>=3).length,has=s.r.some(([u])=>u.id===HOME_OPEN.u),op=q?true:HOME_OPEN['s_'+s.n]!=null?HOME_OPEN['s_'+s.n]:has;
     return `<details class="usec" data-s="${s.n}" ${op?'open':''}><summary><span>${s.n}</span><span class="mono">${dn} of ${s.r.length} done</span></summary>${s.r.map(row).join('')}</details>`}).join(''):'<p class="empty">No units match. Try a shorter word.</p>';
@@ -5121,6 +5419,7 @@ function drawPath(nx){
   pw.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
   pw.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>start(b.dataset.pick,{pick:true}));
   pw.querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>openVideo(b.dataset.vid));
+  pw.querySelectorAll('[data-vall]').forEach(b=>b.onclick=()=>{VF='u:'+b.dataset.vall;openVideo(null)});
   pw.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
 }
 // the unit's notes in a pop-up, without leaving the question
