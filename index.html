@@ -4391,6 +4391,17 @@ const VIDEOS=[
   o:["Speed up, trying to hold the pressure","Slow down, as the air escapes more easily","Stop, because the airflow switch trips","Nothing: they only follow air temperature"],
   x:"Open tiles let air escape, so underfloor pressure falls and the fans speed up to win it back. Racks further away can still be starved. If fan speed jumps for no obvious reason, go and look for lifted tiles."},
  ]},
+{id:'dac',file:'dry-air-coolers',title:'Dry air coolers',sub:'Moving heat with moving air',secs:111,unit:'dry1',also:['dry2','air'],qs:[
+ {t:'mcq',q:"A dry cooler has four identical fans and only needs half its full airflow. Which way uses the least fan power?",
+  o:["All four fans at about half speed","Two fans flat out and two switched off","One fan flat out and two at half speed","All four flat out, switched on and off"],
+  x:"Fan power falls with roughly the cube of speed, so a fan at half speed needs only about an eighth of the power. Four at half speed use about 4 × 1/8, or half of one fan's full power. Two flat out use two fans' worth: around four times as much for the same air."},
+ {t:'mcq',q:"It's a mild day, the fans are at 100%, and the leaving fluid is still 6 K warmer than it usually is in this weather. Where do you look first?",
+  o:["The coil, for dirt or leaves blocking the fins","The setpoint, because it needs lowering","The glycol, because it must have frozen","The outside air sensor's time schedule"],
+  x:"The controller is already asking for everything, so a lower setpoint changes nothing. A bigger gap than normal at full speed means the heat isn't getting out: check for blocked fins, failed fans, or warm discharge air being drawn back in."},
+ {t:'mcq',q:"It's 35 °C and dry outside, and an adiabatic cooler's pads are wetted. Why does the leaving fluid get cooler?",
+  o:["Evaporation cools the air before the coil","The water runs through the coil's tubes","The fans can spin faster in damp air","Wet pads stop sunlight reaching the coil"],
+  x:"Water evaporating from the pads takes heat from the incoming air, bringing it down towards the wet bulb. The coil then works against cooler air, so the fluid can leave cooler too."},
+ ]},
 ];
 VIDEOS.forEach(v=>{const u=UNITS.find(x=>x.id===v.unit);if(u)u.qs.push(...v.qs)});
 const vidsFor=id=>VIDEOS.filter(v=>v.unit===id||v.also.includes(id));
