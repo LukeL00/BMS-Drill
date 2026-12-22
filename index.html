@@ -535,6 +535,24 @@ details.route[open] summary{margin-bottom:10px}
 #bench .acts{margin-top:10px}
 #bench .panel{margin-top:14px}
 .notebox #nclose{position:sticky;bottom:0}
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs button{padding-left:2px;padding-right:2px;font-size:13px}
+.vlist{display:grid;gap:14px}
+.vcard{display:grid;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom-width:3px;border-radius:14px;padding:0;overflow:hidden}
+.vth{position:relative;display:block;aspect-ratio:16/9;background:#1a8479}
+.vth img{width:100%;height:100%;object-fit:cover;display:block}
+.vlen{position:absolute;right:8px;bottom:10px;background:rgba(10,20,16,.8);color:#fff;font-size:12px;border-radius:6px;padding:2px 7px}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(10,20,16,.45)}
+.vbar i{display:block;height:100%;background:var(--amber)}
+.vtx{display:grid;gap:2px;padding:12px 14px 13px}
+.vtx b{font-family:var(--f-display);font-size:23px;line-height:1.15}
+.vtx span{font-size:14px;color:var(--muted)}
+.vtx .vst{color:var(--amber);font-weight:600;margin-top:3px}
+.vtx .vst.ok{color:var(--accent)}
+.vp{display:block;width:100%;aspect-ratio:16/9;background:#1e2348;border-radius:12px;margin:8px 0 14px}
+.vline{margin:8px 0 14px;font-size:14px;color:var(--muted)}
+.vacts{flex-wrap:wrap}
+@media(min-width:720px){.vlist{grid-template-columns:1fr 1fr}}
 </style>
 
 </head><body>
@@ -4339,6 +4357,44 @@ const VLT={id:'vlt',tag:'VLT',name:'Read the voltages, find the fault',blurb:'Re
  ["IQ5","Trend's newest controller generation, e.g. IQ500 and IQ528. Works with older IQs in Compatibility Mode.","TRD"]
 ].forEach(g=>{if(!GLOSS.some(x=>x[0].toLowerCase()===g[0].toLowerCase()))GLOSS.push(g)});
 
+// ===== Videos: Luke's own explainers, each tied to a unit, with 3 questions added to that unit =====
+const VIDEOS=[
+{id:'relay',file:'relay-logic',title:'Relay logic',sub:'How a click runs a building',secs:114,unit:'rly',also:['log','drw'],qs:[
+ {t:'mcq',q:"A fan contactor's 24 V coil is fed through three contacts in series: BMS call, frost OK and fire OK. The fan is running and the frost contact opens. What happens?",
+  o:["The fan stops, whatever the BMS asks for","The fan keeps running on the other two","The BMS closes the frost contact again","The fan slows to its minimum speed"],
+  x:"In series, every contact has to be closed (AND). One open contact breaks the feed to the coil, so the contactor drops out. The BMS is only asking: the hardwired contacts get the final say."},
+ {t:'mcq',q:"A start/stop relay holds itself on through its own contact. The 24 V supply drops out for two seconds, then comes back. What does the relay do?",
+  o:["Stays off until Start is pressed again","Pulls straight back in by itself","Chatters until someone presses Stop","Stays in, because it remembers its state"],
+  x:"With no volts the coil drops out and its hold-in contact opens. When the supply returns there's no path to the coil, so it waits for Start. That's useful on plant you don't want restarting by itself after a power cut."},
+ {t:'mcq',q:"The BMS calls for a fan and the contactor pulls in, but 'airflow proven' never comes on. What do you actually know?",
+  o:["The contactor is in, but air isn't proven","The BMS output has failed and needs replacing","The fan is running and the switch must be faulty","The fire alarm interlock has opened"],
+  x:"A command, or even a pulled-in contactor, isn't proof of airflow. It could be a snapped belt, a motor fault, a shut damper, or the airflow switch or its tubing. That's exactly why the switch reports back."},
+ ]},
+{id:'cx',file:'commissioning',title:'BMS commissioning',sub:'From dead test to handover',secs:113,unit:'cx',also:['pre','wit'],qs:[
+ {t:'order',q:"Put the five commissioning stages in order.",items:["Dead test","Power up","Point to point","Functional test","Witness and handover"],
+  x:"Each stage relies on the one before. You can't trust a sequence test until the points are proven, and you can't prove points until the wiring is tested and the panel is powered."},
+ {t:'mcq',q:"In point to point you command the heating valve to 50%, and the cooling valve moves instead. What do you do?",
+  o:["Correct the swap, then retest both points","Swap the two names over on the graphic","Note it and carry on to functional testing","Retune the heating loop until it responds"],
+  x:"Two outputs are crossed. Put it right at the wiring or the point address, whichever is wrong against the drawing, then prove both points again. Renaming the graphic hides the fault for the next person."},
+ {t:'mcq',q:"You find and fix a swapped sensor wire after the functional tests have already passed. What now?",
+  o:["Repeat the tests that relied on that sensor","Nothing: the functional tests already passed","Repeat only the insulation test on that cable","Start again from the very first dead test"],
+  x:"Those tests ran on a wrong reading, so their results don't count. Prove the point again, then repeat every functional test that used it, and record the failure, the fix and the retest."},
+ ]},
+{id:'cool',file:'critical-cooling',title:'Critical cooling',sub:'How chilled water keeps a data hall alive',secs:109,unit:'crac',also:['chl','hr'],qs:[
+ {t:'mcq',q:"A data hall has some CRAC units (own compressor) and some CRAH units. The chilled water system fails completely. Which units lose their cooling?",
+  o:["The CRAHs","The CRACs","Both types","Neither type"],
+  x:"A CRAH is just fans and a chilled water coil, so no chilled water means no cooling. A CRAC with its own compressor makes its own cold and carries on, as long as it can still reject heat outside."},
+ {t:'mcq',q:"The duty chiller trips. What keeps the CRAHs cooling until the standby chiller has started and loaded up?",
+  o:["Cold water stored in the buffer vessel","The CRAHs' own back-up compressors","Outside air drawn in through the floor","The UPS batteries running the chiller"],
+  x:"The buffer vessel holds enough cold water to ride through the standby chiller's start-up time, as long as the pumps keep running. That's why the pumps are usually on the UPS while the chillers wait for the generator."},
+ {t:'mcq',q:"The CRAH fans control to a fixed pressure under the raised floor. Someone lifts several floor tiles. What do the fans do?",
+  o:["Speed up, trying to hold the pressure","Slow down, as the air escapes more easily","Stop, because the airflow switch trips","Nothing: they only follow air temperature"],
+  x:"Open tiles let air escape, so underfloor pressure falls and the fans speed up to win it back. Racks further away can still be starved. If fan speed jumps for no obvious reason, go and look for lifted tiles."},
+ ]},
+];
+VIDEOS.forEach(v=>{const u=UNITS.find(x=>x.id===v.unit);if(u)u.qs.push(...v.qs)});
+const vidsFor=id=>VIDEOS.filter(v=>v.unit===id||v.also.includes(id));
+
 const QMAP={},UMAP={};
 UNITS.forEach(u=>{UMAP[u.id]=u;
   if(u.scenarios){u.qs=[];u.scenarios.forEach(s=>s.steps.forEach((q,k)=>{q.id=s.id+'-'+k;q.scen=s;u.qs.push(q)}))}
@@ -4661,7 +4717,7 @@ async function initSync(){
     const snap=await ref.get();
     DOC=ref;
     const r=snap.exists?snap.data():null;
-    if(r&&typeof r.state==='string'&&(r.ts||0)>(S.ts||0)){load(JSON.parse(r.state));saveLocal();setSync('synced');if(!L)render()}
+    if(r&&typeof r.state==='string'&&(r.ts||0)>(S.ts||0)){load(JSON.parse(r.state));saveLocal();setSync('synced');if(!L&&!VID)render()}
     else if(!r||(r.ts||0)<(S.ts||0))await push();
     else setSync('synced');
   }catch(e){setSync('local')}
@@ -4743,11 +4799,11 @@ function header(){
   return `<header class="bar"><div class="brand">BMS <span>Drill</span></div><div class="stats">
    ${stat('s-streak','flame',S.streak,'day streak')}${stat('s-xp','bolt',S.xp,'XP')}
    <button class="stat s-snd" id="snd" aria-pressed="${snd}" aria-label="Sound ${snd?'on':'off'}">${ICON[snd?'on':'off']}</button></div></header>
-   <nav class="tabs" aria-label="Sections">${[['path','Learn'],['tools','Tools'],['stats','Stats'],['gloss','Glossary']].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}" aria-current="${TAB===k?'page':'false'}">${l}</button>`).join('')}</nav>`;
+   <nav class="tabs" aria-label="Sections">${[['path','Learn'],['vids','Videos'],['tools','Tools'],['stats','Stats'],['gloss','Glossary']].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}" aria-current="${TAB===k?'page':'false'}">${l}</button>`).join('')}</nav>`;
 }
 function bindHeader(){
   $('#snd').onclick=()=>{S.sound=S.sound===false;save();if(S.sound)sfx('good');render()};
-  scr.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;TOOL=null;render()});
+  scr.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;TOOL=null;VID=null;render()});
 }
 const THEME0=document.documentElement.getAttribute('data-theme');
 document.addEventListener('keydown',e=>{
@@ -4764,7 +4820,7 @@ function applyPrefs(){const r=document.documentElement;
   if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);else if(THEME0)r.setAttribute('data-theme',THEME0);else r.removeAttribute('data-theme');
   r.classList.toggle('big',!!S.big)}
 function render(){if(L&&L.timer)clearInterval(L.timer);L=null;window.scrollTo(0,0);applyPrefs();syncCustom();
-  if(TAB==='stats')statsPage();else if(TAB==='gloss')glossPage();else if(TAB==='tools')toolsPage();else home()}
+  if(TAB==='vids')vidsPage();else if(TAB==='stats')statsPage();else if(TAB==='gloss')glossPage();else if(TAB==='tools')toolsPage();else home()}
 
 // ---------- home ----------
 // next lesson: the earliest open unit that hasn't had all 3 lessons done (3/3)
@@ -4772,6 +4828,48 @@ function nextIdx(){
   for(let i=0;i<UNITS.length;i++)if(unlocked(i)&&inTrack(UNITS[i])&&doneOf(UNITS[i].id)<3)return i;
   return -1;
 }
+// ---------- videos tab ----------
+let VID=null;
+const VXP=15,VBONUS=10,VSTEP=5;
+const vst=id=>{S.vids=S.vids||{};return S.vids[id]||(S.vids[id]={seen:[],pos:0,done:0,quiz:0})};
+const vpeek=id=>(S.vids||{})[id]||{seen:[],pos:0,done:0,quiz:0};
+const vlen=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const vneed=v=>Math.ceil(v.secs/VSTEP*.9);
+const vpct=v=>{const s=vpeek(v.id);return s.done?100:Math.min(99,Math.floor(s.seen.length/vneed(v)*100))};
+function openVideo(id){L=null;TAB='vids';VID=id;render()}
+function vidsPage(){
+  const v=VIDEOS.find(x=>x.id===VID);if(v)return videoView(v);
+  const n=VIDEOS.filter(x=>vpeek(x.id).done).length;
+  scr.innerHTML=header()+`<h2 class="ttl">Videos</h2><p class="tdesc">Short explainers. Watch one to the end for ${VXP} XP, then get ${VBONUS} more for finishing its three questions. ${n} of ${VIDEOS.length} watched.</p>
+   <div class="vlist">${VIDEOS.map(x=>{const s=vpeek(x.id),p=vpct(x);return `<button class="vcard" data-v="${x.id}"><span class="vth"><img src="videos/${x.file}.jpg" alt="" loading="lazy"><span class="vlen mono">${vlen(x.secs)}</span>${p?`<span class="vbar"><i style="width:${p}%"></i></span>`:''}</span>
+     <span class="vtx"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span><span class="vst ${s.done&&s.quiz?'ok':''}">${s.done?(s.quiz?'Watched, questions done':'Watched. Questions ready: +'+VBONUS+' XP'):p?p+'% watched':'+'+VXP+' XP'}</span></span></button>`}).join('')}</div>`;
+  bindHeader();scr.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{VID=b.dataset.v;window.scrollTo(0,0);vidsPage()});
+}
+function videoView(v){
+  const s=vst(v.id),u=UMAP[v.unit];
+  scr.innerHTML=header()+`<button class="link back" id="vback">← All videos</button>
+   <video id="vp" class="vp" controls playsinline preload="metadata" poster="videos/${v.file}.jpg" src="videos/${v.file}.mp4"></video>
+   <h2 class="ttl">${esc(v.title)}</h2><p class="tdesc">${esc(v.sub)}</p><div id="vstat"></div>
+   <div class="acts vacts"><button class="btn primary" id="vq">Answer 3 questions</button><button class="btn ghost" id="vu">${esc(u.name)}</button></div>`;
+  bindHeader();
+  const vp=$('#vp');let last=0,tick=0;
+  const upd=()=>{const p=vpct(v),e=$('#vstat');if(!e)return;e.innerHTML=`<div class="meter thin"><i style="width:${p}%"></i></div><p class="vline">${s.done?(s.quiz?'Watched, and the questions are done. You can do them again any time.':`Watched. The questions are open: +${VBONUS} XP the first time.`):p?`${p}% watched. Skipped parts don't count.`:`Watch it to the end for ${VXP} XP and to open the questions.`}</p>`;$('#vq').disabled=!s.done};
+  upd();
+  $('#vback').onclick=()=>{vp.pause();VID=null;vidsPage()};
+  $('#vq').onclick=()=>start('vquiz',{vid:v.id});
+  $('#vu').onclick=()=>{TAB='path';VID=null;FILT.q='';HOME_OPEN.u=v.unit;Object.keys(HOME_OPEN).filter(k=>k.startsWith('s_')).forEach(k=>delete HOME_OPEN[k]);render();const r=scr.querySelector(`[data-u="${v.unit}"]`);if(r)r.scrollIntoView({block:'center'})};
+  vp.onloadedmetadata=()=>{if(!s.done&&s.pos>3&&s.pos<v.secs-4)vp.currentTime=s.pos;last=vp.currentTime};
+  vp.onseeking=()=>{last=vp.currentTime};
+  vp.ontimeupdate=()=>{const t=vp.currentTime,d=t-last;last=t;if(vp.seeking||d<=0||d>2.5)return;
+    s.pos=Math.round(t);const b=Math.floor(t/VSTEP);
+    if(!s.done&&!s.seen.includes(b)){s.seen.push(b);saveLocal();
+      if(s.seen.length>=vneed(v)&&(t>v.secs*.9||s.seen.includes(Math.floor(v.secs*.92/VSTEP)))){s.done=1;s.seen=[];s.pos=0;award(VXP);save();sfx('chest');FX.floatText('+'+VXP+' XP',innerWidth/2,innerHeight*.5,true);const x=scr.querySelector('.s-xp');if(x)x.outerHTML=stat('s-xp','bolt',S.xp,'XP')}
+      upd()}};
+  vp.onpause=()=>{if(!s.done)save()};
+  vp.onerror=()=>{if(!tick&&location.protocol==='file:'){tick=1;vp.src='https://lukel00.github.io/BMS-Drill/videos/'+v.file+'.mp4';return}
+    const e=$('#vstat');if(e)e.innerHTML='<p class="vline">This video wouldn\'t load. Videos need a connection: check yours and open it again.</p>'};
+}
+
 // ---------- today's session ----------
 const FOCUS={panel:{n:'Panels & wiring',ids:['vlt','pwf','pwr','pre','wir','rly','drw','sns']},weak:{n:'My weakest units'},mix:{n:'A bit of everything'}};
 const TODAY_N=10;
@@ -4795,7 +4893,7 @@ function todayPool(){
   put(shuffle(focusUnits().flatMap(u=>u.qs.map(q=>q.id))),TODAY_N-out.length);
   return shuffle(out);
 }
-const clearsAlarm=()=>['review','repeat','today','daily','quick','marked'].includes(L.uid);
+const clearsAlarm=()=>['vquiz','review','repeat','today','daily','quick','marked'].includes(L.uid);
 const HOME_OPEN={};
 function questsDone(){return QDEF().filter(d=>d.cur>=d.max&&!quests().claimed[d.id]).length}
 function topsHTML(){
@@ -4854,7 +4952,7 @@ function drawPath(nx){
     const st=!open?'Locked':!dn?'New':p!=null&&p<75?p+'% right':lv>=3?'Done':lv+' of 3';
     const go=(u.scenarios||u.cases)?(dn?'Next case':'Start'):(dn?'Practise':'Start');
     return `<div class="urow${ex?' ex':''}${i===nx?' nx':''}${open?'':' lk'}"><button class="uhd" data-u="${u.id}" aria-expanded="${ex}"><span class="utag mono${lv>=3?' full':''}">${u.tag}</span><span class="un">${u.name}</span><span class="ust mono${p!=null&&p<75?' low':''}">${st}</span></button>
-     ${ex?`<div class="ubd"><p>${u.blurb} ${count}.</p><div class="acts">${u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:''}${u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:''}${u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:''}${open?`<button class="btn primary small" data-go="${u.id}">${go}</button>`:`<span class="mono lkt">Finish ${esc(UNITS[prevIdx(i)].name)} first</span>`}</div></div>`:''}</div>`};
+     ${ex?`<div class="ubd"><p>${u.blurb} ${count}.</p><div class="acts">${u.learn?`<button class="btn ghost small" data-notes="${u.id}">Learn</button>`:''}${vidsFor(u.id).map(v=>`<button class="btn ghost small" data-vid="${v.id}">Watch${vpeek(v.id).done?'':' +'+VXP+' XP'}</button>`).join('')}${u.cases&&open?`<button class="btn ghost small" data-pick="${u.id}">Choose</button>`:''}${u.expert&&lv>=3?`<button class="btn ghost small exp" data-exp="${u.id}">Expert${S.expert[u.id]?' ×'+S.expert[u.id]:''}</button>`:''}${open?`<button class="btn primary small" data-go="${u.id}">${go}</button>`:`<span class="mono lkt">Finish ${esc(UNITS[prevIdx(i)].name)} first</span>`}</div></div>`:''}</div>`};
   const pw=$('#pathwrap');
   pw.innerHTML=live.length?live.map(s=>{const dn=s.r.filter(([u])=>doneOf(u.id)>=3).length,has=s.r.some(([u])=>u.id===HOME_OPEN.u),op=q?true:HOME_OPEN['s_'+s.n]!=null?HOME_OPEN['s_'+s.n]:has;
     return `<details class="usec" data-s="${s.n}" ${op?'open':''}><summary><span>${s.n}</span><span class="mono">${dn} of ${s.r.length} done</span></summary>${s.r.map(row).join('')}</details>`}).join(''):'<p class="empty">No units match. Try a shorter word.</p>';
@@ -4863,6 +4961,7 @@ function drawPath(nx){
   pw.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
   pw.querySelectorAll('[data-notes]').forEach(b=>b.onclick=()=>start(b.dataset.notes,{notes:true}));
   pw.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>start(b.dataset.pick,{pick:true}));
+  pw.querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>openVideo(b.dataset.vid));
   pw.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>start(b.dataset.exp,{expert:true}));
 }
 // the unit's notes in a pop-up, without leaving the question
@@ -4888,6 +4987,7 @@ function mergeState(a,b){
   o.bench=Object.assign({},a.bench);Object.entries(b.bench||{}).forEach(([k,v])=>o.bench[k]=U(o.bench[k],v));
   const by=(x,y,key)=>{const m=new Map();[...(x||[]),...(y||[])].forEach(i=>{const k=key(i);if(!m.has(k))m.set(k,i)});return [...m.values()]};
   o.mock=by(a.mock,b.mock,i=>i.d+i.s+i.secs);o.flags=by(a.flags,b.flags,i=>i.id+i.ts);o.custom=by(a.custom,b.custom,i=>i.id);o.book=by(a.book,b.book,i=>JSON.stringify(i));
+  o.vids=Object.assign({},a.vids);Object.entries(b.vids||{}).forEach(([k,v])=>{const x=o.vids[k];o.vids[k]=x?{seen:U(x.seen,v.seen),pos:Math.max(x.pos,v.pos),done:x.done||v.done,quiz:x.quiz||v.quiz}:v});
   o.lightBest=Math.max(a.lightBest||0,b.lightBest||0)||null;o.p2p=Object.assign({},b.p2p,a.p2p);
   return o;
 }
@@ -4997,7 +5097,7 @@ function glossPage(){
 }
 
 // ---------- lesson ----------
-const REV_MODES=['today','review','repeat','daily','mock','quick','marked'];
+const REV_MODES=['vquiz','today','review','repeat','daily','mock','quick','marked'];
 function quickPool(){
   const ok=['mcq','trend','num','tap'],due=shuffle(dueIds().map(id=>QMAP[id]).filter(q=>q&&ok.includes(q.t))).slice(0,2);
   const fresh=shuffle(UNITS.filter((u,i)=>unlocked(i)&&!u.cases&&!u.scenarios).flatMap(u=>u.qs.filter(q=>ok.includes(q.t)&&!S.seen[q.id])));
@@ -5025,6 +5125,7 @@ function start(uid,opt){
   else if(uid==='daily')qs=dueIds().slice(0,12).map(id=>QMAP[id]);
   else if(uid==='mock')qs=mockPool();
   else if(uid==='today')qs=todayPool();
+  else if(uid==='vquiz')qs=VIDEOS.find(v=>v.id===opt.vid).qs;
   else if(uid==='quick')qs=quickPool();
   else if(uid==='marked')qs=shuffle(S.marks.map(id=>QMAP[id]).filter(Boolean)).slice(0,10);
   else if(opt.notes)qs=[];
@@ -5034,6 +5135,7 @@ function start(uid,opt){
   const learn=u&&u.learn&&(opt.notes||(!opt.expert&&!doneOf(uid)))?u.learn:[];
   if(!qs.length&&!learn.length)return render();
   L={uid,notes:!!opt.notes,expert:!!opt.expert,mock:uid==='mock',scenId,queue:[...learn.map((q,k)=>({q,learn:true,k})),...qs.map(q=>({q,retry:false}))],i:0,first:0,firstTotal:qs.length,mistakes:0,sel:null,order:[],pts:{},tap:null,redo:[],round:1,results:[],t0:Date.now()};
+  L.vid=opt.vid;
   if(L.mock){L.deadline=Date.now()+MOCK_MIN*60e3;L.timer=setInterval(tickMock,1000)}
   renderQ();
 }
@@ -5127,7 +5229,7 @@ function renderQ(){
   else if(q.t==='tap')body+=`<figure class="trend fig tapfig" id="tapfig">${tapSVG(q,false,null)}</figure><p class="hint">${q.multi?'Tap every dashed box that applies, then Check.':'Tap a dashed box, then Check.'}</p>`;
   else body+=`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${'ABCD'[k]}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div>`;
   body+=`<div class="qlinks"><button class="link" id="flag">Report this question</button><button class="link" id="mark" aria-pressed="${S.marks.includes(q.id)}">${S.marks.includes(q.id)?'★ Saved':'☆ Save for later'}</button></div>`;
-  const tag=L.lightning?`<span class="mono timer" id="ltimer">${Math.max(0,Math.ceil((L.deadline-Date.now())/1000))}s</span>`:L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{today:'Today',review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
+  const tag=L.lightning?`<span class="mono timer" id="ltimer">${Math.max(0,Math.ceil((L.deadline-Date.now())/1000))}s</span>`:L.mock?`<span class="mono timer" id="timer">${MOCK_MIN}:00</span>`:REV_MODES.includes(L.uid)?`<span class="mono" style="color:var(--bad)">${{vquiz:'Video',today:'Today',review:'Review',repeat:'Drill',daily:'Daily',quick:'2 min',marked:'Saved'}[L.uid]}</span>`:L.expert?'<span class="mono" style="color:var(--amber)">Expert</span>':'';
   scr.innerHTML=quitBar(tag)+`<div>${body}</div><div class="sheet" id="sheet"><div class="in"><button class="btn primary wide" id="check" disabled>${L.mock?'Next':'Check'}</button></div></div>`;
   if(L.mock)tickMock();
   if(L.lightning)tickLight();
@@ -5274,23 +5376,23 @@ function finish(timeUp){
   quests().lessons++;
   if(L.mock)return mockResult(timeUp);
   if(L.lightning)return lightResult();
-  const rev=REV_MODES.includes(L.uid);if(L.uid==='today')S.todayDone=today();
-  const xp=(rev?5+L.first*2:10+L.first*2+(L.mistakes===0?5:0)+(L.expert?5:0))+(L.cbXP||0);
+  const rev=REV_MODES.includes(L.uid);if(L.uid==='today')S.todayDone=today();let vb=0;if(L.uid==='vquiz'&&!vst(L.vid).quiz){vst(L.vid).quiz=1;vb=VBONUS}
+  const xp=vb+(rev?5+L.first*2:10+L.first*2+(L.mistakes===0?5:0)+(L.expert?5:0))+(L.cbXP||0);
   award(xp);
   if(L.expert)S.expert[L.uid]=(S.expert[L.uid]||0)+1;
   else if(!rev){const u=S.units[L.uid]||(S.units[L.uid]={done:0});u.done++;if(L.scenId)S.scen[L.scenId]=(S.scen[L.scenId]||0)+1}
   save();sfx('done',L.mistakes===0);FX.confetti();
   const acc=L.firstTotal?Math.round(L.first/L.firstTotal*100):100;
   const nd=nextDue(),dueLeft=dueIds().length;
-  const head={today:S.dayXp>=GOAL?'Done for today':'Good session',review:'Mistakes cleared',repeat:'Drill complete',daily:'Review done',quick:'Two minutes well spent',marked:'Saved set done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
-  const sub=L.uid==='today'?(L.mistakes===0?'All right first time.':'You fixed every one you missed. They\'ll come back in a few days.')
+  const head={vquiz:L.mistakes?'Questions done':'All three right',today:S.dayXp>=GOAL?'Done for today':'Good session',review:'Mistakes cleared',repeat:'Drill complete',daily:'Review done',quick:'Two minutes well spent',marked:'Saved set done'}[L.uid]||(L.expert?(L.mistakes===0?'Expert, no mistakes':'Expert set done'):L.mistakes===0?'Perfect lesson':'Lesson complete');
+  const sub=L.uid==='vquiz'?'These will come back in your reviews too.':L.uid==='today'?(L.mistakes===0?'All right first time.':'You fixed every one you missed. They\'ll come back in a few days.')
     :L.uid==='review'?(S.review.length?`${S.review.length} more to clear.`:'All your mistakes are cleared.')
     :L.uid==='repeat'?'These keep coming back until you get them right more often than wrong.'
     :L.uid==='quick'?'Mixed review and something new. Come back tomorrow for three more.'
     :L.uid==='marked'?`${S.marks.length} saved. Remove ones you're confident on with ☆.`
     :L.uid==='daily'?(dueLeft?`${dueLeft} more due today.`:nd?`All caught up. Next ones due ${niceDate(nd)}.`:'All caught up.')
     :L.mistakes===0?'No mistakes. +5 bonus XP.':'You fixed every mistake. They\'ll come back in a later session.';
-  const label={today:'Today\'s session',review:'Review',repeat:'Drill',daily:'Daily review',quick:'2-minute drill',marked:'Saved for later'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
+  const label={vquiz:'Video questions',today:'Today\'s session',review:'Review',repeat:'Drill',daily:'Daily review',quick:'2-minute drill',marked:'Saved for later'}[L.uid]||(L.scenId?esc(UMAP[L.uid].scenarios.find(s=>s.id===L.scenId).title):(L.expert?'Expert · ':'')+esc(UMAP[L.uid].name));
   scr.innerHTML=`<div class="result"><div class="mono" style="color:var(--muted)">${label}</div><h1>${head}</h1><p>${sub}</p>
    ${(L.maxCombo||0)>=3?`<p class="combo-line">Best combo ${L.maxCombo}×${L.cbXP?' · +'+L.cbXP+' combo XP':''}</p>`:''}
    <div class="tiles"><div class="tile a"><div class="v" id="xproll">+0</div><div class="k mono">XP</div></div>
